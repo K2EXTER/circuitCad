@@ -1,0 +1,88 @@
+{
+  "name": "OP07CP",
+  "category": "オペアンプ",
+  "description": "オフセットの小さいオペアンプの定番 (DIP-8、1 個入り)。オフセットが 60 µV と、ふつうの品 (1〜3 mV) の数十分の 1 なので、熱電対やひずみゲージの小さい直流の電圧を増やすのに向く。そのかわり遅く (0.6 MHz、0.3 V/µs)、音には向かない。±3〜±18 V の両電源で使う。1・8 番のオフセット調整の足は記号に出していない。開ループ利得 112 dB、GBW 600 kHz、スルーレート 0.3 V/µs、電源電流 2.7 mA/回路。データシートから作った等価モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/op07.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "glyph": "opamp",
+  "pins": [
+    {
+      "number": "3",
+      "name": "IN+",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "IN-",
+      "side": "left"
+    },
+    {
+      "number": "6",
+      "name": "OUT",
+      "side": "right"
+    },
+    {
+      "number": "7",
+      "name": "V+",
+      "side": "top"
+    },
+    {
+      "number": "4",
+      "name": "V-",
+      "side": "bottom"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "OP07CP",
+    "text": ".subckt OP07CP inp inn out vp vn\n* input: offset (data sheet typ), voltage noise, bias currents (+ = into the pin), resistance\nVos inp i1 DC 6e-05\n* spread Vos -0.00015 0.00015 offset (data sheet: max 0.15 mV either way)\n* the offset's drift with temperature, on the noise source (0 V/degree as made; the variation analyses move it\n* between the data sheet's typ either way): V(dr) volts per degree away from 27 C\nBen i1 i2 V=2.40059*V(nz)+V(dr)*(temp-27)\nVdr dr 0 DC 0\n* spread Vdr -5e-07 5e-07 offset-drift (data sheet: typ 0.5 uV/C either way)\nRnz nz 0 1k\n* flicker Rnz 5.39\nIbp inp vn DC 1.8e-09\nIbn inn vn DC 1.8e-09\n* spread Ibp 1.8e-09 7e-09 ib+ (data sheet: typ 1.8 nA, max 7 nA; no min, so from typ)\n* spread Ibn 1.8e-09 7e-09 ib- (data sheet: typ 1.8 nA, max 7 nA; no min, so from typ)\nRin inp inn 33Meg\n* gain stage: gm into Cp || Rp; the current is limited to SR * Cp (slew rate)\nBgm 0 n0 I=limit(0.00376991*V(i2,inn),-0.0003,0.0003)\nRp n0 0 1.05601e+08\nCp n0 0 1e-09\n* output swing: clamped hu below vp and hl above vn\nEu u 0 vp 0 1\nVhu u uh DC 2\nEx1 x1 0 n0 uh 1000\nD1 x1 y1 DLIM\nRy1 y1 0 1k\nEy1 y1k 0 y1 0 0.001\nEc1 n1 0 n0 y1k 1\nEl l 0 vn 0 1\nVtop u ut DC -0.5\nDtop n0 ut DLIM\nVbot l lb DC 0.5\nDbot lb n0 DLIM\nVhl lh l DC 2\nEx2 x2 0 lh n1 1000\nD2 x2 y2 DLIM\nRy2 y2 0 1k\nEy2 y2k 0 0 y2 0.001\nEc2 n 0 n1 y2k 1\n* output: ro, current limited to the short-circuit current, taken from vp (source) and returned to vn (sink)\nBsrc vp out I=limit((V(n)-V(out))/60,-0.025,0.025)*step(limit((V(n)-V(out))/60,-0.025,0.025),1u)\nBsnk out vn I=-limit((V(n)-V(out))/60,-0.025,0.025)*step(-limit((V(n)-V(out))/60,-0.025,0.025),1u)\n* quiescent current of one amplifier\nIq vp vn DC 0.0027\n* spread Iq 0.0027 0.005 iq (data sheet: typ 2.7 mA, max 5 mA; no min, so from typ)\n.model DLIM D(IS=1e-12 N=1)\n.ends OP07CP",
+    "pins": [
+      "3",
+      "2",
+      "6",
+      "7",
+      "4"
+    ],
+    "limits": [
+      "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: TI SLOS099H の 6.5 節 (OP07C、±15 V)。データシートとの比べは docs/models/opamps.md。",
+      "再現しているもの: 開ループ利得 112 dB、GBW 600 kHz、スルーレート 0.3 V/µs、電源電流 2.7 mA/回路、入力オフセット 60 µV、入力バイアス電流 1.8 nA、出力の振れ幅 (電源から 2 V / 2 V)、出力の短絡電流 25 mA、1 kHz の入力換算雑音 9.8 nV/√Hz。部品ごとの違い (オフセット ±150 µV、バイアス電流 1.8 nA〜7 nA (入力ごと)、電源電流 2.7 mA〜5 mA。データシートの max、min が無いものは typ から) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+      "入力オフセットの温度ドリフト (データシートの typ ±0.5 µV/℃): 向きが部品ごとに違うので、ふだんの解析では 0 です。ばらつき・最悪ケースの解析で ±0.5 µV/℃ の間で動き、温度を 27 ℃ から変えたときに効きます。",
+      "0.1〜10 Hz の雑音 380nV p-p (表の 0.1〜10 Hz の 0.38 µVpp): 雑音が 5.39 Hz より下で 1/f に上がる形にして合わせました (ノイズ解析の「0.1〜10 Hz」で見られます)。",
+      "扱わないもの: 入力できる電圧の範囲 (超えたときの動き)、CMRR と PSRR、オフセット以外の温度による変化、電源電圧による GBW の変化、チャネルどうしの影響 (デュアル・クワッドは、同じモデルをチャネル (ユニット) ごとに置きます)。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。",
+      "電源ピンをつながないと、出力は 0V に張り付きます。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI OP07 データシート (SLOS099H、2023-03)"
+    }
+  },
+  "ratings": {
+    "v_max": 36,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "±3〜±18 V"
+      },
+      {
+        "name": "オフセット",
+        "value": "±60 µV (代表)、±150 µV (最大)",
+        "condition": "OP07C"
+      },
+      {
+        "name": "入力電流",
+        "value": "±1.8 nA (代表)"
+      }
+    ]
+  }
+}

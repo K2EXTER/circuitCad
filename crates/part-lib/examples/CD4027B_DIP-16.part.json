@@ -1,0 +1,171 @@
+{
+  "name": "CD4027B",
+  "category": "ロジックIC",
+  "description": "JK フリップフロップが 2 個 (DIP-16、4000 シリーズ)。CLK の立ち上がりで、J だけ High ならセット、K だけ High ならリセット、両方 High なら反転、両方 Low ならそのまま。J と K を両方 VDD へつなぐと、押すたびに入り切りが変わるスイッチや 2 分の 1 の分周になる。SET と RESET は High で効くので、使わないときは GND へ。4000 シリーズは 3〜18 V で動くので、9 V の電池や 12 V のままで使える。そのかわり 74HC より遅く、出力が弱い (5 V で 1 mA ほど)。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4027b.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "2Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "2",
+      "name": "2QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "2CLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "2RESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "2K",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "2J",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "2SET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "1SET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "1J",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "1K",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "1RESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "1CLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "1QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "15",
+      "name": "1Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 20.0,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3〜18 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±1 mA (代表)",
+        "condition": "5 V、出力が 0.4 V 下がる・上がるところ"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±2.6 mA (代表)",
+        "condition": "10 V、0.5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CD4027B",
+    "text": "* CD4027B: two JK flip-flop cells on the rising edge; set and reset are active high. Clock to Q 150 ns, the clock at least 140 ns high and low, J and K 200 ns before the edge (SCHS032D, 5 V, 50 pF, 25 C)\n.subckt CD4027B p2q p2qb p2clk p2reset p2k p2j p2set gnd p1set p1j p1k p1reset p1clk p1qb p1q vcc\nY1 jkff p1q p1qb gnd vcc 400 0.5 0 0 0 td=150n tw=140n tsu=200n p1j p1k p1clk p1set p1reset\nY2 jkff p2q p2qb gnd vcc 400 0.5 0 0 0 td=150n tw=140n tsu=200n p2j p2k p2clk p2set p2reset\n.ends CD4027B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分 (表は 30〜70 %)、出力は電源の 2 つのピンの間を振れます。",
+      "出力は 400 Ω を通してつながります (表の 5 V の代表値 1 mA で 0.4 V)。電源が高いほど強くなり、10 V では約 190 Ω ですが、ここでは一定です。5 V では LED を直接光らせるには弱すぎます。",
+      "遅れは 5 V・50 pF の代表値 150 ns です (SET・RESET からも同じとしました。下がるほうの表は 200 ns)。CLK の幅 140 ns と、J・K のセットアップ時間 200 ns (5 V の最小) より短いと警告します。",
+      "SET と RESET を同時に High にすると、実物は Q も QB も High ですが、モデルは前の値のままです。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD4027B データシート (SCHS032D、2021-07)"
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "name": "TL7715ACP",
+  "category": "電源管理",
+  "description": "電源が落ちたことを知らせるリセット IC (15 V の電源用、DIP-8)。SENSE の電圧が 13.5 V より下がると RESETB が Low・RESET が High になり、戻ってから決めた時間だけ待って離す。待つ時間は CT のコンデンサで決まる: 13 kΩ × CT (0.1 µF で 1.3 ms)。古いマイコンの基板・産業用の機器・電源によく載っている。RESETB はオープンコレクタ (抵抗で電源へ引き上げる)、RESET は電源の側から流し出す形 (抵抗で GND へ引き下げる)。RESIN を Low にすると手で掛けられる (使わないときは VCC へ)。REF に 0.1 µF。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/tl7705a.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "pins": [
+    {
+      "number": "7",
+      "name": "SENSE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "RESIN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "CT",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "REF",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "RESETB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "RESET",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 20.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3.5〜18 V"
+      },
+      {
+        "name": "下がったと判断する電圧",
+        "value": "13.5 V (代表)、13.2〜13.8 V"
+      },
+      {
+        "name": "ヒステリシス",
+        "value": "45 mV (代表)"
+      },
+      {
+        "name": "出力の電流",
+        "value": "16 mA まで"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CT",
+      "kind": "C",
+      "value": "100n",
+      "pin": "3",
+      "to": "GND",
+      "note": "待つ時間 (1.3 ms)"
+    },
+    {
+      "name": "CREF",
+      "kind": "C",
+      "value": "100n",
+      "pin": "1",
+      "to": "GND",
+      "note": "基準のコンデンサ"
+    },
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "GND",
+      "note": "電源のバイパス。すぐそばに"
+    },
+    {
+      "name": "RPU",
+      "kind": "R",
+      "value": "10k",
+      "pin": "5",
+      "to": "8",
+      "note": "RESETB の引き上げ"
+    },
+    {
+      "name": "RPD",
+      "kind": "R",
+      "value": "10k",
+      "pin": "6",
+      "to": "GND",
+      "note": "RESET の引き下げ"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "TL7715A",
+    "text": ".subckt TL7715A ref resin ct gnd rstb rst sense vcc\n* TL7715A from the data sheet's typical values (SLVS028K, 25 C)\nBrf rx gnd V=2.53*limit(V(vcc,gnd)/3.5,0,1)\nRrf rx ref 1k\nVl vl gnd DC 1\n* low while SENSE is under 13.5 V (45 mV more to come back), RESIN is under 1.4 V, or there is no supply\nBs sx gnd V=limit(V(sense,gnd)/27.045,0,1)\nRsx sx gnd 1Meg\nYh schmitt ok 0 gnd vl 60 0.5 0.000831947 0 0 sx\nRok ok gnd 1Meg\nBgo go gnd V=V(ok,gnd)*step(V(resin,gnd)-1.4,0.1)\nRgo go gnd 1Meg\n* CT: 0.1 mA fill it to 1.3 V, then the outputs let go\nBct gnd ct I=0.0001*V(go,gnd)*max(min((2-V(ct,gnd))/0.05,1),min((2-V(ct,gnd))/5,1))-(1-V(go,gnd))*min(V(ct,gnd)/100,0.005+V(ct,gnd)/2000)\nRct ct gnd 1e9\nBrs rs gnd V=max((1-V(go,gnd)*step(V(ct,gnd)-1.3,0.01))*step(V(vcc,gnd)-2,0.1)-0.01,0)\nRrs rs gnd 1Meg\n* RESETB sinks (0.2 V at 16 mA), RESET gives from the supply (1.5 V under it); about 60 mA each into a short\nBlo rstb gnd I=min(V(rstb,gnd)/12,0.06+V(rstb,gnd)/500)*V(rs,gnd)+V(rstb,gnd)/1e8\nBhi vcc rst I=min(max(V(vcc,rst)-1,0)/30,0.06+max(V(vcc,rst)-1,0)/500)*V(rs,gnd)\nRhi rst gnd 1e8\nRse sense gnd 1Meg\nRre resin gnd 10Meg\nBq vcc gnd I=0.0018*tanh(max(V(vcc,gnd),0)/2)\n.ends TL7715A",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 下がったと判断する電圧 13.5 V、ヒステリシス 45 mV、待つ時間 13 kΩ × CT。",
+      "表に無くて置いた値: CT を充電する電流 0.1 mA と 1.3 V (13 kΩ × CT になる組)、電源の電流 1.8 mA、出力の落ち方 (16 mA で 0.2 V と 1.5 V)。",
+      "電源が 2 V より低いときは、どちらの出力も引きません (実物は RESETB が 1 V ほどから効きます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI TL7705A データシート (SLVS028K、2016-09)"
+    }
+  }
+}

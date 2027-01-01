@@ -19,6 +19,10 @@
 | LM358P・LM324N・TL071CP・TL072CP・TL074CN・NE5532P | DIP-8 / DIP-14 | マクロモデル | TI。ブレッドボードに差せる形。読みは SOIC の LM358・LM324・TL072・NE5532 と同じ (同じデータシートと中身) |
 | TL081CP・TL082CP・TL084CN・LM833N・LM833M・OPA2134PA・OPA2134UA | DIP-8 / DIP-14 / SOIC-8 | 等価モデル | TI。FET 入力の定番と、音声用の低雑音 |
 | INA128P・INA128U | DIP-8 / SOIC-8 | 動作モデル (中の 3 つのアンプの形) | TI。倍率は RG 1 本 (1 + 50 kΩ ÷ RG) |
+| INA126PA・INA126UA | DIP-8 / SOIC-8 | 動作モデル | TI。電源の電流が 175 µA の計装アンプ。倍率は 5 + 80 kΩ ÷ RG |
+| OP07CP・OP07CDR | DIP-8 / SOIC-8 | 等価モデル (`fits/`) | TI。オフセットの小さい定番のオペアンプ (±3〜±18 V) |
+| OPA333AIDBVR・OPA333AIDR | SOT-23-5 / SOIC-8 | 等価モデル (`fits/`) | TI。オフセットを自分で直す (ゼロドリフト) 低電圧のオペアンプ。1.8〜5.5 V |
+| LM567CN・LM567CM | DIP-8 / SOIC-8 | 動作モデル | TI。決まった高さの音だけに反応するトーンデコーダ。高さは 1 ÷ (1.1 × R1 × C1)。サンプルあり |
 | LMV358IDR・LMV321IDBVR・TLC272CP / CDR・LF353P / DR・LF356N / M・NE5534P / DR | SOIC-8 / SOT-23-5 / DIP-8 | 等価モデル | TI。5.5 V までの低電圧、CMOS 入力、JFET 入力、低雑音。NE5534 は 5 番と 8 番の間に 22 pF を付けたときの速さ |
 | LT1013CP | DIP-8 | データシートの等価モデル | TI。オフセット 60 µV のデュアル。LM358 と同じように GND から測れる。SOIC は足の並びが違う |
 | TLV2372IP・IDR、OPA2340UA、MCP602-I/P・SN、MCP6022-I/P・SN | DIP-8 / SOIC-8 | データシートの等価モデル | 低い電圧のデュアル。16 V まで・入出力とも電源いっぱい (TLV2372)、オフセット 150 µV (OPA2340)、ブレッドボードに差せる 5 V の定番 (MCP602 は 2.8 MHz、MCP6022 は 10 MHz) |

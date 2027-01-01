@@ -1,0 +1,165 @@
+{
+  "name": "LM567CN",
+  "category": "タイマ",
+  "description": "決めた高さの音 (周波数) が来たときだけ出力が Low になる IC (トーンデコーダ、DIP-8)。リモコンの受信・電話のプッシュ音・赤外線の 38 kHz などを、ほかの音や光から聞き分けるのに。周波数は f = 1 ÷ (1.1 × R1 × C1) (R1 を RT と CT の間、C1 を CT と GND の間に。R1 は 2〜20 kΩ)。10 kΩ と 0.1 µF で約 900 Hz。LF (2 番) のコンデンサ C2 が大きいほど、聞き分ける幅がせまくなる (最大で ±7 %)。OF (1 番) の C3 は C2 の 2 倍以上。入力は 20 mV 以上、コンデンサを通して入れる。OUT はオープンコレクタなので引き上げる (100 mA まで引けるので LED やリレーも動かせる)。電源は 4.75〜9 V。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm567c.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "pins": [
+    {
+      "number": "3",
+      "name": "IN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "RT",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "CT",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "8",
+      "name": "OUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "1",
+      "name": "OF",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "LF",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "4",
+      "name": "V+",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "7",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 9.0,
+    "i_max": 0.1,
+    "theta_ja": 53.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "4.75〜9 V"
+      },
+      {
+        "name": "聞き取れる一番小さい入力",
+        "value": "20 mVrms (代表)"
+      },
+      {
+        "name": "聞き分ける幅",
+        "value": "最大 14 % (代表)"
+      },
+      {
+        "name": "電源の電流",
+        "value": "7 mA (待ち)・12 mA (検出中) (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "R1",
+      "kind": "R",
+      "value": "9.1k",
+      "pin": "5",
+      "to": "6",
+      "note": "周波数を決める: 1 / (1.1 × R1 × C1)"
+    },
+    {
+      "name": "C1",
+      "kind": "C",
+      "value": "10n",
+      "pin": "6",
+      "to": "GND",
+      "note": "周波数を決める (この値で約 10 kHz。低い音には大きく)"
+    },
+    {
+      "name": "C2",
+      "kind": "C",
+      "value": "47n",
+      "pin": "2",
+      "to": "GND",
+      "note": "聞き分ける幅を決める (低い音には大きく)"
+    },
+    {
+      "name": "C3",
+      "kind": "C",
+      "value": "150n",
+      "pin": "1",
+      "to": "GND",
+      "note": "出力のフィルタ (C2 の 2 倍以上)"
+    },
+    {
+      "name": "CC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "3",
+      "to": "net:TONE",
+      "note": "信号をここから入れる"
+    },
+    {
+      "name": "RL",
+      "kind": "R",
+      "value": "10k",
+      "pin": "8",
+      "to": "4",
+      "note": "OUT の引き上げ"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "LM567C",
+    "text": ".subckt LM567C of lf in vcc rt ct gnd out\n* LM567C from the data sheet's typical values (SNOSBQ4F, 25 C, 5 V): a loop that follows the tone, and a second detector a quarter period on\nVl vl gnd DC 1\nBon on gnd V=step(V(vcc,gnd)-3.5,0.1)\nRon on gnd 1Meg\n* the oscillator: RT swings 1 V round half the supply, CT follows through R1; the levels it turns at give 1.1 R1 C1, moved by the loop\nBmd md gnd V=0.5*V(vcc,gnd)\nRmd md gnd 1Meg\nBh hw gnd V=0.2683*(1-0.95*limit(3*V(lf,lr),-0.07,0.07))\nRhw hw gnd 1Meg\nBu u gnd V=limit(0.5+50*(V(ct,md)-V(hw,gnd)),0,1)\nBd d gnd V=limit(0.5+50*(V(md,ct)-V(hw,gnd)),0,1)\nRu u gnd 1Meg\nRd d gnd 1Meg\nYo srlatch q nq gnd vl 60 0.5 0 0 0 d u 0 0\nRq q gnd 1Meg\nRnq nq gnd 1Meg\nBrt rt gnd I=(V(rt,md)-2*V(q,gnd)+1)/20\nRct ct gnd 1e9\n* the input, 20 kohm, limited from about 200 mV on\nRin in gnd 20k\nBin x gnd V=0.28*tanh(V(in,gnd)/0.28)\nRx x gnd 1Meg\n* the loop's detector, 10 kohm into LF; no tone leaves it at its reference\nBlr lr gnd V=0.6*V(vcc,gnd)\nRlr lr gnd 1Meg\nBpd lx gnd V=V(lr,gnd)+1.5*V(x,gnd)*(2*V(q,gnd)-1)*V(on,gnd)\nRlf lx lf 10k\n* the quadrature detector, 4.7 kohm into OF: pulled down while the tone is in step\nBqd ox gnd V=0.8*V(vcc,gnd)-6*V(x,gnd)*tanh(V(ct,md)/0.02)*V(on,gnd)\nRof ox of 4.7k\nBot ot gnd V=V(on,gnd)*step(0.8*V(vcc,gnd)-V(of,gnd)-0.1,0.02)\nRot ot gnd 1Meg\nBo out gnd I=limit(V(out,gnd)/2,0,0.15)*V(ot,gnd)+V(out,gnd)/1e8\nBq vcc gnd I=(0.007+0.005*V(ot,gnd))*tanh(max(V(vcc,gnd),0))\n.ends LM567C",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 中身は本物と同じ考え方 (自分の発振器を入力の音に合わせるループと、90° ずれた検波) の形なので、周波数・聞き分ける幅・反応の時間は R1・C1・C2・C3 と入力の大きさで変わります。",
+      "幅は最大 ±7 % で頭打ちです。LF と OF の中の抵抗 (10 kΩ と 4.7 kΩ)、検波の強さは、表に無いので目安です。幅を決める式 (1070 √(Vi ÷ (f × C2)) %) とは、数割ずれることがあります。",
+      "扱わないもの: 雑音や 3 倍・5 倍の周波数への反応の細かい違い、温度による周波数の変化。",
+      "時間刻みは音の 1 周期の 1/100 以下 (1 kHz なら 10 µs) にしてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM567・LM567C データシート (SNOSBQ4F、2022-01)"
+    }
+  }
+}

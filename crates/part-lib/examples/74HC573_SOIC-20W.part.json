@@ -1,0 +1,183 @@
+{
+  "name": "74HC573D",
+  "category": "ロジックIC",
+  "description": "8 ビットのラッチ (3 ステート出力、SOIC-20W)。LE が High の間は D がそのまま Q に通り、Low にすると、その瞬間の値を覚える。マイコンのアドレスとデータを分けるときの定番。OE を High にすると何も出さない (Hi-Z)。入力が片側、出力が反対側に並んでいて線が引きやすい (74HC373 と中身は同じ)。クロックの縁で覚えるのがほしいときは 74HC574 を。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc573.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-20W_P1.27",
+  "height": 2.65,
+  "glyph": "ff_d",
+  "pins": [
+    {
+      "number": "1",
+      "name": "OE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "2D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "3D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "4D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "5D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "6D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "7D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "8D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "11",
+      "name": "LE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "8Q",
+      "side": "right"
+    },
+    {
+      "number": "13",
+      "name": "7Q",
+      "side": "right"
+    },
+    {
+      "number": "14",
+      "name": "6Q",
+      "side": "right"
+    },
+    {
+      "number": "15",
+      "name": "5Q",
+      "side": "right"
+    },
+    {
+      "number": "16",
+      "name": "4Q",
+      "side": "right"
+    },
+    {
+      "number": "17",
+      "name": "3Q",
+      "side": "right"
+    },
+    {
+      "number": "18",
+      "name": "2Q",
+      "side": "right"
+    },
+    {
+      "number": "19",
+      "name": "1Q",
+      "side": "right"
+    },
+    {
+      "number": "20",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 20,
+    "pitch": 1.27,
+    "row_spacing": 9.3,
+    "pad_len": 2.0,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC573",
+    "text": "* 74HC573: eight latch cells, open while LE is high, with 3-state outputs (OE active low). D or LE to Q 17 ns, on and off in 15 ns: half of the table's maximum (SCLS454C, 4.5 V, 50 pF, 25 C: 35 and 30 ns; it has no typical)\n.subckt 74HC573 poe p1d p2d p3d p4d p5d p6d p7d p8d gnd ple p8q p7q p6q p5q p4q p3q p2q p1q vcc\nY1 dlatch p1q 0 gnd vcc 60 0.5 0 0 0 td=17n ten=15n tdis=15n oe=poe oel=1 p1d ple 0 0\nY2 dlatch p2q 0 gnd vcc 60 0.5 0 0 0 td=17n ten=15n tdis=15n oe=poe oel=1 p2d ple 0 0\nY3 dlatch p3q 0 gnd vcc 60 0.5 0 0 0 td=17n ten=15n tdis=15n oe=poe oel=1 p3d ple 0 0\nY4 dlatch p4q 0 gnd vcc 60 0.5 0 0 0 td=17n ten=15n tdis=15n oe=poe oel=1 p4d ple 0 0\nY5 dlatch p5q 0 gnd vcc 60 0.5 0 0 0 td=17n ten=15n tdis=15n oe=poe oel=1 p5d ple 0 0\nY6 dlatch p6q 0 gnd vcc 60 0.5 0 0 0 td=17n ten=15n tdis=15n oe=poe oel=1 p6d ple 0 0\nY7 dlatch p7q 0 gnd vcc 60 0.5 0 0 0 td=17n ten=15n tdis=15n oe=poe oel=1 p7d ple 0 0\nY8 dlatch p8q 0 gnd vcc 60 0.5 0 0 0 td=17n ten=15n tdis=15n oe=poe oel=1 p8d ple 0 0\n.ends 74HC573",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは、表の最大 (4.5 V で 35 ns と 30 ns) の半分の 17 ns と 15 ns です。データシートに代表値が無いので、目安です。LE の幅 (最小 16 ns) とセットアップ時間 (10 ns) の点検はしません。出力を Hi-Z にしたまま誰も駆動しないネットは、前の値のままにして警告を出します。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC573 データシート (SCLS454C、2022-05)"
+    }
+  }
+}

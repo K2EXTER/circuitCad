@@ -1,0 +1,132 @@
+{
+  "name": "UCC27524DR",
+  "category": "ゲートドライバ",
+  "description": "MOSFET のゲートを速く動かす IC (ローサイド、2 回路、SOIC-8)。マイコンの 3.3 V の信号を受けて、VDD (4.5〜18 V) の大きさ・一瞬 5 A の電流でゲートを動かす。MOSFET のスイッチングが遅くて熱くなる・5 V では開ききらないときに、マイコンと MOSFET の間に入れる。IN が High なら OUT も High。ENA・ENB は開放なら有効、Low にすると OUT は Low。2 回路を並べて 10 A にすることもできる。ソースが GND につながる MOSFET (ローサイド) 用で、ハイサイドは動かせない。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/ucc27524.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-8_P1.27",
+  "height": 1.75,
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "pins": [
+    {
+      "number": "2",
+      "name": "INA",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "INB",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "ENA",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "ENB",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "OUTA",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "OUTB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 20.0,
+    "i_max": 5.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "4.5〜18 V"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±5 A (一瞬、12 V)"
+      },
+      {
+        "name": "入力のしきい値",
+        "value": "High 2.1 V・Low 1.2 V (代表)"
+      },
+      {
+        "name": "遅れ",
+        "value": "17 ns (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "1u",
+      "pin": "6",
+      "to": "GND",
+      "note": "電源のバイパス。すぐそばに (ゲートの電流はここから出る)"
+    },
+    {
+      "name": "CVDD2",
+      "kind": "C",
+      "value": "100n",
+      "pin": "6",
+      "to": "GND",
+      "note": "もう 1 つ小さいものも"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "UCC27524",
+    "text": ".subckt UCC27524 ena ina gnd inb outb vdd outa enb\n* UCC27524 from the data sheet's typical values (SLUSFA9, 25 C, 12 V)\nVl vl gnd DC 5\nBuv u gnd V=5*step(V(vdd,gnd)-4.2,0.05)\nRuv u gnd 1Meg\n* channel A: 2.1 V up and 1.2 V down, 17 ns; the enable is pulled up by 200 kohm\nRena ena vl 200k\nRina ina gnd 200k\nYia schmitt ia 0 gnd vl 60 0.33 0.09 0 0 ina\nYea schmitt ea 0 gnd vl 60 0.3 0.1 0 0 ena\nYqa and qa 0 gnd vl 60 0.5 0 0 0 td=16n ia ea u\nRqa qa gnd 1Meg\nBha vdd outa I=min(max(V(vdd,outa),0),4.75+0.05*max(V(vdd,outa),0))*limit(V(qa,gnd)-1.5,0,1)\nBla outa gnd I=min(V(outa,gnd)/0.6,4.75+0.05*V(outa,gnd)/0.6)*(1-limit(V(qa,gnd)-1.5,0,1))\nRoa outa gnd 1Meg\n* channel B: 2.1 V up and 1.2 V down, 17 ns; the enable is pulled up by 200 kohm\nRenb enb vl 200k\nRinb inb gnd 200k\nYib schmitt ib 0 gnd vl 60 0.33 0.09 0 0 inb\nYeb schmitt eb 0 gnd vl 60 0.3 0.1 0 0 enb\nYqb and qb 0 gnd vl 60 0.5 0 0 0 td=16n ib eb u\nRqb qb gnd 1Meg\nBhb vdd outb I=min(max(V(vdd,outb),0),4.75+0.05*max(V(vdd,outb),0))*limit(V(qb,gnd)-1.5,0,1)\nBlb outb gnd I=min(V(outb,gnd)/0.6,4.75+0.05*V(outb,gnd)/0.6)*(1-limit(V(qb,gnd)-1.5,0,1))\nRob outb gnd 1Meg\nBq vdd gnd I=0.0007*tanh(max(V(vdd,gnd),0))\n.ends UCC27524",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 出力は 5 A で頭打ち、引き込む側 0.6 Ω、流し出す側は切り替わるときの約 1 Ω です (動いたあとの直流では 5 Ω ですが、ゲートは電流を取らないので差は出ません)。",
+      "電源が 4.2 V より低いと、出力は Low です。",
+      "扱わないもの: 2 回路の遅れの差、速さによる中の電流の増え方 (ゲートの電荷の分は回路から出ます)、温度による変化。",
+      "出力の立ち上がりは数 ns なので、MOSFET のスイッチングを見るときの時間刻みは 1 ns ほどにしてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI UCC27524 データシート (SLUSFA9、2024-06)"
+    }
+  }
+}

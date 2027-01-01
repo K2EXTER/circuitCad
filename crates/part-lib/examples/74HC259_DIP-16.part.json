@@ -1,0 +1,163 @@
+{
+  "name": "74HC259",
+  "category": "ロジックIC",
+  "description": "番号を選んで 1 本ずつ覚えさせる 8 ビットのラッチ (DIP-16)。S2〜S0 で番号を選び、D に値を出して G を Low にすると、その番号の Q だけが変わって、ほかは前のまま。G を High に戻すと覚える。マイコンの 5 本で 8 個の LED やリレーを 1 つずつ変えられる (74HC595 と違い、全部を送り直さなくてよい)。CLR を Low にすると全部 0 に戻る。S を変えるのは G が High の間に。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc259.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "S0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "S1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "S2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "Q0",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "Q1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "Q2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "Q3",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "Q4",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "Q5",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "Q6",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "12",
+      "name": "Q7",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "G",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "CLR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC259",
+    "text": "* 74HC259: eight latch cells, the one addressed open while G is low; CLR low clears the others. D to Q 15 ns (SCHS173D, 5 V, 15 pF, 25 C typical)\n.subckt 74HC259 ps0 ps1 ps2 pq0 pq1 pq2 pq3 gnd pq4 pq5 pq6 pq7 pd pg pclr vcc\nYnc inv nclr 0 gnd vcc 60 0.5 0 0 0 pclr\nYng inv ng 0 gnd vcc 60 0.5 0 0 0 pg\nYn0 inv n0 0 gnd vcc 60 0.5 0 0 0 ps0\nYn1 inv n1 0 gnd vcc 60 0.5 0 0 0 ps1\nYn2 inv n2 0 gnd vcc 60 0.5 0 0 0 ps2\nYe0 and e0 0 gnd vcc 60 0.5 0 0 0 ng n0 n1 n2\nYi0 inv i0 0 gnd vcc 60 0.5 0 0 0 e0\nYr0 and r0 0 gnd vcc 60 0.5 0 0 0 nclr i0\nYL0 dlatch pq0 0 gnd vcc 60 0.5 0 0 0 td=15n pd e0 0 r0\nYe1 and e1 0 gnd vcc 60 0.5 0 0 0 ng ps0 n1 n2\nYi1 inv i1 0 gnd vcc 60 0.5 0 0 0 e1\nYr1 and r1 0 gnd vcc 60 0.5 0 0 0 nclr i1\nYL1 dlatch pq1 0 gnd vcc 60 0.5 0 0 0 td=15n pd e1 0 r1\nYe2 and e2 0 gnd vcc 60 0.5 0 0 0 ng n0 ps1 n2\nYi2 inv i2 0 gnd vcc 60 0.5 0 0 0 e2\nYr2 and r2 0 gnd vcc 60 0.5 0 0 0 nclr i2\nYL2 dlatch pq2 0 gnd vcc 60 0.5 0 0 0 td=15n pd e2 0 r2\nYe3 and e3 0 gnd vcc 60 0.5 0 0 0 ng ps0 ps1 n2\nYi3 inv i3 0 gnd vcc 60 0.5 0 0 0 e3\nYr3 and r3 0 gnd vcc 60 0.5 0 0 0 nclr i3\nYL3 dlatch pq3 0 gnd vcc 60 0.5 0 0 0 td=15n pd e3 0 r3\nYe4 and e4 0 gnd vcc 60 0.5 0 0 0 ng n0 n1 ps2\nYi4 inv i4 0 gnd vcc 60 0.5 0 0 0 e4\nYr4 and r4 0 gnd vcc 60 0.5 0 0 0 nclr i4\nYL4 dlatch pq4 0 gnd vcc 60 0.5 0 0 0 td=15n pd e4 0 r4\nYe5 and e5 0 gnd vcc 60 0.5 0 0 0 ng ps0 n1 ps2\nYi5 inv i5 0 gnd vcc 60 0.5 0 0 0 e5\nYr5 and r5 0 gnd vcc 60 0.5 0 0 0 nclr i5\nYL5 dlatch pq5 0 gnd vcc 60 0.5 0 0 0 td=15n pd e5 0 r5\nYe6 and e6 0 gnd vcc 60 0.5 0 0 0 ng n0 ps1 ps2\nYi6 inv i6 0 gnd vcc 60 0.5 0 0 0 e6\nYr6 and r6 0 gnd vcc 60 0.5 0 0 0 nclr i6\nYL6 dlatch pq6 0 gnd vcc 60 0.5 0 0 0 td=15n pd e6 0 r6\nYe7 and e7 0 gnd vcc 60 0.5 0 0 0 ng ps0 ps1 ps2\nYi7 inv i7 0 gnd vcc 60 0.5 0 0 0 e7\nYr7 and r7 0 gnd vcc 60 0.5 0 0 0 nclr i7\nYL7 dlatch pq7 0 gnd vcc 60 0.5 0 0 0 td=15n pd e7 0 r7\n.ends 74HC259",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 5 V・15 pF の代表値 15 ns です (G → Q も同じとしました。表は 14 ns)。G の幅 (最小 14 ns) とセットアップ時間 (16 ns) の点検はしません。",
+      "CLR と G を両方 Low にすると、選んだ番号だけが D のとおりになり、ほかは 0 になります (表のとおり)。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC259 データシート (SCHS173D、2021-11)"
+    }
+  }
+}

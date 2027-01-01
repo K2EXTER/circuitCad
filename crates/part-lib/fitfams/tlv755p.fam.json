@@ -1,0 +1,596 @@
+{
+  "family": {
+    "drum": "出力電圧",
+    "drum_tip": "出力の電圧です。つなぐ相手 (マイコンやセンサ) の電源電圧に合わせます。入力は、これにドロップアウト電圧を足したより高くします。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "maker": "Texas Instruments",
+    "series": "TLV755P",
+    "kind": "LDO レギュレータ (500 mA、EN つき)",
+    "size": "SOT-23-5",
+    "default": "TLV75533PDBVR",
+    "range": "出力 (1.2〜3.3 V)",
+    "search": "レギュレータ LDO 低ドロップ イネーブル 3.3V 500mA 低消費 TLV755P"
+  },
+  "base": {
+    "fit": {
+      "kind": "regulator",
+      "read": "2027-01-02",
+      "source": "TI TLV755P データシート (SBVS320D, 2024-09)。25 °C",
+      "url": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf",
+      "from_figures": "リップル除去は表の 3 点 (1 kHz で 52 dB、100 kHz で 46 dB、1 MHz で 52 dB) のうち 1 kHz。電流制限は表の 720 mA (短絡のときは 355 mA まで減るが、モデルには入っていない)。EN のしきい値は表の High 1.0 V と Low 0.3 V の中ほどの 0.65 V。雑音は 1.2 V 品の表の値を、出力の電圧に比例させた",
+      "iq": 2.5e-05,
+      "ilim": [
+        {
+          "diff": 1.0,
+          "amps": 0.72
+        },
+        {
+          "diff": 5.0,
+          "amps": 0.72
+        }
+      ],
+      "rr": 52.0,
+      "rr_f": 1000.0,
+      "sense": {
+        "internal": true,
+        "uvlo": 1.3,
+        "en_threshold": 0.65,
+        "iq_off": 1e-07,
+        "t_start": 0.00055
+      },
+      "remarks": [
+        "rout = 36 mV/A (DBV)",
+        "rdo = the table's typ dropout at 500 mA",
+        "line: 2 mV from VOUT + 0.5 V to 5.5 V"
+      ]
+    },
+    "part": {
+      "category": "レギュレータ",
+      "prefix": "U",
+      "description": "TLV755P LDO レギュレータ ${V} V 500 mA、EN つき (SOT-23-5、ピン1=IN 2=GND 3=EN 4=NC 5=OUT)。自分で使う電流が 25 µA と小さく、入力 1.45 V から動く。AP2112K と同じピンの並び。EN は High で動く (浮かせない)。入力と出力に 1 µF のセラミック。入力は 5.5 V まで。データシート (TI) の表の値から作った等価モデル",
+      "footprint_name": "SOT-23-5",
+      "height": 1.3,
+      "pins": [
+        {
+          "number": "1",
+          "name": "IN",
+          "side": "left"
+        },
+        {
+          "number": "3",
+          "name": "EN",
+          "side": "left"
+        },
+        {
+          "number": "5",
+          "name": "OUT",
+          "side": "right"
+        },
+        {
+          "number": "4",
+          "name": "NC",
+          "side": "right"
+        },
+        {
+          "number": "2",
+          "name": "GND",
+          "side": "bottom"
+        }
+      ],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {
+            "pin": "1",
+            "x": -0.95,
+            "y": -1.3,
+            "shape": "rect",
+            "w": 0.6,
+            "h": 1.1
+          },
+          {
+            "pin": "2",
+            "x": 0.0,
+            "y": -1.3,
+            "shape": "rect",
+            "w": 0.6,
+            "h": 1.1
+          },
+          {
+            "pin": "3",
+            "x": 0.95,
+            "y": -1.3,
+            "shape": "rect",
+            "w": 0.6,
+            "h": 1.1
+          },
+          {
+            "pin": "4",
+            "x": 0.95,
+            "y": 1.3,
+            "shape": "rect",
+            "w": 0.6,
+            "h": 1.1
+          },
+          {
+            "pin": "5",
+            "x": -0.95,
+            "y": 1.3,
+            "shape": "rect",
+            "w": 0.6,
+            "h": 1.1
+          }
+        ]
+      },
+      "sim": {
+        "kind": "subckt",
+        "pins": [
+          "1",
+          "2",
+          "5",
+          "3"
+        ]
+      },
+      "companions": [
+        {
+          "name": "CIN",
+          "kind": "C",
+          "value": "1u",
+          "pin": "1",
+          "to": "GND"
+        },
+        {
+          "name": "COUT",
+          "kind": "C",
+          "value": "1u",
+          "pin": "5",
+          "to": "GND"
+        }
+      ],
+      "ratings": {
+        "v_max": 6.0,
+        "i_max": 0.5,
+        "t_max": 150.0
+      }
+    }
+  },
+  "variants": [
+    {
+      "key": 1.2,
+      "label": "1.2 V",
+      "vars": {
+        "V": "1.2"
+      },
+      "fit": {
+        "name": "TLV75512PDBVR",
+        "cite": "TI TLV755P データシート (SBVS320D) の 5.5 節",
+        "vout": 1.2,
+        "vrange": [
+          1.188,
+          1.212
+        ],
+        "vin0": 2.0,
+        "line": 0.000571,
+        "rout": 0.036,
+        "vdo0": 0.0,
+        "rdo": 1.0,
+        "noise": {
+          "rms": 7.15e-05,
+          "f_low": 10.0,
+          "f_high": 100000.0
+        }
+      },
+      "part": {
+        "sim": {
+          "params": {
+            "vout": 1.2,
+            "dropout": 0.5
+          }
+        },
+        "ratings": {
+          "rows": [
+            {
+              "name": "出力電圧",
+              "value": "1.2 V ±1 %"
+            },
+            {
+              "name": "ドロップアウト電圧",
+              "value": "500 mV (代表)",
+              "condition": "500 mA"
+            },
+            {
+              "name": "静止電流",
+              "value": "25 µA (代表)、停止中 0.1 µA"
+            },
+            {
+              "name": "電流制限",
+              "value": "720 mA (代表)"
+            }
+          ]
+        }
+      },
+      "table": [
+        {
+          "is": "vout",
+          "min": 1.188,
+          "max": 1.212,
+          "vin": 2.0,
+          "io": 0.001
+        },
+        {
+          "is": "dropout",
+          "max": 0.63,
+          "io": 0.5
+        },
+        {
+          "is": "iq",
+          "max": 3.1e-05
+        }
+      ]
+    },
+    {
+      "key": 1.8,
+      "label": "1.8 V",
+      "vars": {
+        "V": "1.8"
+      },
+      "fit": {
+        "name": "TLV75518PDBVR",
+        "cite": "TI TLV755P データシート (SBVS320D) の 5.5 節",
+        "vout": 1.8,
+        "vrange": [
+          1.782,
+          1.818
+        ],
+        "vin0": 2.3,
+        "line": 0.000625,
+        "rout": 0.036,
+        "vdo0": 0.0,
+        "rdo": 0.65,
+        "noise": {
+          "rms": 0.0001073,
+          "f_low": 10.0,
+          "f_high": 100000.0
+        }
+      },
+      "part": {
+        "sim": {
+          "params": {
+            "vout": 1.8,
+            "dropout": 0.325
+          }
+        },
+        "ratings": {
+          "rows": [
+            {
+              "name": "出力電圧",
+              "value": "1.8 V ±1 %"
+            },
+            {
+              "name": "ドロップアウト電圧",
+              "value": "325 mV (代表)",
+              "condition": "500 mA"
+            },
+            {
+              "name": "静止電流",
+              "value": "25 µA (代表)、停止中 0.1 µA"
+            },
+            {
+              "name": "電流制限",
+              "value": "720 mA (代表)"
+            }
+          ]
+        }
+      },
+      "table": [
+        {
+          "is": "vout",
+          "min": 1.782,
+          "max": 1.818,
+          "vin": 2.3,
+          "io": 0.001
+        },
+        {
+          "is": "dropout",
+          "max": 0.38,
+          "io": 0.5
+        },
+        {
+          "is": "iq",
+          "max": 3.1e-05
+        }
+      ]
+    },
+    {
+      "key": 2.5,
+      "label": "2.5 V",
+      "vars": {
+        "V": "2.5"
+      },
+      "fit": {
+        "name": "TLV75525PDBVR",
+        "cite": "TI TLV755P データシート (SBVS320D) の 5.5 節",
+        "vout": 2.5,
+        "vrange": [
+          2.475,
+          2.525
+        ],
+        "vin0": 3.0,
+        "line": 0.0008,
+        "rout": 0.036,
+        "vdo0": 0.0,
+        "rdo": 0.5,
+        "noise": {
+          "rms": 0.000149,
+          "f_low": 10.0,
+          "f_high": 100000.0
+        }
+      },
+      "part": {
+        "sim": {
+          "params": {
+            "vout": 2.5,
+            "dropout": 0.25
+          }
+        },
+        "ratings": {
+          "rows": [
+            {
+              "name": "出力電圧",
+              "value": "2.5 V ±1 %"
+            },
+            {
+              "name": "ドロップアウト電圧",
+              "value": "250 mV (代表)",
+              "condition": "500 mA"
+            },
+            {
+              "name": "静止電流",
+              "value": "25 µA (代表)、停止中 0.1 µA"
+            },
+            {
+              "name": "電流制限",
+              "value": "720 mA (代表)"
+            }
+          ]
+        }
+      },
+      "table": [
+        {
+          "is": "vout",
+          "min": 2.475,
+          "max": 2.525,
+          "vin": 3.0,
+          "io": 0.001
+        },
+        {
+          "is": "dropout",
+          "max": 0.3,
+          "io": 0.5
+        },
+        {
+          "is": "iq",
+          "max": 3.1e-05
+        }
+      ]
+    },
+    {
+      "key": 2.8,
+      "label": "2.8 V",
+      "vars": {
+        "V": "2.8"
+      },
+      "fit": {
+        "name": "TLV75528PDBVR",
+        "cite": "TI TLV755P データシート (SBVS320D) の 5.5 節",
+        "vout": 2.8,
+        "vrange": [
+          2.772,
+          2.828
+        ],
+        "vin0": 3.3,
+        "line": 0.000909,
+        "rout": 0.036,
+        "vdo0": 0.0,
+        "rdo": 0.5,
+        "noise": {
+          "rms": 0.0001668,
+          "f_low": 10.0,
+          "f_high": 100000.0
+        }
+      },
+      "part": {
+        "sim": {
+          "params": {
+            "vout": 2.8,
+            "dropout": 0.25
+          }
+        },
+        "ratings": {
+          "rows": [
+            {
+              "name": "出力電圧",
+              "value": "2.8 V ±1 %"
+            },
+            {
+              "name": "ドロップアウト電圧",
+              "value": "250 mV (代表)",
+              "condition": "500 mA"
+            },
+            {
+              "name": "静止電流",
+              "value": "25 µA (代表)、停止中 0.1 µA"
+            },
+            {
+              "name": "電流制限",
+              "value": "720 mA (代表)"
+            }
+          ]
+        }
+      },
+      "table": [
+        {
+          "is": "vout",
+          "min": 2.772,
+          "max": 2.828,
+          "vin": 3.3,
+          "io": 0.001
+        },
+        {
+          "is": "dropout",
+          "max": 0.3,
+          "io": 0.5
+        },
+        {
+          "is": "iq",
+          "max": 3.1e-05
+        }
+      ]
+    },
+    {
+      "key": 3.0,
+      "label": "3.0 V",
+      "vars": {
+        "V": "3.0"
+      },
+      "fit": {
+        "name": "TLV75530PDBVR",
+        "cite": "TI TLV755P データシート (SBVS320D) の 5.5 節",
+        "vout": 3.0,
+        "vrange": [
+          2.97,
+          3.03
+        ],
+        "vin0": 3.5,
+        "line": 0.001,
+        "rout": 0.036,
+        "vdo0": 0.0,
+        "rdo": 0.5,
+        "noise": {
+          "rms": 0.0001788,
+          "f_low": 10.0,
+          "f_high": 100000.0
+        }
+      },
+      "part": {
+        "sim": {
+          "params": {
+            "vout": 3.0,
+            "dropout": 0.25
+          }
+        },
+        "ratings": {
+          "rows": [
+            {
+              "name": "出力電圧",
+              "value": "3.0 V ±1 %"
+            },
+            {
+              "name": "ドロップアウト電圧",
+              "value": "250 mV (代表)",
+              "condition": "500 mA"
+            },
+            {
+              "name": "静止電流",
+              "value": "25 µA (代表)、停止中 0.1 µA"
+            },
+            {
+              "name": "電流制限",
+              "value": "720 mA (代表)"
+            }
+          ]
+        }
+      },
+      "table": [
+        {
+          "is": "vout",
+          "min": 2.97,
+          "max": 3.03,
+          "vin": 3.5,
+          "io": 0.001
+        },
+        {
+          "is": "dropout",
+          "max": 0.3,
+          "io": 0.5
+        },
+        {
+          "is": "iq",
+          "max": 3.1e-05
+        }
+      ]
+    },
+    {
+      "key": 3.3,
+      "label": "3.3 V",
+      "vars": {
+        "V": "3.3"
+      },
+      "fit": {
+        "name": "TLV75533PDBVR",
+        "cite": "TI TLV755P データシート (SBVS320D) の 5.5 節",
+        "vout": 3.3,
+        "vrange": [
+          3.267,
+          3.333
+        ],
+        "vin0": 3.8,
+        "line": 0.001176,
+        "rout": 0.036,
+        "vdo0": 0.0,
+        "rdo": 0.3,
+        "noise": {
+          "rms": 0.0001966,
+          "f_low": 10.0,
+          "f_high": 100000.0
+        }
+      },
+      "part": {
+        "sim": {
+          "params": {
+            "vout": 3.3,
+            "dropout": 0.15
+          }
+        },
+        "ratings": {
+          "rows": [
+            {
+              "name": "出力電圧",
+              "value": "3.3 V ±1 %"
+            },
+            {
+              "name": "ドロップアウト電圧",
+              "value": "150 mV (代表)",
+              "condition": "500 mA"
+            },
+            {
+              "name": "静止電流",
+              "value": "25 µA (代表)、停止中 0.1 µA"
+            },
+            {
+              "name": "電流制限",
+              "value": "720 mA (代表)"
+            }
+          ]
+        }
+      },
+      "table": [
+        {
+          "is": "vout",
+          "min": 3.267,
+          "max": 3.333,
+          "vin": 3.8,
+          "io": 0.001
+        },
+        {
+          "is": "dropout",
+          "max": 0.215,
+          "io": 0.5
+        },
+        {
+          "is": "iq",
+          "max": 3.1e-05
+        }
+      ]
+    }
+  ]
+}

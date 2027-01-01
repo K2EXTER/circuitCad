@@ -20,6 +20,9 @@
 | MMBT3904 (NPN) / MMBT3906 (PNP) | SOT-23 | Ebers-Moll | 2N3904・2N3906 の面実装版。ピン1=B 2=E 3=C。40 V 200 mA、θJA 556 ℃/W (最小のパッドで 225 mW)。データシートとの比べは docs/models/transistors.md |
 | TIP120 / TIP125 | TO-220 | ダーリントン (NPN / PNP) | 60V 5A。ピン1=B 2=C 3=E。VBE は約 1.4V |
 | TIP121 / TIP122 / TIP126 / TIP127 | TO-220 | ダーリントン (NPN・NPN / PNP・PNP) | TIP120・TIP125 の耐圧違い (80・100V)。モデルは同じで、定格と安全動作領域だけ違う |
+| TIP140 / TIP141 / TIP142、TIP145 / TIP146 / TIP147 | TO-247 | ダーリントン (NPN、PNP) | onsemi。10 A、60・80・100 V。図は目で読んだ |
+| BD675A / BD677A / BD679A / BD681 | TO-126 | ダーリントン (NPN) | onsemi。4 A、45・60・80・100 V。ベースとエミッタの間の抵抗は仮の値 |
+| J111 / J112 | TO-92 | JFET (N チャネル) | onsemi。アナログスイッチ用。オン抵抗 30 Ω・50 Ω 以下。ゲートを 0 V で入り、−10 V・−5 V で切れる |
 | MP4104 | SIP-10 | ダーリントン 4 回路 (E 共通) | 東芝。100V 4A、ピン1・10=E 2・4・6・8=B 3・5・7・9=C。各回路に C−E 間のダイオード (COM へのクランプは無い)。hFE ±11 %、VBE・飽和電圧 ±4 % (図の 25 °C) |
 | ULN2003A | DIP-16 | ダーリントン 7 回路 + クランプダイオード | 50V 500mA。入力 IN1〜7 (ピン 1〜7) に 2.7kΩ 内蔵で 3.3〜5V のマイコンから直に、出力 OUT1〜7 (ピン 16〜10) は吸い込み、E (8) を GND、COM (9) を負荷の電源に。データシートとの比べは docs/models/transistors.md |
 | BD139 / BD140 | TO-126 | Ebers-Moll (NPN / PNP) | 80V 1.5A。ピン1=E 2=C 3=B |

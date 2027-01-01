@@ -1,0 +1,171 @@
+{
+  "name": "CD4014BM",
+  "category": "ロジックIC",
+  "description": "8 ビットのシフトレジスタ (並列 → 直列、SOIC-16、4000 シリーズ)。P/S を High にして CLK を上げると P1〜P8 の値が入り、P/S を Low にすると CLK の立ち上がりごとに 1 つずつ Q8 へ押し出す (P8 が最初に出る)。CD4021B と同じピンで、値が入るのが CLK の縁なのが違い (CD4021B は P/S だけで入る)。4000 シリーズは 3〜18 V で動くので、9 V の電池や 12 V のままで使える。そのかわり 74HC より遅く、出力が弱い (5 V で 1 mA ほど)。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4021b.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16_P1.27",
+  "height": 1.75,
+  "glyph": "shift_reg",
+  "pins": [
+    {
+      "number": "1",
+      "name": "P8",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "Q6",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "Q8",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "P4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "P3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "P2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "P1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "P/S",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "CLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "SER",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "Q7",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "P5",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "P6",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "P7",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 20.0,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3〜18 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±1 mA (代表)",
+        "condition": "5 V、出力が 0.4 V 下がる・上がるところ"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±2.6 mA (代表)",
+        "condition": "10 V、0.5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CD4014B",
+    "text": "* CD4014B: eight D flip-flops in a row with a selector at each: the parallel inputs at the clock's edge while P/S is high. Clock to Q 160 ns, the clock at least 180 ns (SCHS024C, 5 V, 50 pF, 25 C)\n.subckt CD4014B pp8 pq6 pq8 pp4 pp3 pp2 pp1 gnd pp/s pclk pser pq7 pp5 pp6 pp7 vcc\nYnps inv nps 0 gnd vcc 400 0.5 0 0 0 pp/s\nYa1 and a1 0 gnd vcc 400 0.5 0 0 0 pp/s pp1\nYb1 and b1 0 gnd vcc 400 0.5 0 0 0 nps pser\nYd1 or d1 0 gnd vcc 400 0.5 0 0 0 a1 b1\nYF1 dff q1 0 gnd vcc 400 0.5 0 0 0 td=160n tw=180n d1 pclk 0 0\nYa2 and a2 0 gnd vcc 400 0.5 0 0 0 pp/s pp2\nYb2 and b2 0 gnd vcc 400 0.5 0 0 0 nps q1\nYd2 or d2 0 gnd vcc 400 0.5 0 0 0 a2 b2\nYF2 dff q2 0 gnd vcc 400 0.5 0 0 0 td=160n tw=180n d2 pclk 0 0\nYa3 and a3 0 gnd vcc 400 0.5 0 0 0 pp/s pp3\nYb3 and b3 0 gnd vcc 400 0.5 0 0 0 nps q2\nYd3 or d3 0 gnd vcc 400 0.5 0 0 0 a3 b3\nYF3 dff q3 0 gnd vcc 400 0.5 0 0 0 td=160n tw=180n d3 pclk 0 0\nYa4 and a4 0 gnd vcc 400 0.5 0 0 0 pp/s pp4\nYb4 and b4 0 gnd vcc 400 0.5 0 0 0 nps q3\nYd4 or d4 0 gnd vcc 400 0.5 0 0 0 a4 b4\nYF4 dff q4 0 gnd vcc 400 0.5 0 0 0 td=160n tw=180n d4 pclk 0 0\nYa5 and a5 0 gnd vcc 400 0.5 0 0 0 pp/s pp5\nYb5 and b5 0 gnd vcc 400 0.5 0 0 0 nps q4\nYd5 or d5 0 gnd vcc 400 0.5 0 0 0 a5 b5\nYF5 dff q5 0 gnd vcc 400 0.5 0 0 0 td=160n tw=180n d5 pclk 0 0\nYa6 and a6 0 gnd vcc 400 0.5 0 0 0 pp/s pp6\nYb6 and b6 0 gnd vcc 400 0.5 0 0 0 nps q5\nYd6 or d6 0 gnd vcc 400 0.5 0 0 0 a6 b6\nYF6 dff pq6 0 gnd vcc 400 0.5 0 0 0 td=160n tw=180n d6 pclk 0 0\nYa7 and a7 0 gnd vcc 400 0.5 0 0 0 pp/s pp7\nYb7 and b7 0 gnd vcc 400 0.5 0 0 0 nps pq6\nYd7 or d7 0 gnd vcc 400 0.5 0 0 0 a7 b7\nYF7 dff pq7 0 gnd vcc 400 0.5 0 0 0 td=160n tw=180n d7 pclk 0 0\nYa8 and a8 0 gnd vcc 400 0.5 0 0 0 pp/s pp8\nYb8 and b8 0 gnd vcc 400 0.5 0 0 0 nps pq7\nYd8 or d8 0 gnd vcc 400 0.5 0 0 0 a8 b8\nYF8 dff pq8 0 gnd vcc 400 0.5 0 0 0 td=160n tw=180n d8 pclk 0 0\n.ends CD4014B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分 (表は 30〜70 %)、出力は電源の 2 つのピンの間を振れます。",
+      "出力は 400 Ω を通してつながります (表の 5 V の代表値 1 mA で 0.4 V)。電源が高いほど強くなり、10 V では約 190 Ω ですが、ここでは一定です。5 V では LED を直接光らせるには弱すぎます。",
+      "遅れは 5 V・50 pF の代表値 160 ns です。CLK の幅が 180 ns (5 V の最小) より短いと警告します。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD4014B データシート (SCHS024C、2003-10)"
+    }
+  }
+}

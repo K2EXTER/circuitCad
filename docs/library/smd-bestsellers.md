@@ -112,6 +112,7 @@ JLCPCB の基本部品と秋月の売れ筋から選んだ部品 (`docs/part-cov
 | トランジスタ | MPSA43 | TO-92 | とても高い電圧に耐える NPN トランジスタ 200 V 500 mA。ピン1=E 2=B 3=C。 |
 | トランジスタ | 2N3055 | TO-3 | 金属の缶の大きいパワートランジスタ NPN 60 V 15 A。ピン1=B 2=E 3=C。 |
 | トランジスタ | MJ2955 | TO-3 | 金属の缶の大きいパワートランジスタ PNP −60 V −15 A。ピン1=B 2=E 3=C。 |
+| トランジスタ | MJE340 | TO-126-3 | 高い電圧に耐える NPN トランジスタ 300 V 0.5 A。ピン1=E 2=C 3=B。 |
 | MOSFET | BS170P | TO-92 | N チャネル MOSFET 60 V 270 mA。ピン1=S 2=G 3=D。 |
 | LED | TSAL6200 | LED | 赤外線の LED 5 mm TSAL6200。 |
 | MOSFET | IRF530N | TO-220-3 | N チャネル パワーMOSFET 100 V 17 A。ピン1=G 2=D 3=S。 |
@@ -129,6 +130,8 @@ JLCPCB の基本部品と秋月の売れ筋から選んだ部品 (`docs/part-cov
 | MOSFET | IRF4905 | TO-220-3 | P チャネル パワーMOSFET −55 V −74 A。ピン1=G 2=D 3=S。 |
 | MOSFET | IRF9530N | TO-220-3 | P チャネル パワーMOSFET −100 V −14 A。ピン1=G 2=D 3=S。 |
 | MOSFET | IRF9Z34N | TO-220-3 | P チャネル パワーMOSFET −55 V −19 A。ピン1=G 2=D 3=S。 |
+| MOSFET | FQP30N06L | TO-220-3 | N チャネル パワーMOSFET 60 V 32 A、ロジックレベル。ピン1=G 2=D 3=S。 |
+| MOSFET | FQP27P06 | TO-220-3 | P チャネル パワーMOSFET −60 V −27 A。ピン1=G 2=D 3=S。 |
 | 超高速の整流ダイオード (3 A、足つき) | UF5400 〜 UF5408 (9 個) | DO-201AD | Vishay。VRRM (50〜1000 V)。 |
 | ツェナーダイオード (5 W、足つき) | 1N5333B 〜 1N5388B (52 個) | リード (CASE 017AA) | onsemi。VZ (3.3〜200 V)。 |
 | ショットキーバリアダイオード (1 A、足つき) | SB110 〜 SB160 (6 個) | DO-41 | Vishay。VRRM (10〜60 V)。 |
@@ -144,5 +147,6 @@ JLCPCB の基本部品と秋月の売れ筋から選んだ部品 (`docs/part-cov
 | 低消費の LDO (250 mA、面実装) | MCP1700T-1202E/TT 〜 MCP1700T-5002E/TT (6 個) | SOT-23 | Microchip。出力 (1.2〜5 V)。MCP1700-3302 も同じドラム。ピン1=GND 2=VOUT 3=VIN。 |
 | 低消費の LDO (250 mA、足つき) | MCP1700-1202E/TO 〜 MCP1700-5002E/TO (7 個) | TO-92 | Microchip。出力 (1.2〜5 V)。ピン1=GND 2=VIN 3=VOUT。 |
 | 低消費の LDO (250 mA、入力 13.2 V まで、足つき) | MCP1702-1202E/TO 〜 MCP1702-4002E/TO (7 個) | TO-92 | Microchip。出力 (1.2〜5 V)。MCP1702-3302E/TO・MCP1702-5002E/TO も同じドラム。ピン1=GND 2=VIN 3=VOUT。 |
+| LDO レギュレータ (500 mA、EN つき) | TLV75512PDBVR 〜 TLV75533PDBVR (6 個) | SOT-23-5 | Texas Instruments。出力 (1.2〜3.3 V)。ピン1=IN 2=GND 3=EN 4=NC 5=OUT。 |
 
 <!-- fitfam.rs: ここまで -->

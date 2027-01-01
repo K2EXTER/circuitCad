@@ -1,0 +1,158 @@
+{
+  "name": "74HC257D",
+  "category": "ロジックIC",
+  "description": "2 組の 4 ビットから片方を選ぶ IC (データセレクタ、3 ステート出力、SOIC-16)。S が Low なら I0、High なら I1 の側が、4 本まとめて Y に出る。OE を High にすると何も出さない (Hi-Z)。74HC157 と同じピンで、止めたときに Low ではなく Hi-Z になるのが違い。共通のバスにつなぐときに。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc257.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16_P1.27",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "1",
+      "name": "S",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1I0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "1I1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "1Y",
+      "side": "right"
+    },
+    {
+      "number": "5",
+      "name": "2I0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "2I1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "2Y",
+      "side": "right"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "3Y",
+      "side": "right"
+    },
+    {
+      "number": "10",
+      "name": "3I1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "3I0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "4Y",
+      "side": "right"
+    },
+    {
+      "number": "13",
+      "name": "4I1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "4I0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "OE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC257",
+    "text": "* 74HC257: four 2-to-1 selectors with 3-state outputs (enable active low). Data to Y 12 ns, S to Y 14 ns, the outputs on and off in 12 ns (SCHS171D, 5 V, 15 pF, 25 C typical)\n.subckt 74HC257 ps p1i0 p1i1 p1y p2i0 p2i1 p2y gnd p3y p3i1 p3i0 p4y p4i1 p4i0 poe vcc\nYns inv ns 0 gnd vcc 60 0.5 0 0 0 td=2n ps\nYa1 and a1 0 gnd vcc 60 0.5 0 0 0 td=6n p1i0 ns\nYb1 and b1 0 gnd vcc 60 0.5 0 0 0 td=6n p1i1 ps\nYy1 or p1y 0 gnd vcc 60 0.5 0 0 0 td=6n ten=12n tdis=12n oe=poe oel=1 a1 b1\nYa2 and a2 0 gnd vcc 60 0.5 0 0 0 td=6n p2i0 ns\nYb2 and b2 0 gnd vcc 60 0.5 0 0 0 td=6n p2i1 ps\nYy2 or p2y 0 gnd vcc 60 0.5 0 0 0 td=6n ten=12n tdis=12n oe=poe oel=1 a2 b2\nYa3 and a3 0 gnd vcc 60 0.5 0 0 0 td=6n p3i0 ns\nYb3 and b3 0 gnd vcc 60 0.5 0 0 0 td=6n p3i1 ps\nYy3 or p3y 0 gnd vcc 60 0.5 0 0 0 td=6n ten=12n tdis=12n oe=poe oel=1 a3 b3\nYa4 and a4 0 gnd vcc 60 0.5 0 0 0 td=6n p4i0 ns\nYb4 and b4 0 gnd vcc 60 0.5 0 0 0 td=6n p4i1 ps\nYy4 or p4y 0 gnd vcc 60 0.5 0 0 0 td=6n ten=12n tdis=12n oe=poe oel=1 a4 b4\n.ends 74HC257",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 5 V・15 pF の代表値で、I → Y 12 ns、S → Y 12〜14 ns、出力の入り切り 12 ns です。出力を Hi-Z にしたまま誰も駆動しないネットは、前の値のままにして警告を出します。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC257 データシート (SCHS171D、2003-10)"
+    }
+  }
+}

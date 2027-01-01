@@ -1,0 +1,142 @@
+{
+  "name": "LM2662MX",
+  "category": "DC-DC",
+  "description": "+V から −V を作る、電流の多く取れるチャージポンプ (SOIC-8)。1.5〜5.5 V・200 mA まで・出力抵抗 3.5 Ω。ICL7660 (55 Ω) の 10 倍以上の電流を出せる。大きめのコンデンサ 2 つ (47〜100 µF、ESR の小さいもの) だけで、5 V から −5 V (200 mA で −4.3 V) を作る。FC を V+ へつなぐと速くなり (20 → 150 kHz)、コンデンサを小さくできる。LV は反転のとき GND へ。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm2662.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-8_P1.27",
+  "height": 1.75,
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "pins": [
+    {
+      "number": "8",
+      "name": "V+",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "1",
+      "name": "FC",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "LV",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "7",
+      "name": "OSC",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "CAP+",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "4",
+      "name": "CAP-",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "OUT",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 6.0,
+    "i_max": 0.25,
+    "theta_ja": 170,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "1.5〜5.5 V",
+        "condition": "反転、LV = GND"
+      },
+      {
+        "name": "出力の電流",
+        "value": "200 mA まで"
+      },
+      {
+        "name": "出力抵抗",
+        "value": "3.5 Ω (代表)、7 Ω (最大)"
+      },
+      {
+        "name": "発振の周波数",
+        "value": "20 kHz (FC 開放)・150 kHz (FC = V+) (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "C1",
+      "kind": "C",
+      "value": "47u",
+      "pin": "2",
+      "to": "4",
+      "note": "CAP+ と CAP− の間 (ESR の小さいもの)"
+    },
+    {
+      "name": "C2",
+      "kind": "C",
+      "value": "47u",
+      "pin": "5",
+      "to": "GND",
+      "note": "出力と GND の間"
+    },
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "47u",
+      "pin": "8",
+      "to": "GND",
+      "note": "入力のコンデンサ"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "LM2662",
+    "text": ".subckt LM2662 fc capp gnd capm out lv osc vp\n* LM2662 from the data sheet's typical values (25 C, 5 V): four switches, the pump at half the oscillator\nBfc fcx gnd V=step(V(fc,gnd)-0.7*V(vp,gnd),0.1)\nRfc fc gnd 10Meg\nRfx fcx gnd 1Meg\n* the oscillator: 10 kHz at the switches, 75 kHz with FC at V+\nBosc gnd t I=1e-06*(1+6.5*V(fcx,gnd))*step(V(vp,gnd)-1.3,0.1)*(2*V(st,gnd)-1)\nCt t gnd 50p\nRt t gnd 1e12\nBst gnd st I=1m*(step(0.5-V(t,gnd),0.002)*(1-V(st,gnd))-step(V(t,gnd)-1.5,0.002)*V(st,gnd))+0.4m*(V(st,gnd)-0.5)*V(st,gnd)*(1-V(st,gnd))\nCst st gnd 20p\nRst st gnd 1G\n* the switches: 0.6 ohm each\nBsw sw gnd V=min(max(V(st,gnd),0),1)\nRsw sw gnd 1Meg\nBs1 vp capp I=V(vp,capp)*V(sw,gnd)/0.6\nBs3 capm gnd I=V(capm,gnd)*V(sw,gnd)/0.6\nBs2 capp gnd I=V(capp,gnd)*(1-V(sw,gnd))/0.6\nBs4 capm out I=V(capm,out)*(1-V(sw,gnd))/0.6\nRcp capp gnd 100Meg\nRcm capm gnd 100Meg\nRo out gnd 100Meg\n* LV and OSC are not modelled\nRlv lv gnd 10Meg\nRos osc gnd 10Meg\n* supply current: 0.3 mA, 1.3 mA with FC at V+\nBq vp gnd I=(0.0003+0.001*V(fcx,gnd))*tanh(max(V(vp,gnd),0))\n.ends LM2662",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 スイッチを実際に入り切りします (10 kHz、FC を V+ へつなぐと 75 kHz)。出力の抵抗・リップル・コンデンサの大きさの効き目は回路から出ます。",
+      "スイッチ 4 つの抵抗は 1 つ 0.6 Ω です (理想のコンデンサ 47 µF で、10 kHz のとき出力抵抗が約 5 Ω、75 kHz で約 4.8 Ω。表の代表値 3.5 Ω、最大 7 Ω の間)。",
+      "扱わないもの: 2 倍の電圧を作るつなぎ方 (LV を OUT へ)、OSC に外のクロックやコンデンサをつないだとき、OUT を V+ につないだときの故障。",
+      "時間刻みは 1 周期の 1/100 以下 (10 kHz なら 1 µs) にしてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM2662 データシート"
+    }
+  }
+}

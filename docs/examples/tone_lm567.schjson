@@ -1,0 +1,1126 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "2u",
+    "tran_stop": "50m",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -70,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "5"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -70,
+        20
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "sim_only": true,
+      "value": "SIN(1 0.28 10k)"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -70,
+        40
+      ],
+      "refdes": "V3",
+      "rot": 0,
+      "sim_only": true,
+      "value": "SIN(1 0.28 13k)"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -70,
+        60
+      ],
+      "refdes": "V4",
+      "rot": 0,
+      "sim_only": true,
+      "value": "PULSE(0 5 20m 1u 1u 20m 1)"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVCC",
+            "note": "電源のバイパス。IC のすぐそばに",
+            "pin": "5",
+            "to": "GND",
+            "value": "100n"
+          }
+        ],
+        "name": "SN74LVC1G3157DBVR",
+        "pins": [
+          {
+            "kind": "passive",
+            "name": "A",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "S",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "B1",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "B2",
+            "number": "1",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VCC",
+            "number": "5",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "2",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源電圧",
+              "value": "1.65〜5.5 V"
+            },
+            {
+              "name": "通せる電圧",
+              "value": "0〜VCC"
+            },
+            {
+              "condition": "4.5 V、0 V を通すとき",
+              "name": "つながったときの抵抗",
+              "value": "7 Ω (最大)"
+            }
+          ],
+          "v_max": 5.5
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "TI のデータシートの表から作った動作モデルです。つながったときの抵抗は、表の最大 (0 V を通すとき 4.5 V で 7 Ω、3 V で 9 Ω、2.3 V で 12 Ω、1.65 V で 20 Ω) に 2 割ほどで合う 34 / VCC − 0.5 (Ω) です。代表値は表に無く、実物はこれより小さいことが多いです。",
+            "S のしきい値は電源の半分です。足の容量 (15 pF と 5 pF) は目安です。",
+            "扱わないもの: 0〜VCC の外の電圧を入れたときの保護ダイオード、切り替わる間に両方が切れる短い時間、遅れ。"
+          ],
+          "name": "SN74LVC1G3157",
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI SN74LVC1G3157 データシート (SCES424O、2025-06)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "text": ".subckt SN74LVC1G3157 b2 gnd b1 a vcc s\n* the on resistance through the table's maxima 7, 9, 12 and 20 ohm at 4.5, 3, 2.3 and 1.65 V\nBro ro gnd V=max(34/max(V(vcc,gnd),1)-0.5,5)\nRro ro gnd 1Meg\nBsel sel gnd V=step(V(s,gnd)-0.5*V(vcc,gnd),0.1)\nRsel sel gnd 1Meg\nBen en gnd V=step(V(vcc,gnd)-1.3,0.1)\nRen en gnd 1Meg\nBs1 a b1 I=V(a,b1)*(V(en,gnd)*(1-V(sel,gnd))/V(ro,gnd)+1e-11)\nBs2 a b2 I=V(a,b2)*(V(en,gnd)*V(sel,gnd)/V(ro,gnd)+1e-11)\nCa a gnd 15p\nCb1 b1 gnd 5p\nCb2 b2 gnd 5p\nRa a gnd 1e11\nRb1 b1 gnd 1e11\nRb2 b2 gnd 1e11\nRs s gnd 1e9\n.ends SN74LVC1G3157"
+        }
+      },
+      "footprint": "SOT-23-6_DBV",
+      "kind": "Custom",
+      "pos": [
+        -35,
+        25
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "SN74LVC1G3157DBVR"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        -35,
+        45
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "100n"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "R",
+            "name": "R1",
+            "note": "周波数を決める: 1 / (1.1 × R1 × C1)",
+            "pin": "5",
+            "to": "6",
+            "value": "9.1k"
+          },
+          {
+            "kind": "C",
+            "name": "C1",
+            "note": "周波数を決める (この値で約 10 kHz。低い音には大きく)",
+            "pin": "6",
+            "to": "GND",
+            "value": "10n"
+          },
+          {
+            "kind": "C",
+            "name": "C2",
+            "note": "聞き分ける幅を決める (低い音には大きく)",
+            "pin": "2",
+            "to": "GND",
+            "value": "47n"
+          },
+          {
+            "kind": "C",
+            "name": "C3",
+            "note": "出力のフィルタ (C2 の 2 倍以上)",
+            "pin": "1",
+            "to": "GND",
+            "value": "150n"
+          },
+          {
+            "kind": "C",
+            "name": "CC",
+            "note": "信号をここから入れる",
+            "pin": "3",
+            "to": "net:TONE",
+            "value": "100n"
+          },
+          {
+            "kind": "R",
+            "name": "RL",
+            "note": "OUT の引き上げ",
+            "pin": "8",
+            "to": "4",
+            "value": "10k"
+          }
+        ],
+        "name": "LM567CN",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "IN",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "RT",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "CT",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "output",
+            "name": "OUT",
+            "number": "8",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "OF",
+            "number": "1",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "LF",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "V+",
+            "number": "4",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "7",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "i_max": 0.1,
+          "rows": [
+            {
+              "name": "電源電圧",
+              "value": "4.75〜9 V"
+            },
+            {
+              "name": "聞き取れる一番小さい入力",
+              "value": "20 mVrms (代表)"
+            },
+            {
+              "name": "聞き分ける幅",
+              "value": "最大 14 % (代表)"
+            },
+            {
+              "name": "電源の電流",
+              "value": "7 mA (待ち)・12 mA (検出中) (代表)"
+            }
+          ],
+          "theta_ja": 53.0,
+          "v_max": 9.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 中身は本物と同じ考え方 (自分の発振器を入力の音に合わせるループと、90° ずれた検波) の形なので、周波数・聞き分ける幅・反応の時間は R1・C1・C2・C3 と入力の大きさで変わります。",
+            "幅は最大 ±7 % で頭打ちです。LF と OF の中の抵抗 (10 kΩ と 4.7 kΩ)、検波の強さは、表に無いので目安です。幅を決める式 (1070 √(Vi ÷ (f × C2)) %) とは、数割ずれることがあります。",
+            "扱わないもの: 雑音や 3 倍・5 倍の周波数への反応の細かい違い、温度による周波数の変化。",
+            "時間刻みは音の 1 周期の 1/100 以下 (1 kHz なら 10 µs) にしてください。"
+          ],
+          "name": "LM567C",
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI LM567・LM567C データシート (SNOSBQ4F、2022-01)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "text": ".subckt LM567C of lf in vcc rt ct gnd out\n* LM567C from the data sheet's typical values (SNOSBQ4F, 25 C, 5 V): a loop that follows the tone, and a second detector a quarter period on\nVl vl gnd DC 1\nBon on gnd V=step(V(vcc,gnd)-3.5,0.1)\nRon on gnd 1Meg\n* the oscillator: RT swings 1 V round half the supply, CT follows through R1; the levels it turns at give 1.1 R1 C1, moved by the loop\nBmd md gnd V=0.5*V(vcc,gnd)\nRmd md gnd 1Meg\nBh hw gnd V=0.2683*(1-0.95*limit(3*V(lf,lr),-0.07,0.07))\nRhw hw gnd 1Meg\nBu u gnd V=limit(0.5+50*(V(ct,md)-V(hw,gnd)),0,1)\nBd d gnd V=limit(0.5+50*(V(md,ct)-V(hw,gnd)),0,1)\nRu u gnd 1Meg\nRd d gnd 1Meg\nYo srlatch q nq gnd vl 60 0.5 0 0 0 d u 0 0\nRq q gnd 1Meg\nRnq nq gnd 1Meg\nBrt rt gnd I=(V(rt,md)-2*V(q,gnd)+1)/20\nRct ct gnd 1e9\n* the input, 20 kohm, limited from about 200 mV on\nRin in gnd 20k\nBin x gnd V=0.28*tanh(V(in,gnd)/0.28)\nRx x gnd 1Meg\n* the loop's detector, 10 kohm into LF; no tone leaves it at its reference\nBlr lr gnd V=0.6*V(vcc,gnd)\nRlr lr gnd 1Meg\nBpd lx gnd V=V(lr,gnd)+1.5*V(x,gnd)*(2*V(q,gnd)-1)*V(on,gnd)\nRlf lx lf 10k\n* the quadrature detector, 4.7 kohm into OF: pulled down while the tone is in step\nBqd ox gnd V=0.8*V(vcc,gnd)-6*V(x,gnd)*tanh(V(ct,md)/0.02)*V(on,gnd)\nRof ox of 4.7k\nBot ot gnd V=V(on,gnd)*step(0.8*V(vcc,gnd)-V(of,gnd)-0.1,0.02)\nRot ot gnd 1Meg\nBo out gnd I=limit(V(out,gnd)/2,0,0.15)*V(ot,gnd)+V(out,gnd)/1e8\nBq vcc gnd I=(0.007+0.005*V(ot,gnd))*tanh(max(V(vcc,gnd),0))\n.ends LM567C"
+        }
+      },
+      "footprint": "DIP-8_W7.62",
+      "kind": "Custom",
+      "pos": [
+        10,
+        25
+      ],
+      "refdes": "U2",
+      "rot": 0,
+      "value": "LM567CN"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -35,
+        60
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "9.1k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        -35,
+        72
+      ],
+      "refdes": "C2",
+      "rot": 0,
+      "value": "10n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        10,
+        50
+      ],
+      "refdes": "C3",
+      "rot": 0,
+      "value": "47n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        10,
+        62
+      ],
+      "refdes": "C4",
+      "rot": 0,
+      "value": "150n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        10,
+        74
+      ],
+      "refdes": "C5",
+      "rot": 0,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        45,
+        50
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "10k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        45,
+        10
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        45,
+        25
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "LED"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -70,
+        -5
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        -70,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -70,
+        15
+      ],
+      "text": "T10"
+    },
+    {
+      "pos": [
+        -70,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -70,
+        35
+      ],
+      "text": "T13"
+    },
+    {
+      "pos": [
+        -70,
+        45
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -70,
+        55
+      ],
+      "text": "SEL"
+    },
+    {
+      "pos": [
+        -70,
+        65
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -42,
+        24
+      ],
+      "text": "TONE"
+    },
+    {
+      "pos": [
+        -42,
+        26
+      ],
+      "text": "SEL"
+    },
+    {
+      "pos": [
+        -28,
+        24
+      ],
+      "text": "T10"
+    },
+    {
+      "pos": [
+        -28,
+        26
+      ],
+      "text": "T13"
+    },
+    {
+      "pos": [
+        -35,
+        18
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        -35,
+        32
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -40,
+        45
+      ],
+      "text": "TONE"
+    },
+    {
+      "pos": [
+        -30,
+        45
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        3,
+        23
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        3,
+        25
+      ],
+      "text": "RT"
+    },
+    {
+      "pos": [
+        3,
+        27
+      ],
+      "text": "CT"
+    },
+    {
+      "pos": [
+        17,
+        23
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        17,
+        25
+      ],
+      "text": "OF"
+    },
+    {
+      "pos": [
+        17,
+        27
+      ],
+      "text": "LF"
+    },
+    {
+      "pos": [
+        10,
+        17
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        10,
+        33
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -40,
+        60
+      ],
+      "text": "RT"
+    },
+    {
+      "pos": [
+        -30,
+        60
+      ],
+      "text": "CT"
+    },
+    {
+      "pos": [
+        -40,
+        72
+      ],
+      "text": "CT"
+    },
+    {
+      "pos": [
+        -30,
+        72
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        5,
+        50
+      ],
+      "text": "LF"
+    },
+    {
+      "pos": [
+        15,
+        50
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        5,
+        62
+      ],
+      "text": "OF"
+    },
+    {
+      "pos": [
+        15,
+        62
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        5,
+        74
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        15,
+        74
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        40,
+        50
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        50,
+        50
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        40,
+        10
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        50,
+        10
+      ],
+      "text": "LAMP"
+    },
+    {
+      "pos": [
+        40,
+        25
+      ],
+      "text": "LAMP"
+    },
+    {
+      "pos": [
+        50,
+        25
+      ],
+      "text": "OUT"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        -70,
+        -2
+      ],
+      "b": [
+        -70,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -70,
+        2
+      ],
+      "b": [
+        -70,
+        5
+      ]
+    },
+    {
+      "a": [
+        -70,
+        18
+      ],
+      "b": [
+        -70,
+        15
+      ]
+    },
+    {
+      "a": [
+        -70,
+        22
+      ],
+      "b": [
+        -70,
+        25
+      ]
+    },
+    {
+      "a": [
+        -70,
+        38
+      ],
+      "b": [
+        -70,
+        35
+      ]
+    },
+    {
+      "a": [
+        -70,
+        42
+      ],
+      "b": [
+        -70,
+        45
+      ]
+    },
+    {
+      "a": [
+        -70,
+        58
+      ],
+      "b": [
+        -70,
+        55
+      ]
+    },
+    {
+      "a": [
+        -70,
+        62
+      ],
+      "b": [
+        -70,
+        65
+      ]
+    },
+    {
+      "a": [
+        -39,
+        24
+      ],
+      "b": [
+        -42,
+        24
+      ]
+    },
+    {
+      "a": [
+        -39,
+        26
+      ],
+      "b": [
+        -42,
+        26
+      ]
+    },
+    {
+      "a": [
+        -31,
+        24
+      ],
+      "b": [
+        -28,
+        24
+      ]
+    },
+    {
+      "a": [
+        -31,
+        26
+      ],
+      "b": [
+        -28,
+        26
+      ]
+    },
+    {
+      "a": [
+        -35,
+        21
+      ],
+      "b": [
+        -35,
+        18
+      ]
+    },
+    {
+      "a": [
+        -35,
+        29
+      ],
+      "b": [
+        -35,
+        32
+      ]
+    },
+    {
+      "a": [
+        -37,
+        45
+      ],
+      "b": [
+        -40,
+        45
+      ]
+    },
+    {
+      "a": [
+        -33,
+        45
+      ],
+      "b": [
+        -30,
+        45
+      ]
+    },
+    {
+      "a": [
+        6,
+        23
+      ],
+      "b": [
+        3,
+        23
+      ]
+    },
+    {
+      "a": [
+        6,
+        25
+      ],
+      "b": [
+        3,
+        25
+      ]
+    },
+    {
+      "a": [
+        6,
+        27
+      ],
+      "b": [
+        3,
+        27
+      ]
+    },
+    {
+      "a": [
+        14,
+        23
+      ],
+      "b": [
+        17,
+        23
+      ]
+    },
+    {
+      "a": [
+        14,
+        25
+      ],
+      "b": [
+        17,
+        25
+      ]
+    },
+    {
+      "a": [
+        14,
+        27
+      ],
+      "b": [
+        17,
+        27
+      ]
+    },
+    {
+      "a": [
+        10,
+        20
+      ],
+      "b": [
+        10,
+        17
+      ]
+    },
+    {
+      "a": [
+        10,
+        30
+      ],
+      "b": [
+        10,
+        33
+      ]
+    },
+    {
+      "a": [
+        -37,
+        60
+      ],
+      "b": [
+        -40,
+        60
+      ]
+    },
+    {
+      "a": [
+        -33,
+        60
+      ],
+      "b": [
+        -30,
+        60
+      ]
+    },
+    {
+      "a": [
+        -37,
+        72
+      ],
+      "b": [
+        -40,
+        72
+      ]
+    },
+    {
+      "a": [
+        -33,
+        72
+      ],
+      "b": [
+        -30,
+        72
+      ]
+    },
+    {
+      "a": [
+        8,
+        50
+      ],
+      "b": [
+        5,
+        50
+      ]
+    },
+    {
+      "a": [
+        12,
+        50
+      ],
+      "b": [
+        15,
+        50
+      ]
+    },
+    {
+      "a": [
+        8,
+        62
+      ],
+      "b": [
+        5,
+        62
+      ]
+    },
+    {
+      "a": [
+        12,
+        62
+      ],
+      "b": [
+        15,
+        62
+      ]
+    },
+    {
+      "a": [
+        8,
+        74
+      ],
+      "b": [
+        5,
+        74
+      ]
+    },
+    {
+      "a": [
+        12,
+        74
+      ],
+      "b": [
+        15,
+        74
+      ]
+    },
+    {
+      "a": [
+        43,
+        50
+      ],
+      "b": [
+        40,
+        50
+      ]
+    },
+    {
+      "a": [
+        47,
+        50
+      ],
+      "b": [
+        50,
+        50
+      ]
+    },
+    {
+      "a": [
+        43,
+        10
+      ],
+      "b": [
+        40,
+        10
+      ]
+    },
+    {
+      "a": [
+        47,
+        10
+      ],
+      "b": [
+        50,
+        10
+      ]
+    },
+    {
+      "a": [
+        43,
+        25
+      ],
+      "b": [
+        40,
+        25
+      ]
+    },
+    {
+      "a": [
+        47,
+        25
+      ],
+      "b": [
+        50,
+        25
+      ]
+    }
+  ]
+}

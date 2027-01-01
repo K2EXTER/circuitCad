@@ -173,6 +173,10 @@ mod test_kit;
 #[cfg(test)]
 mod tests_logic_more;
 #[cfg(test)]
+mod tests_logic_batch;
+#[cfg(test)]
+mod tests_bench_batch;
+#[cfg(test)]
 mod tests_bench_ics;
 #[cfg(test)]
 mod tests_bench_more;

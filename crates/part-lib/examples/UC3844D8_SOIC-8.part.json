@@ -1,0 +1,152 @@
+{
+  "name": "UC3844D8",
+  "category": "DC-DC",
+  "description": "スイッチング電源の制御 IC (電流モード、SOIC-8)。UC3842 の、スイッチを入れている時間が最大でも半分 (48 %) までの版。トランスを使うフォワード式や、半分より長く入れると不安定になる電源に。古いテレビ・モニター・充電器の電源の基板でよく見る。電源 16 V で動き始めて 10 V で止まるので、AC から自分で立ち上がる電源に。発振は 1.72 ÷ (RT × CT) で、スイッチングはその半分の周波数。MOSFET のソースと GND の間の抵抗の電圧を ISENSE に入れ、1 V になるとその周期は切れる (電流制限)。出力の電圧は、抵抗 2 本で分けて VFB へ (2.5 V に合う)。UC3845 は動き始める電圧が違う。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/uc3843.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-8_P1.27",
+  "height": 1.75,
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "pins": [
+    {
+      "number": "2",
+      "name": "VFB",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "COMP",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "ISENSE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "RT/CT",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "8",
+      "name": "VREF",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "6",
+      "name": "OUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "5",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 30.0,
+    "i_max": 1.0,
+    "rows": [
+      {
+        "name": "動き始める・止まる電圧",
+        "value": "16 V・10 V (代表)"
+      },
+      {
+        "name": "基準の電圧",
+        "value": "5 V (代表)、4.9〜5.1 V"
+      },
+      {
+        "name": "最大のデューティ",
+        "value": "48 % (代表)"
+      },
+      {
+        "name": "出力の電流",
+        "value": "1 A (一瞬)"
+      },
+      {
+        "name": "電源の電流",
+        "value": "11 mA (代表)、動き始める前 0.5 mA"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "7",
+      "to": "GND",
+      "note": "電源のバイパス。すぐそばに"
+    },
+    {
+      "name": "CREF",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "GND",
+      "note": "基準のバイパス"
+    },
+    {
+      "name": "RT",
+      "kind": "R",
+      "value": "10k",
+      "pin": "8",
+      "to": "4",
+      "note": "周波数を決める"
+    },
+    {
+      "name": "CT",
+      "kind": "C",
+      "value": "3.3n",
+      "pin": "4",
+      "to": "GND",
+      "note": "周波数を決める (発振 52 kHz、スイッチング 26 kHz)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "UC3844",
+    "text": ".subckt UC3844 comp fb cs rtct gnd out vcc ref\n* UC3844 from the data sheet's typical values (SLUS223H, 25 C)\n* the supply's two levels: on at 16 V, off at 10 V\nVl vl gnd DC 5\nBu u gnd V=5*limit(V(vcc,gnd)/26,0,1)\nRu u gnd 1Meg\nYu schmitt uv 0 gnd vl 60 0.5 0.115385 0 0 u\nRuv uv gnd 1Meg\n* the reference: 5 V, 0.32 ohm, 100 mA into a short\nBref gnd ref I=limit((V(uv,gnd)-V(ref,gnd))/0.32,0,0.1)\nRref ref gnd 100k\n* the oscillator: CT charges through RT to 2.8 V, then 8.3 mA empty it to 1.1 V; the output is off meanwhile\nBh h gnd V=5*limit(0.5+50*(V(rtct,gnd)-2.8),0,1)\nBl l gnd V=5*limit(0.5+50*(1.1-V(rtct,gnd)),0,1)\nRh h gnd 1Meg\nRl l gnd 1Meg\nYo srlatch d nd gnd vl 60 0.5 0 0 0 h l 0 0\nRd d gnd 1Meg\nRnd nd gnd 1Meg\nBd rtct gnd I=0.0083*limit(V(d,gnd)/5,0,1)*tanh(max(V(rtct,gnd)-1.06,0)/0.04)\nRct rtct gnd 1e9\n* the error amplifier: 2.5 V, 90 dB, 1 MHz; it gives 0.8 mA and takes 6 mA, up to 6 V\nVt tl gnd DC 0\n* spread Vt -0.08 0.08 vfb (data sheet: 2.42 to 2.58 V)\nBea gnd n1 I=limit(0.000628*(0.5*V(uv,gnd)+V(tl,gnd)-V(fb,gnd)),-0.0005,0.0005)-0.01*(max(V(n1,gnd)-6,0)+min(V(n1,gnd)-0.7,0))\nRn1 n1 gnd 50.4Meg\nCn1 n1 gnd 100p\nBco gnd comp I=limit((V(n1,gnd)-V(comp,gnd))/100,-0.006,0.0008)*V(uv,gnd)/5\nRco comp gnd 1Meg\nRfb fb gnd 100Meg\n* the current comparator: a third of COMP less two junctions, 1 V at most; it ends the pulse the oscillator began\nBc rs gnd V=5*limit(0.5+100*(V(cs,gnd)-limit((V(comp,gnd)-1.4)/3,0,1)),0,1)\nRrs rs gnd 1Meg\nYr or rr 0 gnd vl 60 0.5 0 0 0 rs d\nYq srlatch q nq gnd vl 60 0.5 0 0 0 nds rr 0 0\nYnd inv dn 0 gnd vl 60 0.5 0 0 0 td=60n nd\n* every second pulse of the oscillator is left out\nYt tff hp nhp gnd vl 60 0.5 0 0 0 vl d 0 0\nRhp hp gnd 1Meg\nRnh nhp gnd 1Meg\nYns and nds 0 gnd vl 60 0.5 0 0 0 nd dn hp\nRq q gnd 1Meg\nRnq nq gnd 1Meg\nRcs cs gnd 1Meg\n* the output: 1.4 V under the supply when high, 7 ohm when low, about 1 A at most (never flat, so that the iteration has a slope to follow)\nBon on gnd V=V(q,gnd)/5*V(uv,gnd)/5\nRon on gnd 1Meg\nBoh vcc out I=min(max(V(vcc,out)-1.4,0)/2,0.95+0.05*max(V(vcc,out)-1.4,0)/2)*step(V(on,gnd)-0.5,0.2)\nBol out gnd I=min(V(out,gnd)/7,0.95+0.05*V(out,gnd)/7)*(1-step(V(on,gnd)-0.5,0.2))\nDol gnd out DOL\nRout out gnd 100k\n* the supply's current, and its clamp\nBq vcc gnd I=0.0005*tanh(max(V(vcc,gnd),0))+0.0105*V(uv,gnd)/5+max(V(vcc,gnd)-39,0)/10\n.model DOL D(IS=1e-10 N=1 RS=0.5)\n.ends UC3844",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 基準 5 V、発振 1.72 ÷ (RT × CT)、誤差アンプ (2.5 V、90 dB、1 MHz)、電流の比べ ((COMP − 1.4 V) ÷ 3、最大 1 V)、動き始める電圧 16 V と止まる電圧 10 V。",
+      "発振の 2 回に 1 回だけ出力を入れるので、デューティは最大で約 48 % です。",
+      "のこぎり波の端 (1.1 V と 2.8 V) と放電の電流 8.3 mA は、表の振幅 1.7 V と周波数 (10 kΩ・3.3 nF で 52 kHz)・UC3843 の最大デューティ 97 % に合わせて置いた値です。電流の比べから出力までは 150 ns でなく、ほぼ 0 です。",
+      "時間刻みは 1 周期の 1/100 以下 (100 kHz なら 0.1 µs) にしてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI UC3844・UC3845 データシート (SLUS223H、2024-10)"
+    }
+  }
+}

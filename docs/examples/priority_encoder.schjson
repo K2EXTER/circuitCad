@@ -1,0 +1,2805 @@
+{
+  "components": [
+    {
+      "refdes": "V1",
+      "kind": "VSource",
+      "value": "5",
+      "pos": [
+        0,
+        0
+      ],
+      "rot": 0,
+      "footprint": "PinHeader_1x2_PM",
+      "custom": null
+    },
+    {
+      "refdes": "SW1",
+      "kind": "Custom",
+      "value": "SW_SLIDE",
+      "pos": [
+        0,
+        25
+      ],
+      "rot": 0,
+      "footprint": "SW_Slide_SPDT_P2.54",
+      "custom": {
+        "name": "SW_SLIDE",
+        "prefix": "SW",
+        "pins": [
+          {
+            "number": "1",
+            "name": "A",
+            "side": "right"
+          },
+          {
+            "number": "2",
+            "name": "COM",
+            "side": "left"
+          },
+          {
+            "number": "3",
+            "name": "B",
+            "side": "right"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "SW_SLIDE",
+          "text": ".subckt SW_SLIDE a com b\n* the lever is at B while Vpos is 1 V (0 V = at A): the live logic view of the schematic flips it on a click\nS1 com a pos 0 SWTOA\nS2 com b pos 0 SWTOB\nVpos pos 0 0\n.model SWTOA SW(RON=0.05 ROFF=1G VT=0.5 VW=-0.1)\n.model SWTOB SW(RON=0.05 ROFF=1G VT=0.5 VW=0.1)\n.ends SW_SLIDE",
+          "pins": [
+            "1",
+            "2",
+            "3"
+          ],
+          "params": {},
+          "limits": [
+            "つながっている側は 0.05Ω、もう一方は 1GΩ の理想のスイッチです。実物は、切り替える瞬間に接点が跳ねたり (チャタリング)、どちらにもつながらない一瞬があったりします。このモデルは一度に切り替わります。部品の「接点の動き (過渡解析)」で、切り替える時刻とばたつく回数を入れると、過渡解析で跳ねます。",
+            "ふつうの解析 (DC・過渡など) では、A 側につないだまま計算します (「接点の動き (過渡解析)」を入れたときの過渡解析は除く)。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "学習用の理想のスイッチ (2.54mm 間隔の 3 ピンのスライドスイッチ)"
+          }
+        },
+        "ratings": {
+          "v_max": 30.0,
+          "i_max": 0.3,
+          "rows": [
+            {
+              "name": "定格",
+              "value": "30V 0.3A",
+              "condition": "DC (小形のスライドスイッチの代表値)"
+            }
+          ]
+        },
+        "glyph": "switch_spdt"
+      }
+    },
+    {
+      "refdes": "SW2",
+      "kind": "Custom",
+      "value": "SW_SLIDE",
+      "pos": [
+        0,
+        39
+      ],
+      "rot": 0,
+      "footprint": "SW_Slide_SPDT_P2.54",
+      "custom": {
+        "name": "SW_SLIDE",
+        "prefix": "SW",
+        "pins": [
+          {
+            "number": "1",
+            "name": "A",
+            "side": "right"
+          },
+          {
+            "number": "2",
+            "name": "COM",
+            "side": "left"
+          },
+          {
+            "number": "3",
+            "name": "B",
+            "side": "right"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "SW_SLIDE",
+          "text": ".subckt SW_SLIDE a com b\n* the lever is at B while Vpos is 1 V (0 V = at A): the live logic view of the schematic flips it on a click\nS1 com a pos 0 SWTOA\nS2 com b pos 0 SWTOB\nVpos pos 0 0\n.model SWTOA SW(RON=0.05 ROFF=1G VT=0.5 VW=-0.1)\n.model SWTOB SW(RON=0.05 ROFF=1G VT=0.5 VW=0.1)\n.ends SW_SLIDE",
+          "pins": [
+            "1",
+            "2",
+            "3"
+          ],
+          "params": {},
+          "limits": [
+            "つながっている側は 0.05Ω、もう一方は 1GΩ の理想のスイッチです。実物は、切り替える瞬間に接点が跳ねたり (チャタリング)、どちらにもつながらない一瞬があったりします。このモデルは一度に切り替わります。部品の「接点の動き (過渡解析)」で、切り替える時刻とばたつく回数を入れると、過渡解析で跳ねます。",
+            "ふつうの解析 (DC・過渡など) では、A 側につないだまま計算します (「接点の動き (過渡解析)」を入れたときの過渡解析は除く)。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "学習用の理想のスイッチ (2.54mm 間隔の 3 ピンのスライドスイッチ)"
+          }
+        },
+        "ratings": {
+          "v_max": 30.0,
+          "i_max": 0.3,
+          "rows": [
+            {
+              "name": "定格",
+              "value": "30V 0.3A",
+              "condition": "DC (小形のスライドスイッチの代表値)"
+            }
+          ]
+        },
+        "glyph": "switch_spdt"
+      }
+    },
+    {
+      "refdes": "SW3",
+      "kind": "Custom",
+      "value": "SW_SLIDE",
+      "pos": [
+        0,
+        53
+      ],
+      "rot": 0,
+      "footprint": "SW_Slide_SPDT_P2.54",
+      "custom": {
+        "name": "SW_SLIDE",
+        "prefix": "SW",
+        "pins": [
+          {
+            "number": "1",
+            "name": "A",
+            "side": "right"
+          },
+          {
+            "number": "2",
+            "name": "COM",
+            "side": "left"
+          },
+          {
+            "number": "3",
+            "name": "B",
+            "side": "right"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "SW_SLIDE",
+          "text": ".subckt SW_SLIDE a com b\n* the lever is at B while Vpos is 1 V (0 V = at A): the live logic view of the schematic flips it on a click\nS1 com a pos 0 SWTOA\nS2 com b pos 0 SWTOB\nVpos pos 0 0\n.model SWTOA SW(RON=0.05 ROFF=1G VT=0.5 VW=-0.1)\n.model SWTOB SW(RON=0.05 ROFF=1G VT=0.5 VW=0.1)\n.ends SW_SLIDE",
+          "pins": [
+            "1",
+            "2",
+            "3"
+          ],
+          "params": {},
+          "limits": [
+            "つながっている側は 0.05Ω、もう一方は 1GΩ の理想のスイッチです。実物は、切り替える瞬間に接点が跳ねたり (チャタリング)、どちらにもつながらない一瞬があったりします。このモデルは一度に切り替わります。部品の「接点の動き (過渡解析)」で、切り替える時刻とばたつく回数を入れると、過渡解析で跳ねます。",
+            "ふつうの解析 (DC・過渡など) では、A 側につないだまま計算します (「接点の動き (過渡解析)」を入れたときの過渡解析は除く)。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "学習用の理想のスイッチ (2.54mm 間隔の 3 ピンのスライドスイッチ)"
+          }
+        },
+        "ratings": {
+          "v_max": 30.0,
+          "i_max": 0.3,
+          "rows": [
+            {
+              "name": "定格",
+              "value": "30V 0.3A",
+              "condition": "DC (小形のスライドスイッチの代表値)"
+            }
+          ]
+        },
+        "glyph": "switch_spdt"
+      }
+    },
+    {
+      "refdes": "SW4",
+      "kind": "Custom",
+      "value": "SW_SLIDE",
+      "pos": [
+        0,
+        67
+      ],
+      "rot": 0,
+      "footprint": "SW_Slide_SPDT_P2.54",
+      "custom": {
+        "name": "SW_SLIDE",
+        "prefix": "SW",
+        "pins": [
+          {
+            "number": "1",
+            "name": "A",
+            "side": "right"
+          },
+          {
+            "number": "2",
+            "name": "COM",
+            "side": "left"
+          },
+          {
+            "number": "3",
+            "name": "B",
+            "side": "right"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "SW_SLIDE",
+          "text": ".subckt SW_SLIDE a com b\n* the lever is at B while Vpos is 1 V (0 V = at A): the live logic view of the schematic flips it on a click\nS1 com a pos 0 SWTOA\nS2 com b pos 0 SWTOB\nVpos pos 0 0\n.model SWTOA SW(RON=0.05 ROFF=1G VT=0.5 VW=-0.1)\n.model SWTOB SW(RON=0.05 ROFF=1G VT=0.5 VW=0.1)\n.ends SW_SLIDE",
+          "pins": [
+            "1",
+            "2",
+            "3"
+          ],
+          "params": {},
+          "limits": [
+            "つながっている側は 0.05Ω、もう一方は 1GΩ の理想のスイッチです。実物は、切り替える瞬間に接点が跳ねたり (チャタリング)、どちらにもつながらない一瞬があったりします。このモデルは一度に切り替わります。部品の「接点の動き (過渡解析)」で、切り替える時刻とばたつく回数を入れると、過渡解析で跳ねます。",
+            "ふつうの解析 (DC・過渡など) では、A 側につないだまま計算します (「接点の動き (過渡解析)」を入れたときの過渡解析は除く)。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "学習用の理想のスイッチ (2.54mm 間隔の 3 ピンのスライドスイッチ)"
+          }
+        },
+        "ratings": {
+          "v_max": 30.0,
+          "i_max": 0.3,
+          "rows": [
+            {
+              "name": "定格",
+              "value": "30V 0.3A",
+              "condition": "DC (小形のスライドスイッチの代表値)"
+            }
+          ]
+        },
+        "glyph": "switch_spdt"
+      }
+    },
+    {
+      "refdes": "SW5",
+      "kind": "Custom",
+      "value": "SW_SLIDE",
+      "pos": [
+        0,
+        81
+      ],
+      "rot": 0,
+      "footprint": "SW_Slide_SPDT_P2.54",
+      "custom": {
+        "name": "SW_SLIDE",
+        "prefix": "SW",
+        "pins": [
+          {
+            "number": "1",
+            "name": "A",
+            "side": "right"
+          },
+          {
+            "number": "2",
+            "name": "COM",
+            "side": "left"
+          },
+          {
+            "number": "3",
+            "name": "B",
+            "side": "right"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "SW_SLIDE",
+          "text": ".subckt SW_SLIDE a com b\n* the lever is at B while Vpos is 1 V (0 V = at A): the live logic view of the schematic flips it on a click\nS1 com a pos 0 SWTOA\nS2 com b pos 0 SWTOB\nVpos pos 0 0\n.model SWTOA SW(RON=0.05 ROFF=1G VT=0.5 VW=-0.1)\n.model SWTOB SW(RON=0.05 ROFF=1G VT=0.5 VW=0.1)\n.ends SW_SLIDE",
+          "pins": [
+            "1",
+            "2",
+            "3"
+          ],
+          "params": {},
+          "limits": [
+            "つながっている側は 0.05Ω、もう一方は 1GΩ の理想のスイッチです。実物は、切り替える瞬間に接点が跳ねたり (チャタリング)、どちらにもつながらない一瞬があったりします。このモデルは一度に切り替わります。部品の「接点の動き (過渡解析)」で、切り替える時刻とばたつく回数を入れると、過渡解析で跳ねます。",
+            "ふつうの解析 (DC・過渡など) では、A 側につないだまま計算します (「接点の動き (過渡解析)」を入れたときの過渡解析は除く)。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "学習用の理想のスイッチ (2.54mm 間隔の 3 ピンのスライドスイッチ)"
+          }
+        },
+        "ratings": {
+          "v_max": 30.0,
+          "i_max": 0.3,
+          "rows": [
+            {
+              "name": "定格",
+              "value": "30V 0.3A",
+              "condition": "DC (小形のスライドスイッチの代表値)"
+            }
+          ]
+        },
+        "glyph": "switch_spdt"
+      }
+    },
+    {
+      "refdes": "SW6",
+      "kind": "Custom",
+      "value": "SW_SLIDE",
+      "pos": [
+        0,
+        95
+      ],
+      "rot": 0,
+      "footprint": "SW_Slide_SPDT_P2.54",
+      "custom": {
+        "name": "SW_SLIDE",
+        "prefix": "SW",
+        "pins": [
+          {
+            "number": "1",
+            "name": "A",
+            "side": "right"
+          },
+          {
+            "number": "2",
+            "name": "COM",
+            "side": "left"
+          },
+          {
+            "number": "3",
+            "name": "B",
+            "side": "right"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "SW_SLIDE",
+          "text": ".subckt SW_SLIDE a com b\n* the lever is at B while Vpos is 1 V (0 V = at A): the live logic view of the schematic flips it on a click\nS1 com a pos 0 SWTOA\nS2 com b pos 0 SWTOB\nVpos pos 0 0\n.model SWTOA SW(RON=0.05 ROFF=1G VT=0.5 VW=-0.1)\n.model SWTOB SW(RON=0.05 ROFF=1G VT=0.5 VW=0.1)\n.ends SW_SLIDE",
+          "pins": [
+            "1",
+            "2",
+            "3"
+          ],
+          "params": {},
+          "limits": [
+            "つながっている側は 0.05Ω、もう一方は 1GΩ の理想のスイッチです。実物は、切り替える瞬間に接点が跳ねたり (チャタリング)、どちらにもつながらない一瞬があったりします。このモデルは一度に切り替わります。部品の「接点の動き (過渡解析)」で、切り替える時刻とばたつく回数を入れると、過渡解析で跳ねます。",
+            "ふつうの解析 (DC・過渡など) では、A 側につないだまま計算します (「接点の動き (過渡解析)」を入れたときの過渡解析は除く)。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "学習用の理想のスイッチ (2.54mm 間隔の 3 ピンのスライドスイッチ)"
+          }
+        },
+        "ratings": {
+          "v_max": 30.0,
+          "i_max": 0.3,
+          "rows": [
+            {
+              "name": "定格",
+              "value": "30V 0.3A",
+              "condition": "DC (小形のスライドスイッチの代表値)"
+            }
+          ]
+        },
+        "glyph": "switch_spdt"
+      }
+    },
+    {
+      "refdes": "SW7",
+      "kind": "Custom",
+      "value": "SW_SLIDE",
+      "pos": [
+        0,
+        109
+      ],
+      "rot": 0,
+      "footprint": "SW_Slide_SPDT_P2.54",
+      "custom": {
+        "name": "SW_SLIDE",
+        "prefix": "SW",
+        "pins": [
+          {
+            "number": "1",
+            "name": "A",
+            "side": "right"
+          },
+          {
+            "number": "2",
+            "name": "COM",
+            "side": "left"
+          },
+          {
+            "number": "3",
+            "name": "B",
+            "side": "right"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "SW_SLIDE",
+          "text": ".subckt SW_SLIDE a com b\n* the lever is at B while Vpos is 1 V (0 V = at A): the live logic view of the schematic flips it on a click\nS1 com a pos 0 SWTOA\nS2 com b pos 0 SWTOB\nVpos pos 0 0\n.model SWTOA SW(RON=0.05 ROFF=1G VT=0.5 VW=-0.1)\n.model SWTOB SW(RON=0.05 ROFF=1G VT=0.5 VW=0.1)\n.ends SW_SLIDE",
+          "pins": [
+            "1",
+            "2",
+            "3"
+          ],
+          "params": {},
+          "limits": [
+            "つながっている側は 0.05Ω、もう一方は 1GΩ の理想のスイッチです。実物は、切り替える瞬間に接点が跳ねたり (チャタリング)、どちらにもつながらない一瞬があったりします。このモデルは一度に切り替わります。部品の「接点の動き (過渡解析)」で、切り替える時刻とばたつく回数を入れると、過渡解析で跳ねます。",
+            "ふつうの解析 (DC・過渡など) では、A 側につないだまま計算します (「接点の動き (過渡解析)」を入れたときの過渡解析は除く)。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "学習用の理想のスイッチ (2.54mm 間隔の 3 ピンのスライドスイッチ)"
+          }
+        },
+        "ratings": {
+          "v_max": 30.0,
+          "i_max": 0.3,
+          "rows": [
+            {
+              "name": "定格",
+              "value": "30V 0.3A",
+              "condition": "DC (小形のスライドスイッチの代表値)"
+            }
+          ]
+        },
+        "glyph": "switch_spdt"
+      }
+    },
+    {
+      "refdes": "SW8",
+      "kind": "Custom",
+      "value": "SW_SLIDE",
+      "pos": [
+        0,
+        123
+      ],
+      "rot": 0,
+      "footprint": "SW_Slide_SPDT_P2.54",
+      "custom": {
+        "name": "SW_SLIDE",
+        "prefix": "SW",
+        "pins": [
+          {
+            "number": "1",
+            "name": "A",
+            "side": "right"
+          },
+          {
+            "number": "2",
+            "name": "COM",
+            "side": "left"
+          },
+          {
+            "number": "3",
+            "name": "B",
+            "side": "right"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "SW_SLIDE",
+          "text": ".subckt SW_SLIDE a com b\n* the lever is at B while Vpos is 1 V (0 V = at A): the live logic view of the schematic flips it on a click\nS1 com a pos 0 SWTOA\nS2 com b pos 0 SWTOB\nVpos pos 0 0\n.model SWTOA SW(RON=0.05 ROFF=1G VT=0.5 VW=-0.1)\n.model SWTOB SW(RON=0.05 ROFF=1G VT=0.5 VW=0.1)\n.ends SW_SLIDE",
+          "pins": [
+            "1",
+            "2",
+            "3"
+          ],
+          "params": {},
+          "limits": [
+            "つながっている側は 0.05Ω、もう一方は 1GΩ の理想のスイッチです。実物は、切り替える瞬間に接点が跳ねたり (チャタリング)、どちらにもつながらない一瞬があったりします。このモデルは一度に切り替わります。部品の「接点の動き (過渡解析)」で、切り替える時刻とばたつく回数を入れると、過渡解析で跳ねます。",
+            "ふつうの解析 (DC・過渡など) では、A 側につないだまま計算します (「接点の動き (過渡解析)」を入れたときの過渡解析は除く)。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "学習用の理想のスイッチ (2.54mm 間隔の 3 ピンのスライドスイッチ)"
+          }
+        },
+        "ratings": {
+          "v_max": 30.0,
+          "i_max": 0.3,
+          "rows": [
+            {
+              "name": "定格",
+              "value": "30V 0.3A",
+              "condition": "DC (小形のスライドスイッチの代表値)"
+            }
+          ]
+        },
+        "glyph": "switch_spdt"
+      }
+    },
+    {
+      "refdes": "U1",
+      "kind": "Custom",
+      "value": "74HC148",
+      "pos": [
+        40,
+        30
+      ],
+      "rot": 0,
+      "footprint": "DIP-16_W7.62",
+      "custom": {
+        "name": "74HC148",
+        "prefix": "U",
+        "pins": [
+          {
+            "number": "1",
+            "name": "4",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "2",
+            "name": "5",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "3",
+            "name": "6",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "4",
+            "name": "7",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "5",
+            "name": "EI",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "6",
+            "name": "A2",
+            "side": "right",
+            "kind": "output"
+          },
+          {
+            "number": "7",
+            "name": "A1",
+            "side": "right",
+            "kind": "output"
+          },
+          {
+            "number": "8",
+            "name": "GND",
+            "side": "bottom",
+            "kind": "power_in"
+          },
+          {
+            "number": "9",
+            "name": "A0",
+            "side": "right",
+            "kind": "output"
+          },
+          {
+            "number": "10",
+            "name": "0",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "11",
+            "name": "1",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "12",
+            "name": "2",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "13",
+            "name": "3",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "14",
+            "name": "GS",
+            "side": "right",
+            "kind": "output"
+          },
+          {
+            "number": "15",
+            "name": "EO",
+            "side": "right",
+            "kind": "output"
+          },
+          {
+            "number": "16",
+            "name": "VCC",
+            "side": "top",
+            "kind": "power_in"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "74HC148",
+          "text": "* 74HC148: a table of the eight lines and the enable, 23 ns (SCLS109H, 4.5 V, 50 pF, 25 C typical)\n.subckt 74HC148 p4 p5 p6 p7 pei pa2 pa1 gnd pa0 p0 p1 p2 p3 pgs peo vcc\nY1 lut 0 0 gnd vcc 60 0.5 0 0 0 td=23n outs=pa0,pa1,pa2,pgs,peo table=10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,15,15,15,15,16,16,17,f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f p0 p1 p2 p3 p4 p5 p6 p7 pei\n.ends 74HC148",
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ],
+          "params": {},
+          "limits": [
+            "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+            "遅れは 4.5 V の代表値 23 ns (入力 → A0〜A2)。表では GS が 25 ns、EO が 20 ns、EI から 19〜26 ns ですが、どれも同じとしました で一定です。",
+            "扱わないもの: 入力容量、電源電流。",
+            "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+          ],
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI SN74HC148 データシート (SCLS109H、2022-03)"
+          }
+        },
+        "ratings": {
+          "v_max": 7.0,
+          "rows": [
+            {
+              "name": "電源電圧",
+              "value": "2〜6 V",
+              "condition": "推奨"
+            },
+            {
+              "name": "出力の電流",
+              "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "refdes": "U2",
+      "kind": "Custom",
+      "value": "74HC04",
+      "pos": [
+        40,
+        75
+      ],
+      "rot": 0,
+      "footprint": "DIP-14_W7.62",
+      "custom": {
+        "name": "74HC04",
+        "prefix": "U",
+        "pins": [
+          {
+            "number": "1",
+            "name": "1A",
+            "side": "left"
+          },
+          {
+            "number": "2",
+            "name": "1Y",
+            "side": "right"
+          },
+          {
+            "number": "3",
+            "name": "2A",
+            "side": "left"
+          },
+          {
+            "number": "4",
+            "name": "2Y",
+            "side": "right"
+          },
+          {
+            "number": "5",
+            "name": "3A",
+            "side": "left"
+          },
+          {
+            "number": "6",
+            "name": "3Y",
+            "side": "right"
+          },
+          {
+            "number": "7",
+            "name": "GND",
+            "side": "bottom"
+          },
+          {
+            "number": "8",
+            "name": "4Y",
+            "side": "right"
+          },
+          {
+            "number": "9",
+            "name": "4A",
+            "side": "left"
+          },
+          {
+            "number": "10",
+            "name": "5Y",
+            "side": "right"
+          },
+          {
+            "number": "11",
+            "name": "5A",
+            "side": "left"
+          },
+          {
+            "number": "12",
+            "name": "6Y",
+            "side": "right"
+          },
+          {
+            "number": "13",
+            "name": "6A",
+            "side": "left"
+          },
+          {
+            "number": "14",
+            "name": "VCC",
+            "side": "top"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "74HC04",
+          "text": "* 74HC04 behavioural model: digital cells (Y lines), evaluated outside the circuit equations; the levels follow the supply pins, the outputs have 60 ohm. Propagation delay 9 ns (TI data sheet SCLS078H, 25 C, 4.5 V, 50 pF typical; the same rising and falling).\n.subckt 74HC04 a1 y1 a2 y2 a3 y3 gnd y4 a4 y5 a5 y6 a6 vcc\nY1 inv y1 0 gnd vcc 60 0.5 0 0 0 td=9n a1\nY2 inv y2 0 gnd vcc 60 0.5 0 0 0 td=9n a2\nY3 inv y3 0 gnd vcc 60 0.5 0 0 0 td=9n a3\nY4 inv y4 0 gnd vcc 60 0.5 0 0 0 td=9n a4\nY5 inv y5 0 gnd vcc 60 0.5 0 0 0 td=9n a5\nY6 inv y6 0 gnd vcc 60 0.5 0 0 0 td=9n a6\n.ends 74HC04",
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14"
+          ],
+          "params": {},
+          "limits": [
+            "ゲートを「デジタルセル」(行列の外で評価する素子) で表したモデルです。入力のしきい値は電源電圧の半分、出力は電源の2つのピンの電圧まで振れ、約 60Ω の抵抗を通してつながります。ゲートどうしだけをつなぐ配線は、回路の方程式に入りません (波形には電圧が出ます)。",
+            "扱わないもの: 入力容量、電源電流、ホールド/セットアップ時間。伝搬遅延 9ns は、TI のデータシート (SCLS078H) の 4.5V・25℃・負荷 50pF の代表値です (データシートでも立ち上がりと立ち下がりは同じ値。電源電圧や温度による変化は含みません)。出力は約 60Ω を通るので、つないだ先の容量の分だけさらに遅れます。",
+            "使わない入力は、GND か電源につないでください (つながないと、Low として扱います)。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "ロジックの動作モデル (しきい値は電源の半分、出力は約 60 Ω、遅れは 5 V・25 °C の代表値)"
+          }
+        },
+        "glyph": "gate_not"
+      }
+    },
+    {
+      "refdes": "U3",
+      "kind": "Custom",
+      "value": "74HC4511",
+      "pos": [
+        85,
+        30
+      ],
+      "rot": 0,
+      "footprint": "DIP-16_W7.62",
+      "custom": {
+        "name": "74HC4511",
+        "prefix": "U",
+        "pins": [
+          {
+            "number": "1",
+            "name": "D1",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "2",
+            "name": "D2",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "3",
+            "name": "LT",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "4",
+            "name": "BL",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "5",
+            "name": "LE",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "6",
+            "name": "D3",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "7",
+            "name": "D0",
+            "side": "left",
+            "kind": "input"
+          },
+          {
+            "number": "8",
+            "name": "GND",
+            "side": "bottom",
+            "kind": "power_in"
+          },
+          {
+            "number": "9",
+            "name": "e",
+            "side": "right",
+            "kind": "output"
+          },
+          {
+            "number": "10",
+            "name": "d",
+            "side": "right",
+            "kind": "output"
+          },
+          {
+            "number": "11",
+            "name": "c",
+            "side": "right",
+            "kind": "output"
+          },
+          {
+            "number": "12",
+            "name": "b",
+            "side": "right",
+            "kind": "output"
+          },
+          {
+            "number": "13",
+            "name": "a",
+            "side": "right",
+            "kind": "output"
+          },
+          {
+            "number": "14",
+            "name": "g",
+            "side": "right",
+            "kind": "output"
+          },
+          {
+            "number": "15",
+            "name": "f",
+            "side": "right",
+            "kind": "output"
+          },
+          {
+            "number": "16",
+            "name": "VCC",
+            "side": "top",
+            "kind": "power_in"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "74HC4511",
+          "text": "* 74HC4511: four latches and a table of the digits. D to a segment 25 ns (SCHS279E, 5 V, 15 pF, 25 C typical)\n.subckt 74HC4511 pd1 pd2 plt pbl ple pd3 pd0 gnd pe pd pc pb pa pg pf vcc\nYnle inv nle 0 gnd vcc 60 0.5 0 0 0 ple\nYL0 dlatch l0 0 gnd vcc 60 0.5 0 0 0 td=2n pd0 nle 0 0\nYL1 dlatch l1 0 gnd vcc 60 0.5 0 0 0 td=2n pd1 nle 0 0\nYL2 dlatch l2 0 gnd vcc 60 0.5 0 0 0 td=2n pd2 nle 0 0\nYL3 dlatch l3 0 gnd vcc 60 0.5 0 0 0 td=2n pd3 nle 0 0\nY1 lut 0 0 gnd vcc 60 0.5 0 0 0 td=23n outs=pa,pb,pc,pd,pe,pf,pg table=7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3f,6,5b,4f,66,6d,7c,7,7f,67,0,0,0,0,0,0 l0 l1 l2 l3 pbl plt\n.ends 74HC4511",
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ],
+          "params": {},
+          "limits": [
+            "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+            "遅れは 5 V・15 pF の代表値 25 ns (D から)。LE・BL・LT からも同じとしました で一定です。",
+            "扱わないもの: 入力容量、電源電流。",
+            "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+          ],
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI CD74HC4511 データシート (SCHS279E、2022-08)"
+          }
+        },
+        "ratings": {
+          "v_max": 7.0,
+          "rows": [
+            {
+              "name": "電源電圧",
+              "value": "2〜6 V",
+              "condition": "推奨"
+            },
+            {
+              "name": "出力の電流",
+              "value": "25 mA まで (1 本)、電源の足は 50 mA まで",
+              "condition": "絶対最大定格"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "refdes": "R1",
+      "kind": "Resistor",
+      "value": "470",
+      "pos": [
+        120,
+        12
+      ],
+      "rot": 0,
+      "footprint": "R_0805",
+      "custom": null
+    },
+    {
+      "refdes": "R2",
+      "kind": "Resistor",
+      "value": "470",
+      "pos": [
+        120,
+        19
+      ],
+      "rot": 0,
+      "footprint": "R_0805",
+      "custom": null
+    },
+    {
+      "refdes": "R3",
+      "kind": "Resistor",
+      "value": "470",
+      "pos": [
+        120,
+        26
+      ],
+      "rot": 0,
+      "footprint": "R_0805",
+      "custom": null
+    },
+    {
+      "refdes": "R4",
+      "kind": "Resistor",
+      "value": "470",
+      "pos": [
+        120,
+        33
+      ],
+      "rot": 0,
+      "footprint": "R_0805",
+      "custom": null
+    },
+    {
+      "refdes": "R5",
+      "kind": "Resistor",
+      "value": "470",
+      "pos": [
+        120,
+        40
+      ],
+      "rot": 0,
+      "footprint": "R_0805",
+      "custom": null
+    },
+    {
+      "refdes": "R6",
+      "kind": "Resistor",
+      "value": "470",
+      "pos": [
+        120,
+        47
+      ],
+      "rot": 0,
+      "footprint": "R_0805",
+      "custom": null
+    },
+    {
+      "refdes": "R7",
+      "kind": "Resistor",
+      "value": "470",
+      "pos": [
+        120,
+        54
+      ],
+      "rot": 0,
+      "footprint": "R_0805",
+      "custom": null
+    },
+    {
+      "refdes": "DS1",
+      "kind": "Custom",
+      "value": "SEG7_CC",
+      "pos": [
+        150,
+        32
+      ],
+      "rot": 0,
+      "footprint": "SEG7_0.56_DIP10",
+      "custom": {
+        "name": "SEG7_CC_0.56",
+        "prefix": "DS",
+        "pins": [
+          {
+            "number": "7",
+            "name": "a",
+            "side": "left"
+          },
+          {
+            "number": "6",
+            "name": "b",
+            "side": "left"
+          },
+          {
+            "number": "4",
+            "name": "c",
+            "side": "left"
+          },
+          {
+            "number": "2",
+            "name": "d",
+            "side": "left"
+          },
+          {
+            "number": "1",
+            "name": "e",
+            "side": "left"
+          },
+          {
+            "number": "9",
+            "name": "f",
+            "side": "left"
+          },
+          {
+            "number": "10",
+            "name": "g",
+            "side": "left"
+          },
+          {
+            "number": "5",
+            "name": "dp",
+            "side": "left"
+          },
+          {
+            "number": "3",
+            "name": "COM",
+            "side": "right"
+          },
+          {
+            "number": "8",
+            "name": "COM",
+            "side": "right"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "SEG7CC",
+          "text": ".subckt SEG7CC a b c d e f g dp com1 com2\n* one red LED per segment, from its pin to the common cathode\nDa a com1 DSEG\nDb b com1 DSEG\nDc c com1 DSEG\nDd d com1 DSEG\nDe e com1 DSEG\nDf f com1 DSEG\nDg g com1 DSEG\nDdp dp com1 DSEG\n* the two COM pins are joined inside\nRcom com1 com2 0.01\n.model DSEG D(IS=7.041e-13 N=3.037 RS=6.477 BV=5 IBV=1e-05 EG=2.312 XTI=2)\n.ends SEG7CC",
+          "pins": [
+            "7",
+            "6",
+            "4",
+            "2",
+            "1",
+            "9",
+            "10",
+            "5",
+            "3",
+            "8"
+          ],
+          "params": {},
+          "limits": [
+            "セグメントごとに赤色 LED (WP7113ID と同じ値) の等価モデルを入れただけの、一般的なモデルです。明るさのばらつき・セグメントどうしの漏れは扱いません。",
+            "扱わないもの: 光の明るさ (電流で決まる明るさは出さず、光っているかだけ)、温度による順方向電圧の変化、セグメントを多重化 (ダイナミック点灯) したときの残像。ピンの並びは品によって違います。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "赤色 LED の等価モデル (WP7113ID の値) を 8 つ"
+          }
+        },
+        "ratings": {
+          "v_max": 5.0,
+          "i_max": 0.025,
+          "rows": [
+            {
+              "name": "順方向電圧 (1 セグメント)",
+              "value": "1.9 V (typ)",
+              "condition": "IF = 10 mA"
+            },
+            {
+              "name": "最大電流 (1 セグメント)",
+              "value": "25 mA",
+              "condition": "連続"
+            }
+          ]
+        },
+        "glyph": "seg7"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "a": [
+        0,
+        -2
+      ],
+      "b": [
+        0,
+        -5
+      ]
+    },
+    {
+      "a": [
+        0,
+        2
+      ],
+      "b": [
+        0,
+        5
+      ]
+    },
+    {
+      "a": [
+        4,
+        24
+      ],
+      "b": [
+        7,
+        24
+      ]
+    },
+    {
+      "a": [
+        -4,
+        25
+      ],
+      "b": [
+        -7,
+        25
+      ]
+    },
+    {
+      "a": [
+        4,
+        26
+      ],
+      "b": [
+        7,
+        26
+      ]
+    },
+    {
+      "a": [
+        4,
+        38
+      ],
+      "b": [
+        7,
+        38
+      ]
+    },
+    {
+      "a": [
+        -4,
+        39
+      ],
+      "b": [
+        -7,
+        39
+      ]
+    },
+    {
+      "a": [
+        4,
+        40
+      ],
+      "b": [
+        7,
+        40
+      ]
+    },
+    {
+      "a": [
+        4,
+        52
+      ],
+      "b": [
+        7,
+        52
+      ]
+    },
+    {
+      "a": [
+        -4,
+        53
+      ],
+      "b": [
+        -7,
+        53
+      ]
+    },
+    {
+      "a": [
+        4,
+        54
+      ],
+      "b": [
+        7,
+        54
+      ]
+    },
+    {
+      "a": [
+        4,
+        66
+      ],
+      "b": [
+        7,
+        66
+      ]
+    },
+    {
+      "a": [
+        -4,
+        67
+      ],
+      "b": [
+        -7,
+        67
+      ]
+    },
+    {
+      "a": [
+        4,
+        68
+      ],
+      "b": [
+        7,
+        68
+      ]
+    },
+    {
+      "a": [
+        4,
+        80
+      ],
+      "b": [
+        7,
+        80
+      ]
+    },
+    {
+      "a": [
+        -4,
+        81
+      ],
+      "b": [
+        -7,
+        81
+      ]
+    },
+    {
+      "a": [
+        4,
+        82
+      ],
+      "b": [
+        7,
+        82
+      ]
+    },
+    {
+      "a": [
+        4,
+        94
+      ],
+      "b": [
+        7,
+        94
+      ]
+    },
+    {
+      "a": [
+        -4,
+        95
+      ],
+      "b": [
+        -7,
+        95
+      ]
+    },
+    {
+      "a": [
+        4,
+        96
+      ],
+      "b": [
+        7,
+        96
+      ]
+    },
+    {
+      "a": [
+        4,
+        108
+      ],
+      "b": [
+        7,
+        108
+      ]
+    },
+    {
+      "a": [
+        -4,
+        109
+      ],
+      "b": [
+        -7,
+        109
+      ]
+    },
+    {
+      "a": [
+        4,
+        110
+      ],
+      "b": [
+        7,
+        110
+      ]
+    },
+    {
+      "a": [
+        4,
+        122
+      ],
+      "b": [
+        7,
+        122
+      ]
+    },
+    {
+      "a": [
+        -4,
+        123
+      ],
+      "b": [
+        -7,
+        123
+      ]
+    },
+    {
+      "a": [
+        4,
+        124
+      ],
+      "b": [
+        7,
+        124
+      ]
+    },
+    {
+      "a": [
+        36,
+        22
+      ],
+      "b": [
+        33,
+        22
+      ]
+    },
+    {
+      "a": [
+        36,
+        24
+      ],
+      "b": [
+        33,
+        24
+      ]
+    },
+    {
+      "a": [
+        36,
+        26
+      ],
+      "b": [
+        33,
+        26
+      ]
+    },
+    {
+      "a": [
+        36,
+        28
+      ],
+      "b": [
+        33,
+        28
+      ]
+    },
+    {
+      "a": [
+        36,
+        30
+      ],
+      "b": [
+        33,
+        30
+      ]
+    },
+    {
+      "a": [
+        44,
+        26
+      ],
+      "b": [
+        47,
+        26
+      ]
+    },
+    {
+      "a": [
+        44,
+        28
+      ],
+      "b": [
+        47,
+        28
+      ]
+    },
+    {
+      "a": [
+        40,
+        41
+      ],
+      "b": [
+        40,
+        44
+      ]
+    },
+    {
+      "a": [
+        44,
+        30
+      ],
+      "b": [
+        47,
+        30
+      ]
+    },
+    {
+      "a": [
+        36,
+        32
+      ],
+      "b": [
+        33,
+        32
+      ]
+    },
+    {
+      "a": [
+        36,
+        34
+      ],
+      "b": [
+        33,
+        34
+      ]
+    },
+    {
+      "a": [
+        36,
+        36
+      ],
+      "b": [
+        33,
+        36
+      ]
+    },
+    {
+      "a": [
+        36,
+        38
+      ],
+      "b": [
+        33,
+        38
+      ]
+    },
+    {
+      "a": [
+        44,
+        32
+      ],
+      "b": [
+        47,
+        32
+      ]
+    },
+    {
+      "a": [
+        44,
+        34
+      ],
+      "b": [
+        47,
+        34
+      ]
+    },
+    {
+      "a": [
+        40,
+        19
+      ],
+      "b": [
+        40,
+        16
+      ]
+    },
+    {
+      "a": [
+        36,
+        70
+      ],
+      "b": [
+        33,
+        70
+      ]
+    },
+    {
+      "a": [
+        44,
+        70
+      ],
+      "b": [
+        47,
+        70
+      ]
+    },
+    {
+      "a": [
+        36,
+        72
+      ],
+      "b": [
+        33,
+        72
+      ]
+    },
+    {
+      "a": [
+        44,
+        72
+      ],
+      "b": [
+        47,
+        72
+      ]
+    },
+    {
+      "a": [
+        36,
+        74
+      ],
+      "b": [
+        33,
+        74
+      ]
+    },
+    {
+      "a": [
+        44,
+        74
+      ],
+      "b": [
+        47,
+        74
+      ]
+    },
+    {
+      "a": [
+        40,
+        83
+      ],
+      "b": [
+        40,
+        86
+      ]
+    },
+    {
+      "a": [
+        44,
+        76
+      ],
+      "b": [
+        47,
+        76
+      ]
+    },
+    {
+      "a": [
+        36,
+        76
+      ],
+      "b": [
+        33,
+        76
+      ]
+    },
+    {
+      "a": [
+        44,
+        78
+      ],
+      "b": [
+        47,
+        78
+      ]
+    },
+    {
+      "a": [
+        36,
+        78
+      ],
+      "b": [
+        33,
+        78
+      ]
+    },
+    {
+      "a": [
+        44,
+        80
+      ],
+      "b": [
+        47,
+        80
+      ]
+    },
+    {
+      "a": [
+        36,
+        80
+      ],
+      "b": [
+        33,
+        80
+      ]
+    },
+    {
+      "a": [
+        40,
+        67
+      ],
+      "b": [
+        40,
+        64
+      ]
+    },
+    {
+      "a": [
+        81,
+        24
+      ],
+      "b": [
+        78,
+        24
+      ]
+    },
+    {
+      "a": [
+        81,
+        26
+      ],
+      "b": [
+        78,
+        26
+      ]
+    },
+    {
+      "a": [
+        81,
+        28
+      ],
+      "b": [
+        78,
+        28
+      ]
+    },
+    {
+      "a": [
+        81,
+        30
+      ],
+      "b": [
+        78,
+        30
+      ]
+    },
+    {
+      "a": [
+        81,
+        32
+      ],
+      "b": [
+        78,
+        32
+      ]
+    },
+    {
+      "a": [
+        81,
+        34
+      ],
+      "b": [
+        78,
+        34
+      ]
+    },
+    {
+      "a": [
+        81,
+        36
+      ],
+      "b": [
+        78,
+        36
+      ]
+    },
+    {
+      "a": [
+        85,
+        39
+      ],
+      "b": [
+        85,
+        42
+      ]
+    },
+    {
+      "a": [
+        89,
+        24
+      ],
+      "b": [
+        92,
+        24
+      ]
+    },
+    {
+      "a": [
+        89,
+        26
+      ],
+      "b": [
+        92,
+        26
+      ]
+    },
+    {
+      "a": [
+        89,
+        28
+      ],
+      "b": [
+        92,
+        28
+      ]
+    },
+    {
+      "a": [
+        89,
+        30
+      ],
+      "b": [
+        92,
+        30
+      ]
+    },
+    {
+      "a": [
+        89,
+        32
+      ],
+      "b": [
+        92,
+        32
+      ]
+    },
+    {
+      "a": [
+        89,
+        34
+      ],
+      "b": [
+        92,
+        34
+      ]
+    },
+    {
+      "a": [
+        89,
+        36
+      ],
+      "b": [
+        92,
+        36
+      ]
+    },
+    {
+      "a": [
+        85,
+        21
+      ],
+      "b": [
+        85,
+        18
+      ]
+    },
+    {
+      "a": [
+        118,
+        12
+      ],
+      "b": [
+        115,
+        12
+      ]
+    },
+    {
+      "a": [
+        122,
+        12
+      ],
+      "b": [
+        125,
+        12
+      ]
+    },
+    {
+      "a": [
+        118,
+        19
+      ],
+      "b": [
+        115,
+        19
+      ]
+    },
+    {
+      "a": [
+        122,
+        19
+      ],
+      "b": [
+        125,
+        19
+      ]
+    },
+    {
+      "a": [
+        118,
+        26
+      ],
+      "b": [
+        115,
+        26
+      ]
+    },
+    {
+      "a": [
+        122,
+        26
+      ],
+      "b": [
+        125,
+        26
+      ]
+    },
+    {
+      "a": [
+        118,
+        33
+      ],
+      "b": [
+        115,
+        33
+      ]
+    },
+    {
+      "a": [
+        122,
+        33
+      ],
+      "b": [
+        125,
+        33
+      ]
+    },
+    {
+      "a": [
+        118,
+        40
+      ],
+      "b": [
+        115,
+        40
+      ]
+    },
+    {
+      "a": [
+        122,
+        40
+      ],
+      "b": [
+        125,
+        40
+      ]
+    },
+    {
+      "a": [
+        118,
+        47
+      ],
+      "b": [
+        115,
+        47
+      ]
+    },
+    {
+      "a": [
+        122,
+        47
+      ],
+      "b": [
+        125,
+        47
+      ]
+    },
+    {
+      "a": [
+        118,
+        54
+      ],
+      "b": [
+        115,
+        54
+      ]
+    },
+    {
+      "a": [
+        122,
+        54
+      ],
+      "b": [
+        125,
+        54
+      ]
+    },
+    {
+      "a": [
+        146,
+        25
+      ],
+      "b": [
+        143,
+        25
+      ]
+    },
+    {
+      "a": [
+        146,
+        27
+      ],
+      "b": [
+        143,
+        27
+      ]
+    },
+    {
+      "a": [
+        146,
+        29
+      ],
+      "b": [
+        143,
+        29
+      ]
+    },
+    {
+      "a": [
+        146,
+        31
+      ],
+      "b": [
+        143,
+        31
+      ]
+    },
+    {
+      "a": [
+        146,
+        33
+      ],
+      "b": [
+        143,
+        33
+      ]
+    },
+    {
+      "a": [
+        146,
+        35
+      ],
+      "b": [
+        143,
+        35
+      ]
+    },
+    {
+      "a": [
+        146,
+        37
+      ],
+      "b": [
+        143,
+        37
+      ]
+    },
+    {
+      "a": [
+        146,
+        39
+      ],
+      "b": [
+        143,
+        39
+      ]
+    },
+    {
+      "a": [
+        154,
+        31
+      ],
+      "b": [
+        157,
+        31
+      ]
+    },
+    {
+      "a": [
+        154,
+        33
+      ],
+      "b": [
+        157,
+        33
+      ]
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        0,
+        -5
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        0,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        24
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        -7,
+        25
+      ],
+      "text": "S0"
+    },
+    {
+      "pos": [
+        7,
+        26
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        38
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        -7,
+        39
+      ],
+      "text": "S1"
+    },
+    {
+      "pos": [
+        7,
+        40
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        52
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        -7,
+        53
+      ],
+      "text": "S2"
+    },
+    {
+      "pos": [
+        7,
+        54
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        66
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        -7,
+        67
+      ],
+      "text": "S3"
+    },
+    {
+      "pos": [
+        7,
+        68
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        80
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        -7,
+        81
+      ],
+      "text": "S4"
+    },
+    {
+      "pos": [
+        7,
+        82
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        94
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        -7,
+        95
+      ],
+      "text": "S5"
+    },
+    {
+      "pos": [
+        7,
+        96
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        108
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        -7,
+        109
+      ],
+      "text": "S6"
+    },
+    {
+      "pos": [
+        7,
+        110
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        122
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        -7,
+        123
+      ],
+      "text": "S7"
+    },
+    {
+      "pos": [
+        7,
+        124
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        33,
+        22
+      ],
+      "text": "S4"
+    },
+    {
+      "pos": [
+        33,
+        24
+      ],
+      "text": "S5"
+    },
+    {
+      "pos": [
+        33,
+        26
+      ],
+      "text": "S6"
+    },
+    {
+      "pos": [
+        33,
+        28
+      ],
+      "text": "S7"
+    },
+    {
+      "pos": [
+        33,
+        30
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        47,
+        26
+      ],
+      "text": "A2_N"
+    },
+    {
+      "pos": [
+        47,
+        28
+      ],
+      "text": "A1_N"
+    },
+    {
+      "pos": [
+        40,
+        44
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        47,
+        30
+      ],
+      "text": "A0_N"
+    },
+    {
+      "pos": [
+        33,
+        32
+      ],
+      "text": "S0"
+    },
+    {
+      "pos": [
+        33,
+        34
+      ],
+      "text": "S1"
+    },
+    {
+      "pos": [
+        33,
+        36
+      ],
+      "text": "S2"
+    },
+    {
+      "pos": [
+        33,
+        38
+      ],
+      "text": "S3"
+    },
+    {
+      "pos": [
+        47,
+        32
+      ],
+      "text": "GS_N"
+    },
+    {
+      "pos": [
+        47,
+        34
+      ],
+      "text": "EO"
+    },
+    {
+      "pos": [
+        40,
+        16
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        33,
+        70
+      ],
+      "text": "A0_N"
+    },
+    {
+      "pos": [
+        47,
+        70
+      ],
+      "text": "B0"
+    },
+    {
+      "pos": [
+        33,
+        72
+      ],
+      "text": "A1_N"
+    },
+    {
+      "pos": [
+        47,
+        72
+      ],
+      "text": "B1"
+    },
+    {
+      "pos": [
+        33,
+        74
+      ],
+      "text": "A2_N"
+    },
+    {
+      "pos": [
+        47,
+        74
+      ],
+      "text": "B2"
+    },
+    {
+      "pos": [
+        40,
+        86
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        47,
+        76
+      ],
+      "text": "SHOW"
+    },
+    {
+      "pos": [
+        33,
+        76
+      ],
+      "text": "GS_N"
+    },
+    {
+      "pos": [
+        47,
+        78
+      ],
+      "text": "U2_5Y"
+    },
+    {
+      "pos": [
+        33,
+        78
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        47,
+        80
+      ],
+      "text": "U2_6Y"
+    },
+    {
+      "pos": [
+        33,
+        80
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        40,
+        64
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        78,
+        24
+      ],
+      "text": "B1"
+    },
+    {
+      "pos": [
+        78,
+        26
+      ],
+      "text": "B2"
+    },
+    {
+      "pos": [
+        78,
+        28
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        78,
+        30
+      ],
+      "text": "SHOW"
+    },
+    {
+      "pos": [
+        78,
+        32
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        78,
+        34
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        78,
+        36
+      ],
+      "text": "B0"
+    },
+    {
+      "pos": [
+        85,
+        42
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        92,
+        24
+      ],
+      "text": "SE"
+    },
+    {
+      "pos": [
+        92,
+        26
+      ],
+      "text": "SD"
+    },
+    {
+      "pos": [
+        92,
+        28
+      ],
+      "text": "SC"
+    },
+    {
+      "pos": [
+        92,
+        30
+      ],
+      "text": "SB"
+    },
+    {
+      "pos": [
+        92,
+        32
+      ],
+      "text": "SA"
+    },
+    {
+      "pos": [
+        92,
+        34
+      ],
+      "text": "SG"
+    },
+    {
+      "pos": [
+        92,
+        36
+      ],
+      "text": "SF"
+    },
+    {
+      "pos": [
+        85,
+        18
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        115,
+        12
+      ],
+      "text": "SA"
+    },
+    {
+      "pos": [
+        125,
+        12
+      ],
+      "text": "DA"
+    },
+    {
+      "pos": [
+        115,
+        19
+      ],
+      "text": "SB"
+    },
+    {
+      "pos": [
+        125,
+        19
+      ],
+      "text": "DB"
+    },
+    {
+      "pos": [
+        115,
+        26
+      ],
+      "text": "SC"
+    },
+    {
+      "pos": [
+        125,
+        26
+      ],
+      "text": "DC"
+    },
+    {
+      "pos": [
+        115,
+        33
+      ],
+      "text": "SD"
+    },
+    {
+      "pos": [
+        125,
+        33
+      ],
+      "text": "DD"
+    },
+    {
+      "pos": [
+        115,
+        40
+      ],
+      "text": "SE"
+    },
+    {
+      "pos": [
+        125,
+        40
+      ],
+      "text": "DE"
+    },
+    {
+      "pos": [
+        115,
+        47
+      ],
+      "text": "SF"
+    },
+    {
+      "pos": [
+        125,
+        47
+      ],
+      "text": "DF"
+    },
+    {
+      "pos": [
+        115,
+        54
+      ],
+      "text": "SG"
+    },
+    {
+      "pos": [
+        125,
+        54
+      ],
+      "text": "DG"
+    },
+    {
+      "pos": [
+        143,
+        25
+      ],
+      "text": "DA"
+    },
+    {
+      "pos": [
+        143,
+        27
+      ],
+      "text": "DB"
+    },
+    {
+      "pos": [
+        143,
+        29
+      ],
+      "text": "DC"
+    },
+    {
+      "pos": [
+        143,
+        31
+      ],
+      "text": "DD"
+    },
+    {
+      "pos": [
+        143,
+        33
+      ],
+      "text": "DE"
+    },
+    {
+      "pos": [
+        143,
+        35
+      ],
+      "text": "DF"
+    },
+    {
+      "pos": [
+        143,
+        37
+      ],
+      "text": "DG"
+    },
+    {
+      "pos": [
+        143,
+        39
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        157,
+        31
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        157,
+        33
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1
+}

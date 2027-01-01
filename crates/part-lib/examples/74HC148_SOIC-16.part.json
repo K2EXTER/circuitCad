@@ -1,0 +1,162 @@
+{
+  "name": "74HC148D",
+  "category": "ロジックIC",
+  "description": "8 本の入力のどれが押されたかを 3 ビットの数にする IC (優先エンコーダ、SOIC-16)。0〜7 のうち Low になっている一番大きい番号が、A2〜A0 に反転した 2 進数で出る。何か押されている間は GS が Low になるので、0 番が押されたのと何も押していないのを区別できる。EI を High にすると止まる (1 個だけで使うときは GND へ)。EO を次の IC の EI へつなぐと 16 本に増やせる。入力は抵抗で VCC へ引き上げる。10 本のテンキーには 74HC147 を。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc148.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16_P1.27",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "1",
+      "name": "4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "5",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "6",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "7",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "EI",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "A2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "A1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "A0",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "GS",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "15",
+      "name": "EO",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC148",
+    "text": "* 74HC148: a table of the eight lines and the enable, 23 ns (SCLS109H, 4.5 V, 50 pF, 25 C typical)\n.subckt 74HC148 p4 p5 p6 p7 pei pa2 pa1 gnd pa0 p0 p1 p2 p3 pgs peo vcc\nY1 lut 0 0 gnd vcc 60 0.5 0 0 0 td=23n outs=pa0,pa1,pa2,pgs,peo table=10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,15,15,15,15,16,16,17,f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f,1f p0 p1 p2 p3 p4 p5 p6 p7 pei\n.ends 74HC148",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 4.5 V の代表値 23 ns (入力 → A0〜A2)。表では GS が 25 ns、EO が 20 ns、EI から 19〜26 ns ですが、どれも同じとしました で一定です。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74HC148 データシート (SCLS109H、2022-03)"
+    }
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "name": "74HC367D",
+  "category": "ロジックIC",
+  "description": "6 回路のバッファ (3 ステート出力、SOIC-16)。入力 A の値をそのまま Y に出す。4 回路と 2 回路の 2 組に分かれ、1OE・2OE が Low の組だけが出力し、High なら何も出さない (Hi-Z)。昔の回路のクロックやプリンタの信号の強め直しによく使われた。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc367.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16_P1.27",
+  "height": 1.75,
+  "glyph": "gate_buffer",
+  "pins": [
+    {
+      "number": "1",
+      "name": "1OE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "1Y1",
+      "side": "right"
+    },
+    {
+      "number": "4",
+      "name": "1A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "1Y2",
+      "side": "right"
+    },
+    {
+      "number": "6",
+      "name": "1A3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "1Y3",
+      "side": "right"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "1Y4",
+      "side": "right"
+    },
+    {
+      "number": "10",
+      "name": "1A4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "2Y1",
+      "side": "right"
+    },
+    {
+      "number": "12",
+      "name": "2A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "2Y2",
+      "side": "right"
+    },
+    {
+      "number": "14",
+      "name": "2A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "2OE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC367",
+    "text": "* 74HC367: six buffer cells with 3-state outputs, four and two to an enable (active low). A to Y 12 ns, 26 ns to come on and 21 ns to let go (SCLS309E, 4.5 V, 50 pF, 25 C typical)\n.subckt 74HC367 p1oe p1a1 p1y1 p1a2 p1y2 p1a3 p1y3 gnd p1y4 p1a4 p2y1 p2a1 p2y2 p2a2 p2oe vcc\nY11 buf p1y1 0 gnd vcc 60 0.5 0 0 0 td=12n ten=26n tdis=21n oe=p1oe oel=1 p1a1\nY12 buf p1y2 0 gnd vcc 60 0.5 0 0 0 td=12n ten=26n tdis=21n oe=p1oe oel=1 p1a2\nY13 buf p1y3 0 gnd vcc 60 0.5 0 0 0 td=12n ten=26n tdis=21n oe=p1oe oel=1 p1a3\nY14 buf p1y4 0 gnd vcc 60 0.5 0 0 0 td=12n ten=26n tdis=21n oe=p1oe oel=1 p1a4\nY21 buf p2y1 0 gnd vcc 60 0.5 0 0 0 td=12n ten=26n tdis=21n oe=p2oe oel=1 p2a1\nY22 buf p2y2 0 gnd vcc 60 0.5 0 0 0 td=12n ten=26n tdis=21n oe=p2oe oel=1 p2a2\n.ends 74HC367",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 4.5 V の代表値で、A → Y 12 ns、出力が出るまで 26 ns、手放すまで 21 ns です。出力を Hi-Z にしたまま誰も駆動しないネットは、前の値のままにして警告を出します。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74HC367 データシート (SCLS309E、2022-03)"
+    }
+  }
+}

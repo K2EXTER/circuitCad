@@ -1,0 +1,163 @@
+{
+  "name": "74HC390",
+  "category": "ロジックIC",
+  "description": "10 進のカウンタが 2 個 (DIP-16)。1 個の中が「2 まで数える段」(CLKA → QA) と「5 まで数える段」(CLKB → QB・QC・QD) に分かれている。QA を CLKB へつなぐと 0〜9 の BCD のカウンタになり、CD4511B で 7 セグメント表示につなげる。QD を CLKA へつなぐと、QA に 10 分の 1 のきれいな (半分ずつの) 方形波が出る。CLK の立ち下がりで進む。CLR は High で 0 に戻る (使わないときは GND へ)。2 桁や 100 分の 1 の分周が 1 個でできる。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc390.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "glyph": "counter",
+  "pins": [
+    {
+      "number": "1",
+      "name": "1CLKA",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1CLR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "1QA",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "1CLKB",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "1QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "1QC",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "1QD",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "2QD",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "2QC",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "2QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "12",
+      "name": "2CLKB",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "2QA",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "14",
+      "name": "2CLR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "2CLKA",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC390",
+    "text": "* 74HC390: per half a toggle stage and a stage of five states, both on the falling edge; CLR high clears. CLKA to QA 14 ns, CLKB to QB, QC and QD 15 ns (SCHS185E, 5 V, 15 pF, 25 C typical); the clocks at least 16 ns (4.5 V)\n.subckt 74HC390 p1clka p1clr p1qa p1clkb p1qb p1qc p1qd gnd p2qd p2qc p2qb p2clkb p2qa p2clr p2clka vcc\nYca1 inv ca1 0 gnd vcc 60 0.5 0 0 0 p1clka\nYcb1 inv cb1 0 gnd vcc 60 0.5 0 0 0 p1clkb\nYA1 tff p1qa 0 gnd vcc 60 0.5 0 0 0 td=14n tw=16n vcc ca1 0 p1clr\nYn1 lut 0 0 gnd vcc 60 0.5 0 0 0 td=2n outs=d1b,d1c,d1d table=1,2,3,4,0,0,0,0 p1qb p1qc p1qd\nYB1 dff p1qb 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n d1b cb1 0 p1clr\nYC1 dff p1qc 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n d1c cb1 0 p1clr\nYD1 dff p1qd 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n d1d cb1 0 p1clr\nYca2 inv ca2 0 gnd vcc 60 0.5 0 0 0 p2clka\nYcb2 inv cb2 0 gnd vcc 60 0.5 0 0 0 p2clkb\nYA2 tff p2qa 0 gnd vcc 60 0.5 0 0 0 td=14n tw=16n vcc ca2 0 p2clr\nYn2 lut 0 0 gnd vcc 60 0.5 0 0 0 td=2n outs=d2b,d2c,d2d table=1,2,3,4,0,0,0,0 p2qb p2qc p2qd\nYB2 dff p2qb 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n d2b cb2 0 p2clr\nYC2 dff p2qc 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n d2c cb2 0 p2clr\nYD2 dff p2qd 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n d2d cb2 0 p2clr\n.ends 74HC390",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 5 V・15 pF の代表値で、CLKA → QA 14 ns、CLKB → QB・QD 15 ns です。QC も同じとしました (表の最大では 3 割ほど遅い)。CLK の幅が 16 ns (4.5 V の最小) より短いと警告します。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC390 データシート (SCHS185E、2022-04)"
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "name": "CD4050B",
+  "category": "ロジックIC",
+  "description": "6 回路のバッファ (DIP-16、4000 シリーズ)。入力の値をそのまま強めて出す。入力は電源より高い電圧 (18 V まで) を受けられるので、電源を 3.3 V や 5 V にすると、9 V や 12 V の回路の信号を、マイコンに合わせて落とせる。出力の Low は 5 V で 6 mA ほど吸い込めるので、LED を VCC 側につないで点けられる。電源の足が 1 番 (ふつうの IC と違う) なので注意。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4050b.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "glyph": "gate_buffer",
+  "pins": [
+    {
+      "number": "1",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "1Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "1A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "2Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "2A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "3Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "3A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "4A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "4Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "5A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "5Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "14",
+      "name": "6A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "6Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 20.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3〜18 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "入力の電圧",
+        "value": "電源によらず 18 V まで"
+      },
+      {
+        "name": "出力が吸い込む電流",
+        "value": "6.4 mA (代表)",
+        "condition": "5 V、0.4 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CD4050B",
+    "text": "* CD4050B: six buffer cells, 70 ns up and 55 ns down (SCHS046L, 5 V, 50 pF, 25 C typical); 62 ohm = 0.4 V at the typical 6.4 mA it sinks\n.subckt CD4050B vcc p1y p1a p2y p2a p3y p3a gnd p4a p4y p5a p5y p6a p6y\nY1 buf p1y 0 gnd vcc 62 0.5 0 0 0 tplh=70n tphl=55n p1a\nY2 buf p2y 0 gnd vcc 62 0.5 0 0 0 tplh=70n tphl=55n p2a\nY3 buf p3y 0 gnd vcc 62 0.5 0 0 0 tplh=70n tphl=55n p3a\nY4 buf p4y 0 gnd vcc 62 0.5 0 0 0 tplh=70n tphl=55n p4a\nY5 buf p5y 0 gnd vcc 62 0.5 0 0 0 tplh=70n tphl=55n p5a\nY6 buf p6y 0 gnd vcc 62 0.5 0 0 0 tplh=70n tphl=55n p6a\n.ends CD4050B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "14",
+      "15"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分 (表は 30〜70 %) です。",
+      "遅れは 5 V・50 pF の代表値で、上がるとき 70 ns、下がるとき 55 ns です。",
+      "実物の出力は、Low で吸い込むのが強く (5 V・0.4 V で代表 6.4 mA)、High で出すのは弱い (1 mA ほど) のですが、モデルはどちらも吸い込みの側の約 62 Ω です。High の側で大きい電流を取る回路には向きません。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD4050B データシート (SCHS046L、2026-02)"
+    }
+  }
+}

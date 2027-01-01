@@ -1,0 +1,652 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "2u",
+    "tran_stop": "20m",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -60,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "PWL(0 0 0.1m 9)"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        -60,
+        20
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "10u ESR=0.05"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "C1",
+            "note": "CAP+ と CAP− の間 (+ を CAP+ に)",
+            "pin": "2",
+            "to": "4",
+            "value": "100u"
+          },
+          {
+            "kind": "C",
+            "name": "COUT",
+            "note": "出力と GND の間 (+ を GND に)",
+            "pin": "5",
+            "to": "GND",
+            "value": "100u"
+          },
+          {
+            "kind": "C",
+            "name": "CVCC",
+            "note": "入力のコンデンサ",
+            "pin": "8",
+            "to": "GND",
+            "value": "10u"
+          }
+        ],
+        "name": "LT1054CP",
+        "pins": [
+          {
+            "kind": "power_in",
+            "name": "VCC",
+            "number": "8",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "FB/SHDN",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "power_out",
+            "name": "VREF",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "OSC",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "CAP+",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "CAP-",
+            "number": "4",
+            "side": "right"
+          },
+          {
+            "kind": "power_out",
+            "name": "VOUT",
+            "number": "5",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "3",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "i_max": 0.1,
+          "rows": [
+            {
+              "name": "電源電圧",
+              "value": "3.5〜15 V"
+            },
+            {
+              "name": "出力の電流",
+              "value": "100 mA まで"
+            },
+            {
+              "name": "電圧の下がり",
+              "value": "0.35 V (10 mA)・1.1 V (100 mA) (代表)"
+            },
+            {
+              "name": "発振の周波数",
+              "value": "25 kHz (代表)"
+            }
+          ],
+          "theta_ja": 85.0,
+          "v_max": 16.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 スイッチを実際に入り切りします (25 kHz)。電圧の下がり方・リップル・安定化 (FB/SHDN) は回路から出ます。",
+            "FB/SHDN のしきい値は、表の −5 V の回路 (20 kΩ と 102.5 kΩ) から逆に計算した約 1.28 V です。スイッチの落ち方と抵抗は、表の電圧の下がり (10 mA で 0.35 V、100 mA で 1.1 V) に合うように置いた値です。",
+            "扱わないもの: OSC のピン、温度による変化、VOUT が GND より上がったときの故障 (実物は負荷によってトランジスタを足す必要があります)。",
+            "時間刻みは 1 周期の 1/100 以下 (0.4 µs) にしてください。"
+          ],
+          "name": "LT1054",
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI LT1054 データシート (SLVS033G、2015-07)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "text": ".subckt LT1054 fb capp gnd capm out vref osc vp\n* LT1054 from the data sheet's typical values (SLVS033G, 25 C)\n* FB/SHDN: 4 Mohm pull it up when it is open; under 0.45 V the pump stops; from 1.3 V down the drive of the switch to CAP+ is taken back\nBpu fu gnd V=2.4*limit(V(vp,gnd)/3,0,1)\nRpu fu fb 4Meg\nBon on gnd V=step(V(fb,gnd)-0.45,0.02)*step(V(vp,gnd)-3,0.1)\nRon on gnd 1Meg\nBdr dr gnd V=limit((V(fb,gnd)-1.27)/0.03,0,1)\nRdr dr gnd 1Meg\n* the reference: 2.5 V, a few mA\nBrf vr gnd V=2.5*step(V(vp,gnd)-3,0.1)\nRrf vr vref 20\n* the oscillator, 25 kHz\nBosc gnd t I=2.5e-06*V(on,gnd)*(2*V(st,gnd)-1)\nCt t gnd 50p\nRt t gnd 1e12\nBst gnd st I=1m*(step(0.5-V(t,gnd),0.002)*(1-V(st,gnd))-step(V(t,gnd)-1.5,0.002)*V(st,gnd))+0.4m*(V(st,gnd)-0.5)*V(st,gnd)*(1-V(st,gnd))\nCst st gnd 20p\nRst st gnd 1G\nRos osc gnd 10Meg\n* the switches: a small fixed drop (round at nothing) and 1 ohm\nBsw sw gnd V=min(max(V(st,gnd),0),1)\nRsw sw gnd 1Meg\nBs1 vp capp I=(V(vp,capp)-0.038*tanh(V(vp,capp)/0.03))*V(sw,gnd)*V(dr,gnd)*V(on,gnd)\nBs3 capm gnd I=(V(capm,gnd)-0.044*tanh(V(capm,gnd)/0.03))*V(sw,gnd)*V(on,gnd)\nBs2 capp gnd I=(V(capp,gnd)-0.038*tanh(V(capp,gnd)/0.03))*(1-V(sw,gnd))*V(on,gnd)\nBs4 out capm I=(V(out,capm)-0.044*tanh(V(out,capm)/0.03))*(1-V(sw,gnd))*V(on,gnd)\nRcp capp gnd 10Meg\nRcm capm gnd 10Meg\nRo out gnd 10Meg\n* supply current 2.5 mA, 0.1 mA stopped\nBq vp gnd I=(0.0001+0.0024*V(on,gnd))*tanh(max(V(vp,gnd),0))\n.ends LT1054"
+        }
+      },
+      "footprint": "DIP-8_W7.62",
+      "kind": "Custom",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "LT1054CP"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        -35,
+        30
+      ],
+      "refdes": "C2",
+      "rot": 0,
+      "value": "100u ESR=0.1"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        40,
+        -15
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "20k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        40,
+        -3
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "100k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        40,
+        9
+      ],
+      "refdes": "C3",
+      "rot": 0,
+      "value": "2n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        40,
+        21
+      ],
+      "refdes": "C4",
+      "rot": 0,
+      "value": "100u ESR=0.1"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        40,
+        33
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "sim_only": true,
+      "value": "100"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -60,
+        -5
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        -60,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -65,
+        20
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        -55,
+        20
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -7,
+        -3
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        -7,
+        -1
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        -7,
+        1
+      ],
+      "text": "REF"
+    },
+    {
+      "pos": [
+        7,
+        -2
+      ],
+      "text": "CP"
+    },
+    {
+      "pos": [
+        7,
+        0
+      ],
+      "text": "CN"
+    },
+    {
+      "pos": [
+        7,
+        2
+      ],
+      "text": "N5V"
+    },
+    {
+      "pos": [
+        0,
+        9
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -40,
+        30
+      ],
+      "text": "CP"
+    },
+    {
+      "pos": [
+        -30,
+        30
+      ],
+      "text": "CN"
+    },
+    {
+      "pos": [
+        35,
+        -15
+      ],
+      "text": "REF"
+    },
+    {
+      "pos": [
+        45,
+        -15
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        35,
+        -3
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        45,
+        -3
+      ],
+      "text": "N5V"
+    },
+    {
+      "pos": [
+        35,
+        9
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        45,
+        9
+      ],
+      "text": "N5V"
+    },
+    {
+      "pos": [
+        35,
+        21
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        45,
+        21
+      ],
+      "text": "N5V"
+    },
+    {
+      "pos": [
+        35,
+        33
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        45,
+        33
+      ],
+      "text": "N5V"
+    }
+  ],
+  "layout_version": 1,
+  "no_connects": [
+    [
+      "U1",
+      "7"
+    ]
+  ],
+  "wires": [
+    {
+      "a": [
+        -60,
+        -2
+      ],
+      "b": [
+        -60,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -60,
+        2
+      ],
+      "b": [
+        -60,
+        5
+      ]
+    },
+    {
+      "a": [
+        -62,
+        20
+      ],
+      "b": [
+        -65,
+        20
+      ]
+    },
+    {
+      "a": [
+        -58,
+        20
+      ],
+      "b": [
+        -55,
+        20
+      ]
+    },
+    {
+      "a": [
+        -4,
+        -3
+      ],
+      "b": [
+        -7,
+        -3
+      ]
+    },
+    {
+      "a": [
+        -4,
+        -1
+      ],
+      "b": [
+        -7,
+        -1
+      ]
+    },
+    {
+      "a": [
+        -4,
+        1
+      ],
+      "b": [
+        -7,
+        1
+      ]
+    },
+    {
+      "a": [
+        4,
+        -2
+      ],
+      "b": [
+        7,
+        -2
+      ]
+    },
+    {
+      "a": [
+        4,
+        0
+      ],
+      "b": [
+        7,
+        0
+      ]
+    },
+    {
+      "a": [
+        4,
+        2
+      ],
+      "b": [
+        7,
+        2
+      ]
+    },
+    {
+      "a": [
+        0,
+        6
+      ],
+      "b": [
+        0,
+        9
+      ]
+    },
+    {
+      "a": [
+        -37,
+        30
+      ],
+      "b": [
+        -40,
+        30
+      ]
+    },
+    {
+      "a": [
+        -33,
+        30
+      ],
+      "b": [
+        -30,
+        30
+      ]
+    },
+    {
+      "a": [
+        38,
+        -15
+      ],
+      "b": [
+        35,
+        -15
+      ]
+    },
+    {
+      "a": [
+        42,
+        -15
+      ],
+      "b": [
+        45,
+        -15
+      ]
+    },
+    {
+      "a": [
+        38,
+        -3
+      ],
+      "b": [
+        35,
+        -3
+      ]
+    },
+    {
+      "a": [
+        42,
+        -3
+      ],
+      "b": [
+        45,
+        -3
+      ]
+    },
+    {
+      "a": [
+        38,
+        9
+      ],
+      "b": [
+        35,
+        9
+      ]
+    },
+    {
+      "a": [
+        42,
+        9
+      ],
+      "b": [
+        45,
+        9
+      ]
+    },
+    {
+      "a": [
+        38,
+        21
+      ],
+      "b": [
+        35,
+        21
+      ]
+    },
+    {
+      "a": [
+        42,
+        21
+      ],
+      "b": [
+        45,
+        21
+      ]
+    },
+    {
+      "a": [
+        38,
+        33
+      ],
+      "b": [
+        35,
+        33
+      ]
+    },
+    {
+      "a": [
+        42,
+        33
+      ],
+      "b": [
+        45,
+        33
+      ]
+    }
+  ]
+}

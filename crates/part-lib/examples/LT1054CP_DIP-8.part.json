@@ -1,0 +1,141 @@
+{
+  "name": "LT1054CP",
+  "category": "DC-DC",
+  "description": "+V から −V を作るチャージポンプ、レギュレータ付き (DIP-8)。3.5〜15 V・100 mA まで。ICL7660 (10 V まで・数十 mA) より高い電圧と大きい電流で使え、12 V から −10 V ほどを作ってオペアンプのマイナスの電源にするのに。FB/SHDN を開放にすると、ただ反転する (100 mA で 1.1 V 下がる)。VREF (2.5 V) と VOUT の間を抵抗 2 本で分けて FB/SHDN へ入れると、決めた電圧で安定する (−5 V なら VREF の側 20 kΩ・VOUT の側 102.5 kΩ)。FB/SHDN を GND へ落とすと止まる。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lt1054.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "pins": [
+    {
+      "number": "8",
+      "name": "VCC",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "1",
+      "name": "FB/SHDN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "VREF",
+      "side": "left",
+      "kind": "power_out"
+    },
+    {
+      "number": "7",
+      "name": "OSC",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "CAP+",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "4",
+      "name": "CAP-",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "VOUT",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 16.0,
+    "i_max": 0.1,
+    "theta_ja": 85,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3.5〜15 V"
+      },
+      {
+        "name": "出力の電流",
+        "value": "100 mA まで"
+      },
+      {
+        "name": "電圧の下がり",
+        "value": "0.35 V (10 mA)・1.1 V (100 mA) (代表)"
+      },
+      {
+        "name": "発振の周波数",
+        "value": "25 kHz (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "C1",
+      "kind": "C",
+      "value": "100u",
+      "pin": "2",
+      "to": "4",
+      "note": "CAP+ と CAP− の間 (+ を CAP+ に)"
+    },
+    {
+      "name": "COUT",
+      "kind": "C",
+      "value": "100u",
+      "pin": "5",
+      "to": "GND",
+      "note": "出力と GND の間 (+ を GND に)"
+    },
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "10u",
+      "pin": "8",
+      "to": "GND",
+      "note": "入力のコンデンサ"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "LT1054",
+    "text": ".subckt LT1054 fb capp gnd capm out vref osc vp\n* LT1054 from the data sheet's typical values (SLVS033G, 25 C)\n* FB/SHDN: 4 Mohm pull it up when it is open; under 0.45 V the pump stops; from 1.3 V down the drive of the switch to CAP+ is taken back\nBpu fu gnd V=2.4*limit(V(vp,gnd)/3,0,1)\nRpu fu fb 4Meg\nBon on gnd V=step(V(fb,gnd)-0.45,0.02)*step(V(vp,gnd)-3,0.1)\nRon on gnd 1Meg\nBdr dr gnd V=limit((V(fb,gnd)-1.27)/0.03,0,1)\nRdr dr gnd 1Meg\n* the reference: 2.5 V, a few mA\nBrf vr gnd V=2.5*step(V(vp,gnd)-3,0.1)\nRrf vr vref 20\n* the oscillator, 25 kHz\nBosc gnd t I=2.5e-06*V(on,gnd)*(2*V(st,gnd)-1)\nCt t gnd 50p\nRt t gnd 1e12\nBst gnd st I=1m*(step(0.5-V(t,gnd),0.002)*(1-V(st,gnd))-step(V(t,gnd)-1.5,0.002)*V(st,gnd))+0.4m*(V(st,gnd)-0.5)*V(st,gnd)*(1-V(st,gnd))\nCst st gnd 20p\nRst st gnd 1G\nRos osc gnd 10Meg\n* the switches: a small fixed drop (round at nothing) and 1 ohm\nBsw sw gnd V=min(max(V(st,gnd),0),1)\nRsw sw gnd 1Meg\nBs1 vp capp I=(V(vp,capp)-0.038*tanh(V(vp,capp)/0.03))*V(sw,gnd)*V(dr,gnd)*V(on,gnd)\nBs3 capm gnd I=(V(capm,gnd)-0.044*tanh(V(capm,gnd)/0.03))*V(sw,gnd)*V(on,gnd)\nBs2 capp gnd I=(V(capp,gnd)-0.038*tanh(V(capp,gnd)/0.03))*(1-V(sw,gnd))*V(on,gnd)\nBs4 out capm I=(V(out,capm)-0.044*tanh(V(out,capm)/0.03))*(1-V(sw,gnd))*V(on,gnd)\nRcp capp gnd 10Meg\nRcm capm gnd 10Meg\nRo out gnd 10Meg\n* supply current 2.5 mA, 0.1 mA stopped\nBq vp gnd I=(0.0001+0.0024*V(on,gnd))*tanh(max(V(vp,gnd),0))\n.ends LT1054",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 スイッチを実際に入り切りします (25 kHz)。電圧の下がり方・リップル・安定化 (FB/SHDN) は回路から出ます。",
+      "FB/SHDN のしきい値は、表の −5 V の回路 (20 kΩ と 102.5 kΩ) から逆に計算した約 1.28 V です。スイッチの落ち方と抵抗は、表の電圧の下がり (10 mA で 0.35 V、100 mA で 1.1 V) に合うように置いた値です。",
+      "扱わないもの: OSC のピン、温度による変化、VOUT が GND より上がったときの故障 (実物は負荷によってトランジスタを足す必要があります)。",
+      "時間刻みは 1 周期の 1/100 以下 (0.4 µs) にしてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LT1054 データシート (SLVS033G、2015-07)"
+    }
+  }
+}

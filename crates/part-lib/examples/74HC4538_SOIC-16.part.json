@@ -1,0 +1,167 @@
+{
+  "name": "74HC4538D",
+  "category": "ロジックIC",
+  "description": "時間の正確なワンショット (単安定マルチバイブレータ) が 2 個 (SOIC-16)。きっかけが来ると、0.7 × RX × CX だけ Q が High になる (10 kΩ と 0.1 µF で 0.7 ms)。きっかけは A の立ち上がり (B は VCC)、または B の立ち下がり (A は GND)。途中でまた来ると延びる。延びてほしくないときは、A で使うときに QB を B へつなぐ。CX を CX と RXCX の間に、RX を RXCX と VCC の間に付ける。R は Low で止まる (使わないときは VCC へ)。CD14538B と同じピンだが、時間の式の 0.7 が違う。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc4538.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16_P1.27",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "1",
+      "name": "1CX",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "1RXCX",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "1R",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "1A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "1B",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "1Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "1QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "2QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "2Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "2B",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "2A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "2R",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "2RXCX",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "15",
+      "name": "2CX",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "パルスの幅",
+        "value": "0.7 × RX × CX (代表)",
+        "condition": "10 kΩ・0.1 µF で 0.7 ms"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC4538",
+    "text": "* 74HC4538: two retriggerable one-shots: the edge discharges CX, which charges through RX: T = 0.7 RX CX, 21 ns from the trigger (SCHS123E, 5 V, 25 C typical)\n.subckt 74HC4538 p1cx p1rxcx p1r p1a p1b p1q p1qb gnd p2qb p2q p2b p2a p2r p2rxcx p2cx vcc\nYn1 inv nb1 0 gnd vcc 60 0.5 0 0 0 p1b\nYt1 or t1 0 gnd vcc 60 0.5 0 0 0 p1a nb1\nRg1 p1cx gnd 1\n* one-shot 1: 0.7 Rx Cx\nYp1 dff p1 np1 gnd vcc 60 0.5 0 0 0 vcc t1 0 e1\nYlo1 inv lo1 0 gnd vcc 60 0.03 0 0 0 p1rxcx\nYhi1 buf hi1 0 gnd vcc 60 0.5183 0 0 0 p1rxcx\nYrn1 inv rn1 0 gnd vcc 60 0.5 0 0 0 p1r\nYe1 or e1 0 gnd vcc 60 0.5 0 0 0 lo1 rn1\nYk1 and k1 0 gnd vcc 60 0.5 0 0 0 hi1 np1\nYx1 or x1 0 gnd vcc 60 0.5 0 0 0 k1 rn1\nYq1 srlatch p1q p1qb gnd vcc 60 0.5 0 0 0 td=21n p1 x1 0 0\nBd1 p1rxcx gnd I=V(p1rxcx,gnd)*step(V(p1,gnd)-0.5*V(vcc,gnd),0.1)/10\nRl1 p1rxcx gnd 1e9\nYn2 inv nb2 0 gnd vcc 60 0.5 0 0 0 p2b\nYt2 or t2 0 gnd vcc 60 0.5 0 0 0 p2a nb2\nRg2 p2cx gnd 1\n* one-shot 2: 0.7 Rx Cx\nYp2 dff p2 np2 gnd vcc 60 0.5 0 0 0 vcc t2 0 e2\nYlo2 inv lo2 0 gnd vcc 60 0.03 0 0 0 p2rxcx\nYhi2 buf hi2 0 gnd vcc 60 0.5183 0 0 0 p2rxcx\nYrn2 inv rn2 0 gnd vcc 60 0.5 0 0 0 p2r\nYe2 or e2 0 gnd vcc 60 0.5 0 0 0 lo2 rn2\nYk2 and k2 0 gnd vcc 60 0.5 0 0 0 hi2 np2\nYx2 or x2 0 gnd vcc 60 0.5 0 0 0 k2 rn2\nYq2 srlatch p2q p2qb gnd vcc 60 0.5 0 0 0 td=21n p2 x2 0 0\nBd2 p2rxcx gnd I=V(p2rxcx,gnd)*step(V(p2,gnd)-0.5*V(vcc,gnd),0.1)/10\nRl2 p2rxcx gnd 1e9\n.ends 74HC4538",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "パルスの幅は T = 0.7 × RX × CX (表は 10 kΩ・0.1 µF で 0.63〜0.77 ms) で、電源の電圧では変わりません。コンデンサは 10 Ω で放電します (目安)。遅れは 5 V・15 pF の代表値 21 ns です。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC4538 データシート (SCHS123E、2003-10)"
+    }
+  }
+}

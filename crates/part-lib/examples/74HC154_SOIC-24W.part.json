@@ -1,0 +1,218 @@
+{
+  "name": "74HC154D",
+  "category": "ロジックIC",
+  "description": "4 ビットの数から 16 本のうち 1 本を選ぶ IC (デコーダ、SOIC-24W)。A3〜A0 の数の番号の出力だけが Low になる。E1 と E2 が両方 Low のときだけ働く (どちらかが High なら全部 High)。マイコンの 4 本で 16 個の LED や IC を 1 つずつ選ぶときに。DIP は幅のせまい 7.62 mm の品 (末尾 EN) の形で、末尾 E の品は幅が 15.24 mm と広い。8 本でよければ 74HC138 を。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc154.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-24W_P1.27",
+  "height": 2.65,
+  "pins": [
+    {
+      "number": "1",
+      "name": "Y0",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "2",
+      "name": "Y1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "Y2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "Y3",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "Y4",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "Y5",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "Y6",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "Y7",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "9",
+      "name": "Y8",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "Y9",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "Y10",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "12",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "13",
+      "name": "Y11",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "14",
+      "name": "Y12",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "15",
+      "name": "Y13",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "Y14",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "17",
+      "name": "Y15",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "18",
+      "name": "E1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "19",
+      "name": "E2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "20",
+      "name": "A3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "21",
+      "name": "A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "22",
+      "name": "A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "23",
+      "name": "A0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "24",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 24,
+    "pitch": 1.27,
+    "row_spacing": 9.3,
+    "pad_len": 2.0,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC154",
+    "text": "* 74HC154: two tables of the address and the enables, 14 ns (SCHS152D, 5 V, 15 pF, 25 C typical)\n.subckt 74HC154 py0 py1 py2 py3 py4 py5 py6 py7 py8 py9 py10 gnd py11 py12 py13 py14 py15 pe1 pe2 pa3 pa2 pa1 pa0 vcc\nY0 lut 0 0 gnd vcc 60 0.5 0 0 0 td=14n outs=py0,py1,py2,py3,py4,py5,py6,py7 table=fe,fd,fb,f7,ef,df,bf,7f,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff pa0 pa1 pa2 pa3 pe1 pe2\nY1 lut 0 0 gnd vcc 60 0.5 0 0 0 td=14n outs=py8,py9,py10,py11,py12,py13,py14,py15 table=ff,ff,ff,ff,ff,ff,ff,ff,fe,fd,fb,f7,ef,df,bf,7f,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff,ff pa0 pa1 pa2 pa3 pe1 pe2\n.ends 74HC154",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 5 V・15 pF の代表値 14 ns で一定です。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC154 データシート (SCHS152D、2004-06)"
+    }
+  }
+}

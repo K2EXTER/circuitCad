@@ -1,0 +1,163 @@
+{
+  "name": "74HC174",
+  "category": "ロジックIC",
+  "description": "D フリップフロップが 6 個 (DIP-16)。CP の立ち上がりで D0〜D5 をまとめて覚え、次の立ち上がりまで出し続ける。MR を Low にすると全部 0 に戻る。4 個でよければ 74HC175、8 個なら 74HC273 を。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc174.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "glyph": "ff_d",
+  "pins": [
+    {
+      "number": "1",
+      "name": "MR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "Q0",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "D0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "D1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "Q1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "D2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "Q2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "CP",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "Q3",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "D3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "Q4",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "D4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "D5",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "Q5",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC174",
+    "text": "* 74HC174: six D flip-flop cells with one clock and one clear (active low). Clock to Q 13 ns (5 V, 15 pF, typical); the clock at least 16 ns, D 12 ns before the edge (4.5 V) (SCHS159C)\n.subckt 74HC174 pmr pq0 pd0 pd1 pq1 pd2 pq2 gnd pcp pq3 pd3 pq4 pd4 pd5 pq5 vcc\nY0 dff pq0 0 gnd vcc 60 0.5 0 0 1 td=13n tw=16n tsu=12n th=5n pd0 pcp 0 pmr\nY1 dff pq1 0 gnd vcc 60 0.5 0 0 1 td=13n tw=16n tsu=12n th=5n pd1 pcp 0 pmr\nY2 dff pq2 0 gnd vcc 60 0.5 0 0 1 td=13n tw=16n tsu=12n th=5n pd2 pcp 0 pmr\nY3 dff pq3 0 gnd vcc 60 0.5 0 0 1 td=13n tw=16n tsu=12n th=5n pd3 pcp 0 pmr\nY4 dff pq4 0 gnd vcc 60 0.5 0 0 1 td=13n tw=16n tsu=12n th=5n pd4 pcp 0 pmr\nY5 dff pq5 0 gnd vcc 60 0.5 0 0 1 td=13n tw=16n tsu=12n th=5n pd5 pcp 0 pmr\n.ends 74HC174",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 5 V・15 pF の代表値 13 ns です (MR → Q も同じとしました。表は 12 ns)。CP の幅 16 ns、D のセットアップ時間 12 ns、ホールド時間 5 ns (4.5 V の最小) より短いと警告します。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC174 データシート (SCHS159C、2003-10)"
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "name": "74HC238D",
+  "category": "ロジックIC",
+  "description": "3 ビットの数から 8 本のうち 1 本を選ぶ IC (デコーダ、SOIC-16)。A2〜A0 の数の番号の出力だけが High になる。74HC138 と同じピンで、出力の向きだけが逆 (74HC138 は選んだ 1 本が Low)。NPN や N チャネルの MOSFET を 1 つずつ入れるときに。G0 と G1 が Low、G2 が High のときだけ働く。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc238.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16_P1.27",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "1",
+      "name": "A0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "G0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "G1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "G2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "Y7",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "Y6",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "Y5",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "Y4",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "12",
+      "name": "Y3",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "Y2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "14",
+      "name": "Y1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "15",
+      "name": "Y0",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC238",
+    "text": "* 74HC238: the 74HC138's cells with AND at the outputs, 13 ns (SCHS147J, 5 V, 15 pF, 25 C typical)\n.subckt 74HC238 pa0 pa1 pa2 pg0 pg1 pg2 py7 gnd py6 py5 py4 py3 py2 py1 py0 vcc\nYna0 inv na0 0 gnd vcc 60 0.5 0 0 0 pa0\nYna1 inv na1 0 gnd vcc 60 0.5 0 0 0 pa1\nYna2 inv na2 0 gnd vcc 60 0.5 0 0 0 pa2\nYg0 inv ng0 0 gnd vcc 60 0.5 0 0 0 pg0\nYg1 inv ng1 0 gnd vcc 60 0.5 0 0 0 pg1\nYen and en 0 gnd vcc 60 0.5 0 0 0 pg2 ng0 ng1\nYy0 and py0 0 gnd vcc 60 0.5 0 0 0 td=13n en na0 na1 na2\nYy1 and py1 0 gnd vcc 60 0.5 0 0 0 td=13n en pa0 na1 na2\nYy2 and py2 0 gnd vcc 60 0.5 0 0 0 td=13n en na0 pa1 na2\nYy3 and py3 0 gnd vcc 60 0.5 0 0 0 td=13n en pa0 pa1 na2\nYy4 and py4 0 gnd vcc 60 0.5 0 0 0 td=13n en na0 na1 pa2\nYy5 and py5 0 gnd vcc 60 0.5 0 0 0 td=13n en pa0 na1 pa2\nYy6 and py6 0 gnd vcc 60 0.5 0 0 0 td=13n en na0 pa1 pa2\nYy7 and py7 0 gnd vcc 60 0.5 0 0 0 td=13n en pa0 pa1 pa2\n.ends 74HC238",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 5 V・15 pF の代表値 13 ns (A から。G からも同じとしました。表は 14 ns) で一定です。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC238 データシート (SCHS147J、2021-11)"
+    }
+  }
+}

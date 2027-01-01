@@ -1,0 +1,183 @@
+{
+  "name": "74HC240D",
+  "category": "ロジックIC",
+  "description": "8 回路の反転バッファ (3 ステート出力、SOIC-20W)。入力 A を逆にして Y に出す。4 回路ずつ 2 組に分かれ、1OE・2OE が Low の組だけが出力し、High なら何も出さない (Hi-Z)。74HC244 と同じピンで、反転するのが違い。共通のバスにつなぐ・Low で点く LED を High で点くようにするのに。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc240.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-20W_P1.27",
+  "height": 2.65,
+  "glyph": "gate_not",
+  "pins": [
+    {
+      "number": "1",
+      "name": "1OE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "2Y4",
+      "side": "right"
+    },
+    {
+      "number": "4",
+      "name": "1A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "2Y3",
+      "side": "right"
+    },
+    {
+      "number": "6",
+      "name": "1A3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "2Y2",
+      "side": "right"
+    },
+    {
+      "number": "8",
+      "name": "1A4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "2Y1",
+      "side": "right"
+    },
+    {
+      "number": "10",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "11",
+      "name": "2A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "1Y4",
+      "side": "right"
+    },
+    {
+      "number": "13",
+      "name": "2A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "1Y3",
+      "side": "right"
+    },
+    {
+      "number": "15",
+      "name": "2A3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "1Y2",
+      "side": "right"
+    },
+    {
+      "number": "17",
+      "name": "2A4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "18",
+      "name": "1Y1",
+      "side": "right"
+    },
+    {
+      "number": "19",
+      "name": "2OE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "20",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 20,
+    "pitch": 1.27,
+    "row_spacing": 9.3,
+    "pad_len": 2.0,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC240",
+    "text": "* 74HC240: eight inverter cells with 3-state outputs, four to an enable (active low). A to Y 10 ns, 15 ns to come on and 22 ns to let go (SCLS128H, 4.5 V, 50 pF, 25 C typical)\n.subckt 74HC240 p1oe p1a1 p2y4 p1a2 p2y3 p1a3 p2y2 p1a4 p2y1 gnd p2a1 p1y4 p2a2 p1y3 p2a3 p1y2 p2a4 p1y1 p2oe vcc\nY11 inv p1y1 0 gnd vcc 60 0.5 0 0 0 td=10n ten=15n tdis=22n oe=p1oe oel=1 p1a1\nY12 inv p1y2 0 gnd vcc 60 0.5 0 0 0 td=10n ten=15n tdis=22n oe=p1oe oel=1 p1a2\nY13 inv p1y3 0 gnd vcc 60 0.5 0 0 0 td=10n ten=15n tdis=22n oe=p1oe oel=1 p1a3\nY14 inv p1y4 0 gnd vcc 60 0.5 0 0 0 td=10n ten=15n tdis=22n oe=p1oe oel=1 p1a4\nY21 inv p2y1 0 gnd vcc 60 0.5 0 0 0 td=10n ten=15n tdis=22n oe=p2oe oel=1 p2a1\nY22 inv p2y2 0 gnd vcc 60 0.5 0 0 0 td=10n ten=15n tdis=22n oe=p2oe oel=1 p2a2\nY23 inv p2y3 0 gnd vcc 60 0.5 0 0 0 td=10n ten=15n tdis=22n oe=p2oe oel=1 p2a3\nY24 inv p2y4 0 gnd vcc 60 0.5 0 0 0 td=10n ten=15n tdis=22n oe=p2oe oel=1 p2a4\n.ends 74HC240",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 4.5 V の代表値で、A → Y 10 ns、出力が出るまで 15 ns、手放すまで 22 ns です。出力を Hi-Z にしたまま誰も駆動しないネットは、前の値のままにして警告を出します。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74HC240 データシート (SCLS128H、2024-08)"
+    }
+  }
+}

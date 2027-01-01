@@ -801,6 +801,24 @@ mod tests {
         assert_eq!(&lit[..5], &[false, true, true, true, false], "{lit:?}");
     }
 
+    /// The priority encoder: blank with nothing on, else the largest number that is on.
+    #[test]
+    fn the_priority_encoder_shows_the_largest_number_that_is_on() {
+        let mut ll = start("priority_encoder");
+        let mut shown = |on: &[usize]| {
+            for k in 0..8 {
+                let sw = ll.input_index(&format!("SW{}", k + 1)).unwrap();
+                ll.set_input(sw, on.contains(&k));
+            }
+            ll.tick(0.05);
+            (ll.seg7s[0].shown(), ll.seg7s[0].lit.iter().any(|x| *x))
+        };
+        assert!(!shown(&[]).1, "nothing on is blank");
+        for (on, want) in [(&[0][..], '0'), (&[3], '3'), (&[3, 5], '5'), (&[1, 2, 7], '7'), (&[3], '3')] {
+            assert_eq!(shown(on).0, Some(want), "{on:?}");
+        }
+    }
+
     /// The traffic light: green for four clocks, yellow for one, red for five.
     #[test]
     fn the_traffic_light_goes_green_yellow_red() {

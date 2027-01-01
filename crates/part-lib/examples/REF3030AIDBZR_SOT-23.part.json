@@ -1,0 +1,112 @@
+{
+  "name": "REF3030",
+  "category": "電圧基準",
+  "description": "TI REF3030 3 V の小さい電圧基準 (SOT-23、ピン1=IN 2=OUT 3=GND)。入力 3.05〜5.5 V から、±0.2 % の正確な電圧を作る。42 µA しか使わないので電池の機器に。ADC や DAC の基準・比べる電圧に。出力は 25 mA まで吐き出せる (吸い込みはほとんどできない)。入力に 0.47 µF、出力のコンデンサは無くてもよい。ドリフトは 50 ppm/℃ (最大、0〜70 ℃)",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/ref30.pdf",
+  "prefix": "U",
+  "value": "REF3030",
+  "footprint_name": "SOT-23_DBZ",
+  "height": 1.12,
+  "pins": [
+    {
+      "number": "1",
+      "name": "IN",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom"
+    },
+    {
+      "number": "2",
+      "name": "OUT",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -0.95,
+        "y": -0.95,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0.95,
+        "y": -0.95,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 0.0,
+        "y": 0.95,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.8
+      }
+    ]
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "i_max": 0.025,
+    "theta_ja": 297.3,
+    "rows": [
+      {
+        "name": "出力電圧",
+        "value": "3 V ±0.2 %"
+      },
+      {
+        "name": "入力電圧",
+        "value": "3.05〜5.5 V"
+      },
+      {
+        "name": "出力の電流",
+        "value": "25 mA まで"
+      },
+      {
+        "name": "電源の電流",
+        "value": "42 µA (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "470n",
+      "pin": "1",
+      "to": "GND",
+      "note": "入力のバイパス"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "REF3030",
+    "text": ".subckt REF3030 vin gnd vout\n* quiescent current (typ), flat above a few volts of input\nBq vin gnd I=(4.2e-05+V(qs,gnd))*tanh(V(vin,gnd)/2)\n* the quiescent current's difference from part to part (0 A; the variation analyses move it up to the data sheet's max)\nIqs gnd qs DC 0\nRqs qs gnd 1\n* spread Iqs 0 8e-06 iq (data sheet: typ 42 uA, max 50 uA; no min, so from typ)\n* line regulation through a slow path (the data sheet's DC figure)\nElf lfa gnd vin gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input (order 1), fitted to the data sheet's PSRR\nErh rh 0 vin gnd 1\nCrh0_1 rh rx0_1 1.01087e-09\nRrh0_1 rx0_1 0 1k\nErh0_1 rh0_1 0 rx0_1 0 1\n* noise sources: a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output, the line regulation and the ripple, with the noise\n* flicker Rnz 4\nBtgt t0 gnd V=min(3+1.11053e-05*(V(lf,gnd)-5)+0.000108895*(V(vin,gnd)-5)+1*V(rh0_1)+V(vt,gnd),V(vin,gnd)-0.001)\nEn tgt t0 nz gnd 230.677\n* the output's difference from part to part (0 V; the variation analyses move it over the data sheet's initial accuracy)\nVtol vt gnd DC 0\n* spread Vtol -0.006 0.006 vout (data sheet: 2.994 to 3.006 V)\n* output: sourcing from vin (no more than the dropout allows) and sinking to gnd through the load regulation's resistances,\n* each up to the short-circuit current\nBsrc vin vout I=limit(min((V(tgt,gnd)-V(vout,gnd))/0.009,(V(vin,gnd)-0.001-V(vout,gnd))/16),0,0.045)*step(min((V(tgt,gnd)-V(vout,gnd))/0.009,(V(vin,gnd)-0.001-V(vout,gnd))/16),1u)\nBsnk vout gnd I=limit((V(vout,gnd)-V(tgt,gnd))/3,0,0.0005)*step((V(vout,gnd)-V(tgt,gnd))/3,1u)\n.ends REF3030",
+    "pins": [
+      "1",
+      "3",
+      "2"
+    ],
+    "limits": [
+      "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: TI REF30 データシート SBVS032K (2025-12 改訂) の 6.6 節。",
+      "再現しているもの: 出力 3 V、ライン・レギュレーション 40 ppm/V、ロード・レギュレーション (吐き出し 3 ppm/mA・吸い込み 1000 ppm/mA)、電源電流 42 µA、ドロップアウト (0.001 V + 16 Ω × 電流)、短絡電流 (吐き出し 45 mA・吸い込み 0.5 mA)、PSRR (データシートのグラフに合わせた: 100 Hz で 64 dB、1 kHz で 44 dB、10 kHz で 24 dB、100 kHz で 5 dB)、出力雑音 939.2 nV/√Hz (白色の部分。低い周波数で 1/f に上がる)。",
+      "データシートの表に無い値: PSRR の周波数特性は図 6-38 (10 Hz 以下 78〜80 dB、1 kHz で 44 dB)、ドロップアウトは図 6-40 (25 mA で、VIN が約 2.9 V より下がると出力が落ちる: 0.4 V)。どちらも REF3025 の図で、ほかの電圧にも使った。吸い込む側は、この品 (E の付かない REF30) の表に無いので、ほとんど吸い込めない (0.5 mA) とした。",
+      "出力電圧の部品ごとの違い (2.994〜3.006 V、データシートの初期精度)と電源電流 (typ〜max 50 µA) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+      "0.1〜10 Hz の雑音 33µV p-p (表の 0.1〜10 Hz の雑音): 雑音が 4 Hz より下で 1/f に上がる形にして合わせました (ノイズ解析の「0.1〜10 Hz」で見られます)。",
+      "扱わないもの: 温度による変化、熱ヒステリシスと長期のドリフト、起動の時間、負荷や入力が急に変わったときの応答、出力の容量による安定性、出力電圧以外の温度による変化。",
+      "最終の確認は、メーカーの公式モデルで行ってください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI REF30 データシート SBVS032K (2025-12 改訂) の 6.6 節 (REF30xx)。TA = 25 °C、VIN = 5 V"
+    }
+  }
+}

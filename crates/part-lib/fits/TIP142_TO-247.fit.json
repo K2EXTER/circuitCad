@@ -1,0 +1,106 @@
+{
+  "kind": "darlington",
+  "read": "2027-01-02",
+  "source": "onsemi TIP140〜TIP142 / TIP145〜TIP147 データシート (TIP140/D)",
+  "url": "https://www.onsemi.com/pdf/datasheet/tip140-d.pdf",
+  "r1": 8000.0,
+  "r2": 40.0,
+  "area": 10.0,
+  "figs": {
+    "hfe": "図 3",
+    "on": "図 4・5",
+    "cap": ""
+  },
+  "hfe_vce": 4.0,
+  "on_vce": 4.0,
+  "sat_ratio": 500.0,
+  "ft": [
+    10000000.0,
+    "図 9 の |hfe| が 1 になる周波数 (10 V・1 A) を目で読んだ値"
+  ],
+  "vaf": [
+    100.0,
+    "データシートに出力の特性が無いので、仮に 100 V としました"
+  ],
+  "diode": [
+    "IS=1e-09 N=1.5 RS=0.05",
+    "データシートに特性が無いので、TIP120 と同じ一般的な値 (IS = 1 nA、N = 1.5、RS = 0.05 Ω) を仮に置きました"
+  ],
+  "part": "TIP142_TO-247",
+  "name": "TIP142",
+  "pnp": false,
+  "description": "NPN ダーリントン・パワートランジスタ 100 V 10 A (TO-247、ピン1=B 2=C 3=E)。小さなベース電流 (数 mA) で 10 A まで流せる。大きいモーター・電熱線・電源の安定化の出力、オーディオアンプのプラス側の出力に。入ったときに 1〜1.5 V 残るので、5 A で 5 W ほどの熱が出る: 放熱器が要る。TIP145〜147 が相手 (コンプリメンタリ)。データシート (onsemi) の代表特性から作った等価モデル",
+  "hfe": [
+    [
+      0.5,
+      780
+    ],
+    [
+      1,
+      1500
+    ],
+    [
+      2,
+      2550
+    ],
+    [
+      3,
+      3300
+    ],
+    [
+      4,
+      3850
+    ],
+    [
+      5,
+      4150
+    ],
+    [
+      7,
+      4200
+    ],
+    [
+      10,
+      3150
+    ]
+  ],
+  "vbe_on": [
+    [
+      1,
+      1.4
+    ],
+    [
+      5,
+      1.67
+    ],
+    [
+      10,
+      2.03
+    ]
+  ],
+  "vbe_sat": [
+    [
+      1,
+      1.44
+    ],
+    [
+      5,
+      1.71
+    ]
+  ],
+  "vce_sat": [
+    [
+      1,
+      0.91
+    ],
+    [
+      5,
+      1.08
+    ]
+  ],
+  "remarks": [
+    "read by eye from the enlarged page (5 % or so): Fig. 3 (25 C, VCE = 4 V), Fig. 4 and 5 at 25 C; the two saturation points both at IC/IB = 500 (1 A / 2 mA, 5 A / 10 mA)",
+    "vbe_sat: not in the sheet; VBE at 4 V and 40 mV more assumed",
+    "r1, r2: the sheet's schematic (about 8 kohm and 40 ohm); no capacitance is given"
+  ]
+}

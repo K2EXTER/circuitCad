@@ -1,0 +1,163 @@
+{
+  "name": "74HC4511",
+  "category": "ロジックIC",
+  "description": "BCD (0〜9 の数) を 7 セグメント表示にする IC (ラッチ付き、DIP-16)。カソード共通の表示器を、セグメントごとに抵抗を 1 本ずつ入れてつなぐ。LE を Low にしている間は数がそのまま出て、High にすると覚える。LT を Low で全部点灯、BL を Low で消灯。CD4511B と同じピンの 74HC 版で、2〜6 V で動く。6 は上の横棒なし、9 は下の横棒なし。10〜15 は消える。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc4511.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "D1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "D2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "LT",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "BL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "LE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "D3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "D0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "e",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "d",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "c",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "12",
+      "name": "b",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "a",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "14",
+      "name": "g",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "15",
+      "name": "f",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "25 mA まで (1 本)、電源の足は 50 mA まで",
+        "condition": "絶対最大定格"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC4511",
+    "text": "* 74HC4511: four latches and a table of the digits. D to a segment 25 ns (SCHS279E, 5 V, 15 pF, 25 C typical)\n.subckt 74HC4511 pd1 pd2 plt pbl ple pd3 pd0 gnd pe pd pc pb pa pg pf vcc\nYnle inv nle 0 gnd vcc 60 0.5 0 0 0 ple\nYL0 dlatch l0 0 gnd vcc 60 0.5 0 0 0 td=2n pd0 nle 0 0\nYL1 dlatch l1 0 gnd vcc 60 0.5 0 0 0 td=2n pd1 nle 0 0\nYL2 dlatch l2 0 gnd vcc 60 0.5 0 0 0 td=2n pd2 nle 0 0\nYL3 dlatch l3 0 gnd vcc 60 0.5 0 0 0 td=2n pd3 nle 0 0\nY1 lut 0 0 gnd vcc 60 0.5 0 0 0 td=23n outs=pa,pb,pc,pd,pe,pf,pg table=7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,7f,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3f,6,5b,4f,66,6d,7c,7,7f,67,0,0,0,0,0,0 l0 l1 l2 l3 pbl plt\n.ends 74HC4511",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 5 V・15 pF の代表値 25 ns (D から)。LE・BL・LT からも同じとしました で一定です。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC4511 データシート (SCHS279E、2022-08)"
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "name": "TPS2041BDR",
+  "category": "電源管理",
+  "description": "USB の 5 V を出し入れする電源スイッチ (SOIC-8、500 mA 用)。差し込んだ機器がショートしても、約 1 A で頭打ちにして元の電源を守り、OC を Low にして知らせる (オープンドレイン、引き上げる)。EN を Low にすると入り (TPS2051B は逆)、0.6 ms ほどかけてゆっくり立ち上がるので、大きいコンデンサの付いた機器でも電源が揺れにくい。入力は 2.7〜5.5 V。頭打ちの電流を自分で決めたいときは TPS2553 を。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/tps2051b.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-8_P1.27",
+  "height": 1.75,
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "pins": [
+    {
+      "number": "2",
+      "name": "IN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "IN2",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "EN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "OUT",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "7",
+      "name": "OUT2",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "8",
+      "name": "OUT3",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "5",
+      "name": "OC",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "1",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 6.0,
+    "i_max": 0.5,
+    "theta_ja": 119.3,
+    "rows": [
+      {
+        "name": "入力電圧",
+        "value": "2.7〜5.5 V"
+      },
+      {
+        "name": "続けて流せる電流",
+        "value": "500 mA"
+      },
+      {
+        "name": "頭打ちの電流",
+        "value": "1.0 A (代表)、0.75〜1.25 A"
+      },
+      {
+        "name": "入ったときの抵抗",
+        "value": "70 mΩ (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "100n",
+      "pin": "2",
+      "to": "GND",
+      "note": "入力のコンデンサ。すぐそばに"
+    },
+    {
+      "name": "COUT",
+      "kind": "C",
+      "value": "150u",
+      "pin": "6",
+      "to": "GND",
+      "note": "出力のコンデンサ (USB なら 120 µF 以上)"
+    },
+    {
+      "name": "ROC",
+      "kind": "R",
+      "value": "10k",
+      "pin": "5",
+      "to": "2",
+      "note": "OC の引き上げ"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "TPS2041B",
+    "text": ".subckt TPS2041B gnd in in2 en oc out out2 out3\n* TPS2041B from the data sheet's typical values (SLVS514Q, 25 C)\nRi2 in in2 1m\nRo2 out out2 1m\nRo3 out out3 1m\n* on above 2.3 V of supply and with EN below 1.4 V; the gate takes about 0.6 ms\nBon on gnd V=step(V(in,gnd)-2.3,0.04)*(1-step(V(en,gnd)-1.4,0.2))\nRon on g 1Meg\nCg g gnd 0.5n\n* the switch: 70 mohm, 1 A at most\nBsw in out I=limit(max(V(in,out),0)/0.07,0,1)*limit(V(g,gnd)*1.5,0,1)\nRlk out gnd 1e7\n* the flag: after 8 ms of limiting\nBov ov gnd V=V(on,gnd)*step(max(V(in,out),0)/0.07-1,0.02)\nRov ov fl 1Meg\nCfl fl gnd 11.5n\nBf oc gnd I=V(oc,gnd)*(step(V(fl,gnd)-0.5,0.02)/60+1e-9)\nRen en gnd 1e8\nBq in gnd I=5e-07+7.5e-05*V(on,gnd)\n.ends TPS2041B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 抵抗 70 mΩ、頭打ち 1 A、立ち上がり約 0.6 ms、OC が出るまで 8 ms。",
+      "扱わないもの: 熱くなって切れる働き (ショートが続くと、実物は入り切りをくり返します)、出力から入力への逆流。",
+      "IN が 2 本・OUT が 3 本あるのは、電流を分けるためです。基板では全部つなぎます。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI TPS2041B・TPS2051B データシート (SLVS514Q、2026-10)"
+    }
+  }
+}

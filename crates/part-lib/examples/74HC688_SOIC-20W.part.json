@@ -1,0 +1,190 @@
+{
+  "name": "74HC688D",
+  "category": "ロジックIC",
+  "description": "8 ビットの数が同じかどうかを調べる IC (SOIC-20W)。A0〜A7 と B0〜B7 が全部同じときだけ Y が Low になる。E が High なら、いつも High。スイッチで決めた番号と、来たアドレスが合ったかを見るときに。2 個つなぐときは、Y を次の段の E へ。大きい・小さいも知りたいときは 74HC85 (4 ビット) を。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc688.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-20W_P1.27",
+  "height": 2.65,
+  "pins": [
+    {
+      "number": "1",
+      "name": "E",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "A0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "B0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "B1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "B2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "A3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "B3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "11",
+      "name": "A4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "B4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "A5",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "B5",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "A6",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "B6",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "17",
+      "name": "A7",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "18",
+      "name": "B7",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "19",
+      "name": "Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "20",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 20,
+    "pitch": 1.27,
+    "row_spacing": 9.3,
+    "pad_len": 2.0,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC688",
+    "text": "* 74HC688: eight XNOR cells and a NAND. A or B to Y 14 ns, E to Y 9 ns (SCHS196E, 5 V, 15 pF, 25 C typical)\n.subckt 74HC688 pe pa0 pb0 pa1 pb1 pa2 pb2 pa3 pb3 gnd pa4 pb4 pa5 pb5 pa6 pb6 pa7 pb7 py vcc\nYx0 xnor x0 0 gnd vcc 60 0.5 0 0 0 td=5n pa0 pb0\nYx1 xnor x1 0 gnd vcc 60 0.5 0 0 0 td=5n pa1 pb1\nYx2 xnor x2 0 gnd vcc 60 0.5 0 0 0 td=5n pa2 pb2\nYx3 xnor x3 0 gnd vcc 60 0.5 0 0 0 td=5n pa3 pb3\nYx4 xnor x4 0 gnd vcc 60 0.5 0 0 0 td=5n pa4 pb4\nYx5 xnor x5 0 gnd vcc 60 0.5 0 0 0 td=5n pa5 pb5\nYx6 xnor x6 0 gnd vcc 60 0.5 0 0 0 td=5n pa6 pb6\nYx7 xnor x7 0 gnd vcc 60 0.5 0 0 0 td=5n pa7 pb7\nYl and l 0 gnd vcc 60 0.5 0 0 0 x0 x1 x2 x3\nYh and h 0 gnd vcc 60 0.5 0 0 0 x4 x5 x6 x7\nYne inv ne 0 gnd vcc 60 0.5 0 0 0 pe\nYy nand py 0 gnd vcc 60 0.5 0 0 0 td=9n l h ne\n.ends 74HC688",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 5 V・15 pF の代表値で、A・B → Y 14 ns、E → Y 9 ns で一定です。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC688 データシート (SCHS196E、2022-10)"
+    }
+  }
+}

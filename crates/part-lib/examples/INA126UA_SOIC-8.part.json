@@ -1,0 +1,133 @@
+{
+  "name": "INA126UA",
+  "category": "オペアンプ",
+  "description": "消費電流の小さい計装アンプ (差動の小さい信号を、GND からの電圧に直して増やす。SOIC-8)。電池で動くひずみゲージや熱電対の測定に。倍率は RG 1 本で決まる: 5 + 80 kΩ ÷ RG (無しで 5 倍、16 kΩ で 10 倍、842 Ω で 100 倍)。電流は 175 µA と INA128 の 4 分の 1 だが、帯域はせまい (100 倍で 9 kHz)。電源は ±1.35〜±18 V。入力の 2 本とも、GND に対する直流の通り道が要る。入力は電源の 3.5 V ほど内側まで (±15 V で ±11.5 V)。出力は REF ピンの電圧が 0 になる (ふつう GND)。INA128 と同じピン。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/ina126.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-8_P1.27",
+  "pins": [
+    {
+      "number": "3",
+      "name": "IN+",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "IN-",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "RG1",
+      "side": "left",
+      "kind": "passive",
+      "gap": 1
+    },
+    {
+      "number": "8",
+      "name": "RG2",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "OUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "REF",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "V+",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "V-",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 36,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "±1.35〜±18 V"
+      },
+      {
+        "name": "オフセット",
+        "value": "±150 µV (代表)、±500 µV (最大)",
+        "condition": "PA・UA"
+      },
+      {
+        "name": "CMRR",
+        "value": "83 dB (代表)",
+        "condition": "PA・UA"
+      },
+      {
+        "name": "帯域",
+        "value": "200 kHz (G = 5)・9 kHz (G = 100)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVP",
+      "kind": "C",
+      "value": "100n",
+      "pin": "7",
+      "to": "GND",
+      "note": "電源のすぐそばに"
+    },
+    {
+      "name": "CVN",
+      "kind": "C",
+      "value": "100n",
+      "pin": "4",
+      "to": "GND",
+      "note": "電源のすぐそばに"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "INA126",
+    "text": ".subckt INA126 rg1 inn inp vn ref out vp rg2\n* INA126 from the data sheet's typical values (SBOS062D, 25 C, +-15 V): one pole for a gain-bandwidth of 0.9 MHz\n* supply current 175 uA; bias currents 10 nA\nBiq vp vn I=0.000175*tanh(max(V(vp,vn),0)/1)\nIb1 inp vn DC 10n\nIb2 inn vn DC 10n\nRd1 inp vn 1G\nRd2 inn vn 1G\n* offset, referred to the input (the PA and UA grades)\nVos inp ip DC 0.00015\n* spread Vos -0.0005 0.0005 offset (data sheet: max 500 uV)\n* RG carries the inputs' difference; 80 kohm over RG adds to the gain of 5\nErg1 rs1 0 inp 0 1\nVrg rs1 rg1 DC 0\nErg2 rg2 0 inn 0 1\nRrg rg1 rg2 1e12\n* 5 x (difference) + 80 k x (RG's current) + REF; the common mode 83 dB down (of the input)\nBd xo 0 V=5*V(ip,inn)+80000*I(Vrg)+V(ref)+5*7.08e-05*(0.5*(V(inp)+V(inn))-0.5*(V(vp)+V(vn)))\n* the gain as it is set (RG read by its current; 5 while the inputs are alike), for the pole\nBg g 0 V=5+80000*abs(I(Vrg))/(abs(V(inp,inn))+1e-6)\nRg g 0 1Meg\n* the poles: 200 kHz at a gain of 5, 9 kHz at 100; 0.4 V/us\nBs 0 o1 I=limit((V(xo)-V(o1))*6.283*min(200000,900000/max(V(g),1))*1e-12,-0.4u,0.4u)\nCo1 o1 0 1p\nRo1 o1 0 1e13\n* the output: 0.75 V from V+ and 0.8 V from V-, 5 mA at most\nBo vp out I=max(limit((limit(V(o1),V(vn)+0.8,V(vp)-0.75)-V(out))/10,-0.005,0.005),0)\nBo2 vn out I=min(limit((limit(V(o1),V(vn)+0.8,V(vp)-0.75)-V(out))/10,-0.005,0.005),0)\nRref ref 0 1e9\n.ends INA126",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 倍率 5 + 80 kΩ/RG、帯域 200 kHz (G = 5)・9 kHz (G = 100)、0.4 V/µs、出力は電源から 0.75〜0.8 V まで、短絡電流 5 mA。工場 (CSO) で少し違い、SHE の値を使いました。",
+      "実物は 2 つのアンプでできていて、入力と倍率の組み合わせで使える入力の範囲が変わります。モデルには入っていないので、入力は電源の 3.5 V 内側までで使ってください。",
+      "扱わないもの: 雑音、オフセットの温度による変化、倍率の誤差、CMRR の周波数による変化。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI INA126 データシート (SBOS062D、2025-12)"
+    }
+  },
+  "height": 1.75
+}

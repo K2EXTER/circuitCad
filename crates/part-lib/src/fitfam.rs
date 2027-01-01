@@ -164,6 +164,7 @@ const FILES: &[(&str, &str, &str)] = &[
     ("mcp1700", include_str!("../fitfams/mcp1700.fam.json"), include_str!("../fitfams/mcp1700.parts.json")),
     ("mcp1700_to92", include_str!("../fitfams/mcp1700_to92.fam.json"), include_str!("../fitfams/mcp1700_to92.parts.json")),
     ("mcp1702_to92", include_str!("../fitfams/mcp1702_to92.fam.json"), include_str!("../fitfams/mcp1702_to92.parts.json")),
+    ("tlv755p", include_str!("../fitfams/tlv755p.fam.json"), include_str!("../fitfams/tlv755p.parts.json")),
 ];
 
 /// The variants of a readings file, and its family's row.

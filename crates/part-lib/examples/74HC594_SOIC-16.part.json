@@ -1,0 +1,163 @@
+{
+  "name": "74HC594D",
+  "category": "ロジックIC",
+  "description": "8 ビットのシフトレジスタ (直列 → 並列、出力のラッチ付き、SOIC-16)。74HC595 とほとんど同じだが、OE (出力を切る足) の代わりに、出力のラッチを 0 に戻す RCLR がある。電源を入れた直後に出力を確かに全部 Low にできるので、リレーやモーターを動かすときに安心。RCLR を RC 回路につなぐか、マイコンで Low にしてから使う。QH' を次の段の SER へつなぐと 16 本・24 本と増やせる。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc594.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16_P1.27",
+  "height": 1.75,
+  "glyph": "shift_reg",
+  "pins": [
+    {
+      "number": "1",
+      "name": "QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "2",
+      "name": "QC",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "QD",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "QE",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "QF",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "QG",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "QH",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "QH'",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "SRCLR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "SRCLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "RCLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "RCLR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "SER",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "QA",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC594",
+    "text": "* 74HC594: a shift register and a storage register of eight D flip-flops each, both with a clear (active low). Clock to output 20 ns, the clocks at least 20 ns, SER 18 ns before the edge (SCLS040G, 4.5 V, 50 pF, 25 C)\n.subckt 74HC594 pqb pqc pqd pqe pqf pqg pqh gnd pqhx psrclr psrclk prclk prclr pser pqa vcc\nYS0 dff s0 0 gnd vcc 60 0.5 0 0 1 tw=20n tsu=18n pser psrclk 0 psrclr\nYS1 dff s1 0 gnd vcc 60 0.5 0 0 1 tw=20n tsu=18n s0 psrclk 0 psrclr\nYS2 dff s2 0 gnd vcc 60 0.5 0 0 1 tw=20n tsu=18n s1 psrclk 0 psrclr\nYS3 dff s3 0 gnd vcc 60 0.5 0 0 1 tw=20n tsu=18n s2 psrclk 0 psrclr\nYS4 dff s4 0 gnd vcc 60 0.5 0 0 1 tw=20n tsu=18n s3 psrclk 0 psrclr\nYS5 dff s5 0 gnd vcc 60 0.5 0 0 1 tw=20n tsu=18n s4 psrclk 0 psrclr\nYS6 dff s6 0 gnd vcc 60 0.5 0 0 1 tw=20n tsu=18n s5 psrclk 0 psrclr\nYS7 dff pqhx 0 gnd vcc 60 0.5 0 0 1 td=20n tw=20n tsu=18n s6 psrclk 0 psrclr\nYT0 dff pqa 0 gnd vcc 60 0.5 0 0 1 td=20n tw=20n s0 prclk 0 prclr\nYT1 dff pqb 0 gnd vcc 60 0.5 0 0 1 td=20n tw=20n s1 prclk 0 prclr\nYT2 dff pqc 0 gnd vcc 60 0.5 0 0 1 td=20n tw=20n s2 prclk 0 prclr\nYT3 dff pqd 0 gnd vcc 60 0.5 0 0 1 td=20n tw=20n s3 prclk 0 prclr\nYT4 dff pqe 0 gnd vcc 60 0.5 0 0 1 td=20n tw=20n s4 prclk 0 prclr\nYT5 dff pqf 0 gnd vcc 60 0.5 0 0 1 td=20n tw=20n s5 prclk 0 prclr\nYT6 dff pqg 0 gnd vcc 60 0.5 0 0 1 td=20n tw=20n s6 prclk 0 prclr\nYT7 dff pqh 0 gnd vcc 60 0.5 0 0 1 td=20n tw=20n pqhx prclk 0 prclr\n.ends 74HC594",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 4.5 V の代表値 20 ns です。クロックの幅 20 ns と、SER のセットアップ時間 18 ns (4.5 V の最小) より短いと警告します。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74HC594 データシート (SCLS040G、2015-03)"
+    }
+  }
+}

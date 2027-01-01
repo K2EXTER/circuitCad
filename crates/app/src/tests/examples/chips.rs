@@ -658,3 +658,46 @@ fn write_fuse_and_high_side_examples() {
     s.components[w].sim_only = true;
     save(&s, "highside_irf4905.schjson", tran("8m", "2u"));
 }
+
+/// Samples of the bench ICs of 2027-01-02: a tone decoder (LM567) that hears its own 10 kHz and not 13 kHz, and -5 V from 9 V by a
+/// charge pump with a regulator (LT1054).
+/// `cargo test -p app write_tone_and_charge_pump_examples -- --ignored`
+#[test]
+#[ignore]
+fn write_tone_and_charge_pump_examples() {
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "5", (-70, 0), "VCC", "GND");
+    // the two tones on 1 V, chosen by a 1-to-2 analog switch: 10 kHz up to 20 ms, then 13 kHz, and 10 kHz again from 40 ms
+    for (y, value, tone) in [(20, "SIN(1 0.28 10k)", "T10"), (40, "SIN(1 0.28 13k)", "T13"), (60, "PULSE(0 5 20m 1u 1u 20m 1)", "SEL")] {
+        let i = v(&mut s, value, (-70, y), tone, "GND");
+        s.components[i].sim_only = true;
+    }
+    chip(&mut s, "SN74LVC1G3157DBVR", (-35, 25), &[("VCC", "VCC"), ("GND", "GND"), ("B1", "T10"), ("B2", "T13"), ("S", "SEL"), ("A", "TONE")]);
+    c(&mut s, "100n", (-35, 45), "TONE", "IN");
+    chip(&mut s, "LM567CN", (10, 25), &[("V+", "VCC"), ("GND", "GND"), ("IN", "IN"), ("RT", "RT"), ("CT", "CT"), ("LF", "LF"), ("OF", "OF"), ("OUT", "OUT")]);
+    // the centre: 1 / (1.1 x 9.1 k x 10 n) = 10 kHz
+    r(&mut s, "9.1k", (-35, 60), "RT", "CT");
+    c(&mut s, "10n", (-35, 72), "CT", "GND");
+    c(&mut s, "47n", (10, 50), "LF", "GND");
+    c(&mut s, "150n", (10, 62), "OF", "GND");
+    c(&mut s, "100n", (10, 74), "VCC", "GND");
+    // the output sinks: an LED from the supply
+    r(&mut s, "10k", (45, 50), "VCC", "OUT");
+    r(&mut s, "1k", (45, 10), "VCC", "LAMP");
+    two(&mut s, Kind::Led, "", (45, 25), ("A", "LAMP"), ("K", "OUT"));
+    save(&s, "tone_lm567.schjson", tran("50m", "2u"));
+
+    // -5 V from 9 V: 2.5 V and the divider hold FB at 1.2 V
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "PWL(0 0 0.1m 9)", (-60, 0), "VIN", "GND");
+    c(&mut s, "10u ESR=0.05", (-60, 20), "VIN", "GND");
+    chip(&mut s, "LT1054CP", (0, 0), &[("VCC", "VIN"), ("GND", "GND"), ("CAP+", "CP"), ("CAP-", "CN"), ("VREF", "REF"), ("FB/SHDN", "FB"), ("VOUT", "N5V")]);
+    c(&mut s, "100u ESR=0.1", (-35, 30), "CP", "CN");
+    r(&mut s, "20k", (40, -15), "REF", "FB");
+    r(&mut s, "100k", (40, -3), "FB", "N5V");
+    c(&mut s, "2n", (40, 9), "FB", "N5V");
+    c(&mut s, "100u ESR=0.1", (40, 21), "GND", "N5V");
+    let load = r(&mut s, "100", (40, 33), "GND", "N5V");
+    s.components[load].sim_only = true;
+    save(&s, "minus5v_lt1054.schjson", tran("20m", "2u"));
+}

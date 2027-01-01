@@ -130,19 +130,55 @@ fn traffic_light_schematic() -> sch_core::Schematic {
     s
 }
 
-/// Generates docs/examples/shift_register.schjson and traffic_light.schjson: `cargo test -p app write_live_logic_more_examples -- --ignored`
+/// The priority encoder sample: eight slide switches pull the inputs of a 74HC148 down, a 74HC04 turns its active-low number (and GS) the
+/// right way up, a 74HC4511 shows it on a common-cathode display: the largest number that is on wins, and nothing on is blank (BL).
+fn priority_encoder_schematic() -> sch_core::Schematic {
+    let (mut s, place) = live_base();
+    for k in 0..8 {
+        let sw = place(&mut s, "SW_SLIDE", (0, 25 + 14 * k));
+        side_label(&mut s, sw, "1", "VCC");
+        side_label(&mut s, sw, "2", &format!("S{k}"));
+        side_label(&mut s, sw, "3", "GND");
+    }
+    let u1 = place(&mut s, "74HC148", (40, 30));
+    for (pin, net) in [("1", "S4"), ("2", "S5"), ("3", "S6"), ("4", "S7"), ("5", "GND"), ("6", "A2_N"), ("7", "A1_N"), ("8", "GND"), ("9", "A0_N"), ("10", "S0"), ("11", "S1"), ("12", "S2"), ("13", "S3"), ("14", "GS_N"), ("15", "EO"), ("16", "VCC")] {
+        side_label(&mut s, u1, pin, net);
+    }
+    let u2 = place(&mut s, "74HC04", (40, 75));
+    for (pin, net) in [("1", "A0_N"), ("2", "B0"), ("3", "A1_N"), ("4", "B1"), ("5", "A2_N"), ("6", "B2"), ("7", "GND"), ("8", "SHOW"), ("9", "GS_N"), ("10", "U2_5Y"), ("11", "GND"), ("12", "U2_6Y"), ("13", "GND"), ("14", "VCC")] {
+        side_label(&mut s, u2, pin, net);
+    }
+    let u3 = place(&mut s, "74HC4511", (85, 30));
+    for (pin, net) in [("1", "B1"), ("2", "B2"), ("3", "VCC"), ("4", "SHOW"), ("5", "GND"), ("6", "GND"), ("7", "B0"), ("8", "GND"), ("9", "SE"), ("10", "SD"), ("11", "SC"), ("12", "SB"), ("13", "SA"), ("14", "SG"), ("15", "SF"), ("16", "VCC")] {
+        side_label(&mut s, u3, pin, net);
+    }
+    for (k, seg) in ["A", "B", "C", "D", "E", "F", "G"].iter().enumerate() {
+        let r = s.add(Kind::Resistor, (120, 12 + 7 * k as i32), 0);
+        s.components[r].value = "470".into();
+        side_label(&mut s, r, "1", &format!("S{seg}"));
+        side_label(&mut s, r, "2", &format!("D{seg}"));
+    }
+    let ds = place(&mut s, "SEG7_CC_0.56", (150, 32));
+    for (pin, net) in [("7", "DA"), ("6", "DB"), ("4", "DC"), ("2", "DD"), ("1", "DE"), ("9", "DF"), ("10", "DG"), ("5", "GND"), ("3", "GND"), ("8", "GND")] {
+        side_label(&mut s, ds, pin, net);
+    }
+    s
+}
+
+/// Generates docs/examples/shift_register.schjson, traffic_light.schjson and priority_encoder.schjson: `cargo test -p app write_live_logic_more_examples -- --ignored`
 #[test]
 #[ignore]
 fn write_live_logic_more_examples() {
     let root = examples_dir();
     std::fs::write(root.join("shift_register.schjson"), serde_json::to_string_pretty(&shift_register_schematic()).unwrap()).unwrap();
     std::fs::write(root.join("traffic_light.schjson"), serde_json::to_string_pretty(&traffic_light_schematic()).unwrap()).unwrap();
+    std::fs::write(root.join("priority_encoder.schjson"), serde_json::to_string_pretty(&priority_encoder_schematic()).unwrap()).unwrap();
 }
 
 #[test]
 fn live_logic_more_samples_are_what_the_generator_makes() {
     let root = examples_dir();
-    for (file, made) in [("shift_register", shift_register_schematic()), ("traffic_light", traffic_light_schematic())] {
+    for (file, made) in [("shift_register", shift_register_schematic()), ("traffic_light", traffic_light_schematic()), ("priority_encoder", priority_encoder_schematic())] {
         let s: sch_core::Schematic = serde_json::from_str(&std::fs::read_to_string(root.join(format!("{file}.schjson"))).unwrap()).unwrap();
         assert_eq!(s, made, "regenerate with write_live_logic_more_examples");
     }

@@ -1,0 +1,150 @@
+{
+  "name": "SN74LVC1G3157DBVR",
+  "category": "アナログスイッチ",
+  "description": "電子の切り替えスイッチ (1 回路 2 接点) が 1 個だけの小さい IC (SOT-23-6)。S が Low なら A は B1 に、High なら B2 につながる。0〜VCC の間の電圧ならアナログでも、どちら向きにも通せる。入力の切り替え・ゲインの切り替え・USB やシリアルの行き先の切り替えに。TS5A3157 と同じ仲間。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74lvc1g3157.pdf",
+  "prefix": "U",
+  "footprint_name": "SOT-23-6_DBV",
+  "height": 1.45,
+  "pins": [
+    {
+      "number": "4",
+      "name": "A",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "S",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "B1",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "B2",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -1.3,
+        "y": 0.95,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "2",
+        "x": -1.3,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "3",
+        "x": -1.3,
+        "y": -0.95,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "4",
+        "x": 1.3,
+        "y": -0.95,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "5",
+        "x": 1.3,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "6",
+        "x": 1.3,
+        "y": 0.95,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      }
+    ]
+  },
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "1.65〜5.5 V"
+      },
+      {
+        "name": "通せる電圧",
+        "value": "0〜VCC"
+      },
+      {
+        "name": "つながったときの抵抗",
+        "value": "7 Ω (最大)",
+        "condition": "4.5 V、0 V を通すとき"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "5",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "SN74LVC1G3157",
+    "text": ".subckt SN74LVC1G3157 b2 gnd b1 a vcc s\n* the on resistance through the table's maxima 7, 9, 12 and 20 ohm at 4.5, 3, 2.3 and 1.65 V\nBro ro gnd V=max(34/max(V(vcc,gnd),1)-0.5,5)\nRro ro gnd 1Meg\nBsel sel gnd V=step(V(s,gnd)-0.5*V(vcc,gnd),0.1)\nRsel sel gnd 1Meg\nBen en gnd V=step(V(vcc,gnd)-1.3,0.1)\nRen en gnd 1Meg\nBs1 a b1 I=V(a,b1)*(V(en,gnd)*(1-V(sel,gnd))/V(ro,gnd)+1e-11)\nBs2 a b2 I=V(a,b2)*(V(en,gnd)*V(sel,gnd)/V(ro,gnd)+1e-11)\nCa a gnd 15p\nCb1 b1 gnd 5p\nCb2 b2 gnd 5p\nRa a gnd 1e11\nRb1 b1 gnd 1e11\nRb2 b2 gnd 1e11\nRs s gnd 1e9\n.ends SN74LVC1G3157",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです。つながったときの抵抗は、表の最大 (0 V を通すとき 4.5 V で 7 Ω、3 V で 9 Ω、2.3 V で 12 Ω、1.65 V で 20 Ω) に 2 割ほどで合う 34 / VCC − 0.5 (Ω) です。代表値は表に無く、実物はこれより小さいことが多いです。",
+      "S のしきい値は電源の半分です。足の容量 (15 pF と 5 pF) は目安です。",
+      "扱わないもの: 0〜VCC の外の電圧を入れたときの保護ダイオード、切り替わる間に両方が切れる短い時間、遅れ。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74LVC1G3157 データシート (SCES424O、2025-06)"
+    }
+  }
+}

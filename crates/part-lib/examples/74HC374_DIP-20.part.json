@@ -1,0 +1,183 @@
+{
+  "name": "74HC374",
+  "category": "ロジックIC",
+  "description": "8 ビットの D フリップフロップ (3 ステート出力、DIP-20)。CP の立ち上がりで 8 本の D をまとめて覚える。OE を High にすると何も出さない (Hi-Z) が、中の値は覚えたまま。74HC574 と中身は同じで、ピンの並びが違う (D と Q が隣どうし)。古い基板に多い。新しく作るなら線の引きやすい 74HC574 を。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc374.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-20_W7.62",
+  "glyph": "ff_d",
+  "pins": [
+    {
+      "number": "1",
+      "name": "OE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "Q0",
+      "side": "right"
+    },
+    {
+      "number": "3",
+      "name": "D0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "D1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "Q1",
+      "side": "right"
+    },
+    {
+      "number": "6",
+      "name": "Q2",
+      "side": "right"
+    },
+    {
+      "number": "7",
+      "name": "D2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "D3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "Q3",
+      "side": "right"
+    },
+    {
+      "number": "10",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "11",
+      "name": "CP",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "Q4",
+      "side": "right"
+    },
+    {
+      "number": "13",
+      "name": "D4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "D5",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "Q5",
+      "side": "right"
+    },
+    {
+      "number": "16",
+      "name": "Q6",
+      "side": "right"
+    },
+    {
+      "number": "17",
+      "name": "D6",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "18",
+      "name": "D7",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "19",
+      "name": "Q7",
+      "side": "right"
+    },
+    {
+      "number": "20",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 20,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC374",
+    "text": "* 74HC374: eight D flip-flops with a common clock and 3-state outputs (OE active low). Clock to Q 15 ns, off in 11 ns and on in 12 ns (SCHS183E, 5 V, 15 pF, 25 C typical); the clock at least 16 ns, D 12 ns before the edge\n.subckt 74HC374 poe pq0 pd0 pd1 pq1 pq2 pd2 pd3 pq3 gnd pcp pq4 pd4 pd5 pq5 pq6 pd6 pd7 pq7 vcc\nY0 dff pq0 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n ten=12n tdis=11n tsu=12n th=5n oe=poe oel=1 pd0 pcp 0 0\nY1 dff pq1 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n ten=12n tdis=11n tsu=12n th=5n oe=poe oel=1 pd1 pcp 0 0\nY2 dff pq2 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n ten=12n tdis=11n tsu=12n th=5n oe=poe oel=1 pd2 pcp 0 0\nY3 dff pq3 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n ten=12n tdis=11n tsu=12n th=5n oe=poe oel=1 pd3 pcp 0 0\nY4 dff pq4 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n ten=12n tdis=11n tsu=12n th=5n oe=poe oel=1 pd4 pcp 0 0\nY5 dff pq5 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n ten=12n tdis=11n tsu=12n th=5n oe=poe oel=1 pd5 pcp 0 0\nY6 dff pq6 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n ten=12n tdis=11n tsu=12n th=5n oe=poe oel=1 pd6 pcp 0 0\nY7 dff pq7 0 gnd vcc 60 0.5 0 0 0 td=15n tw=16n ten=12n tdis=11n tsu=12n th=5n oe=poe oel=1 pd7 pcp 0 0\n.ends 74HC374",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 5 V・15 pF の代表値で、CP → Q 15 ns、出力が出るまで 12 ns、手放すまで 11 ns です。CP の幅 16 ns、D のセットアップ時間 12 ns、ホールド時間 5 ns より短いと警告します。出力を Hi-Z にしたまま誰も駆動しないネットは、前の値のままにして警告を出します。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC374 データシート (SCHS183E、2022-10)"
+    }
+  }
+}

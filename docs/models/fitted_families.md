@@ -896,6 +896,7 @@
 | MPSA43 | hFE 2.5 %・VBE 12.7 mV・VBE(sat) 5.7 mV・VCE(sat) 14.4 mV・Cibo 0.4 %・Cobo 8.9 % |
 | 2N3055 | hFE 16.6 %・VBE 7.5 mV・VBE(sat) 11.5 mV・VCE(sat) 8.5 mV |
 | MJ2955 | hFE 2.0 %・VBE 17.5 mV・VBE(sat) 39.6 mV・VCE(sat) 44.1 mV |
+| MJE340 | hFE 1.4 %・VBE 5.0 mV・VBE(sat) 2.6 mV・VCE(sat) 4.8 mV |
 
 ## bs170
 
@@ -934,6 +935,8 @@
 | IRF4905 | ID 3.9 %・RDS(on) 2.1 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.3 %・VSD 2.4 mV |
 | IRF9530N | ID 2.3 %・RDS(on) 0.9 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.5 %・VSD 5.9 mV |
 | IRF9Z34N | ID 5.2 %・RDS(on) 3.1 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.5 %・VSD 4.2 mV |
+| FQP30N06L | ID 9.3 %・RDS(on) 8.8 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.1 %・VSD 0.0 mV |
+| FQP27P06 | ID 6.2 %・RDS(on) 0.0 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.0 %・VSD 90.1 mV |
 
 ## uf540x
 
@@ -1167,3 +1170,16 @@
 | MCP1702-2802E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
 | MCP1702-3002E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
 | MCP1702-4002E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+
+## tlv755p
+
+出典: TI TLV755P データシート (SBVS320D, 2024-09)。25 °C
+
+| 部品 | ずれの最大 |
+|---|---|
+| TLV75512PDBVR | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| TLV75518PDBVR | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| TLV75525PDBVR | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| TLV75528PDBVR | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| TLV75530PDBVR | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| TLV75533PDBVR | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |

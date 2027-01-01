@@ -2246,5 +2246,210 @@
       }
     },
     "glyph": "pmos"
+  },
+  {
+    "name": "FQP30N06L",
+    "category": "MOSFET",
+    "description": "N チャネル パワーMOSFET 60 V 32 A、ロジックレベル (TO-220、ピン1=G 2=D 3=S)。ゲートが 5 V で十分に開く (5 V で 45 mΩ 以下) ので、Arduino の 5 V のピンから直接、モーター・LED テープ・ヒーターを切り替えられる。工作の定番。3.3 V のピンでは開ききらないので、IRLB8721 などを。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/fqp30n06l-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "FQP30N06L",
+      "text": ".subckt FQP30N06L d g s\nRS1 si s 0.02808 TC1=0.005975 TC2=1.006e-05\nM1 d g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=2.13 KP=103.5 CGS=7.5e-10 CGD=5e-11)\n.model DBODY D(IS=4.459e-10 N=1.273 RS=0.004621)\n.ends FQP30N06L",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi (Fairchild) FQP30N06L データシート (Rev. C1, 2001)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 2 (伝達特性の代表特性、VDS = 25 V) の 25 °C (5 点) とオン抵抗 RDS(on) (2 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 4 (ボディダイオードの順方向の代表特性) の 25 °C の 3 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 8 (オン抵抗の温度変化、VGS = 10 V、ID = 16 A) の 5 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00598/°C、TC2 = 1.01e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi (Fairchild) FQP30N06L データシート (Rev. C1, 2001)"
+      }
+    },
+    "ratings": {
+      "v_max": 60.0,
+      "i_max": 32.0,
+      "p_max": 79.0,
+      "t_max": 175.0,
+      "theta_jc": 1.9,
+      "theta_ja": 62.5,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "1.0〜2.5 V",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "35 mΩ (最大)",
+          "condition": "VGS = 10 V、ID = 16 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "45 mΩ (最大)",
+          "condition": "VGS = 5 V、ID = 16 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "128 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "1.5 V (最大)"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "60 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "79 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ]
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "FQP27P06",
+    "category": "MOSFET",
+    "description": "P チャネル パワーMOSFET −60 V −27 A (TO-220、ピン1=G 2=D 3=S)。電源のプラス側 (ハイサイド) のスイッチに。12 V の電源で、ゲートを NPN や小さい N チャネルで GND へ引くと入る。逆につないだときの保護にも。IRF9540N より耐圧が低いかわりにオン抵抗が小さい。ゲートに −10 V が要る (−10 V で 70 mΩ 以下)。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/fqp27p06-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "FQP27P06",
+      "text": ".subckt FQP27P06 d g s\nRD1 d di 0.006602 TC1=0.005247 TC2=6.115e-06\nRS1 si s 0.03827 TC1=0.005247 TC2=6.115e-06\nM1 di g si si MCH\nDbody d s DBODY\n.model MCH PMOS(VTO=-2.954 KP=15.29 CGS=9.8e-10 CGD=1.2e-10)\n.model DBODY D(IS=4.341e-08 N=2.000 RS=0.02488)\n.ends FQP27P06",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi FQP27P06 データシート (FQP27P06/D Rev. 4, 2024-10)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 2 (伝達特性の代表特性、VDS = −30 V) の 25 °C (6 点) とオン抵抗 RDS(on) (1 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 4 (ボディダイオードの順方向の代表特性) の 25 °C の 5 点に合わせました。図の傾きはシリコンの接合としては急すぎるので (N = 4.5)、N = 2 に止めて IS・RS で近づけています。小さい電流では図とずれます (逆回復は扱いません)。",
+        "温度: 図 8 (オン抵抗の温度変化、VGS = −10 V、ID = −13.5 A) の 5 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00525/°C、TC2 = 6.12e-06/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi FQP27P06 データシート (FQP27P06/D Rev. 4, 2024-10)"
+      }
+    },
+    "ratings": {
+      "v_max": 60.0,
+      "i_max": 27.0,
+      "p_max": 120.0,
+      "t_max": 175.0,
+      "theta_jc": 1.25,
+      "theta_ja": 62.5,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "−2〜−4 V",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "70 mΩ (最大)",
+          "condition": "VGS = −10 V、ID = −13.5 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±25 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "−108 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "−4.0 V (最大)"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "105 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "120 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ]
+    },
+    "glyph": "pmos"
   }
 ]

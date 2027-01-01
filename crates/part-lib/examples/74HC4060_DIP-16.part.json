@@ -1,0 +1,165 @@
+{
+  "name": "74HC4060",
+  "category": "ロジックIC",
+  "description": "発振回路の入った 14 段のバイナリカウンタ (DIP-16)。水晶か、抵抗とコンデンサだけで発振し、その周波数を 16 (Q4)〜16384 (Q14) で割った信号を出す。32.768 kHz の水晶なら Q14 が 2 Hz。CD4060B と同じピンの 74HC 版で、5 V では 10 倍ほど速い (電源は 6 V まで)。PI が発振の入力、PO と POB が出力。抵抗とコンデンサのときの周波数は 約 1 / (2.2 × R × C)。MR は High で 0 に戻して止める。Q11 の出力は無い。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc4060.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "glyph": "counter",
+  "pins": [
+    {
+      "number": "1",
+      "name": "Q12",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "2",
+      "name": "Q13",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "Q14",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "Q6",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "Q5",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "Q7",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "Q4",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "PO",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "POB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "PI",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "MR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "Q9",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "14",
+      "name": "Q8",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "15",
+      "name": "Q10",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ],
+    "theta_ja": 67
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC4060",
+    "text": "* 74HC4060: the oscillator's gates (POB = NAND(PI, not reset), PO its inverse) and a 14-stage ripple counter stepping on the falling edge of PI. PI to Q4 25 ns, one stage to the next 6 ns (5 V, 15 pF, typical); the input at least 16 ns high and low (4.5 V) (SCHS207G, 25 C)\n.subckt 74HC4060 pq12 pq13 pq14 pq6 pq5 pq7 pq4 gnd ppo ppob ppi pmr pq9 pq8 pq10 vcc\nYnr inv nr 0 gnd vcc 60 0.5 0 0 0 pmr\nYob nand ppob 0 gnd vcc 60 0.5 0 0 0 td=3n ppi nr\nYo and ppo 0 gnd vcc 60 0.5 0 0 0 td=6n ppi nr\nYck nand ck 0 gnd vcc 60 0.5 0 0 0 td=3n ppi nr\nYT1 tff q1 nq1 gnd vcc 60 0.5 0 0 0 td=4n tw=16n vcc ck 0 pmr\nYT2 tff q2 nq2 gnd vcc 60 0.5 0 0 0 td=6n vcc nq1 0 pmr\nYT3 tff q3 nq3 gnd vcc 60 0.5 0 0 0 td=6n vcc nq2 0 pmr\nYT4 tff pq4 nq4 gnd vcc 60 0.5 0 0 0 td=6n vcc nq3 0 pmr\nYT5 tff pq5 nq5 gnd vcc 60 0.5 0 0 0 td=6n vcc nq4 0 pmr\nYT6 tff pq6 nq6 gnd vcc 60 0.5 0 0 0 td=6n vcc nq5 0 pmr\nYT7 tff pq7 nq7 gnd vcc 60 0.5 0 0 0 td=6n vcc nq6 0 pmr\nYT8 tff pq8 nq8 gnd vcc 60 0.5 0 0 0 td=6n vcc nq7 0 pmr\nYT9 tff pq9 nq9 gnd vcc 60 0.5 0 0 0 td=6n vcc nq8 0 pmr\nYT10 tff pq10 nq10 gnd vcc 60 0.5 0 0 0 td=6n vcc nq9 0 pmr\nYT11 tff q11 nq11 gnd vcc 60 0.5 0 0 0 td=6n vcc nq10 0 pmr\nYT12 tff pq12 nq12 gnd vcc 60 0.5 0 0 0 td=6n vcc nq11 0 pmr\nYT13 tff pq13 nq13 gnd vcc 60 0.5 0 0 0 td=6n vcc nq12 0 pmr\nYT14 tff pq14 nq14 gnd vcc 60 0.5 0 0 0 td=6n vcc nq13 0 pmr\n.ends 74HC4060",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 5 V・15 pF の代表値で、PI → Q4 25 ns、次の段まで 6 ns ずつです。PI の幅が 16 ns (4.5 V の最小) より短いと警告します。",
+      "水晶の発振は、つなぐ部品に合わせた小さい信号の増幅までは表していません。時計の精度を見る計算には向きません。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC4060 データシート (SCHS207G、2003-10)"
+    }
+  }
+}
