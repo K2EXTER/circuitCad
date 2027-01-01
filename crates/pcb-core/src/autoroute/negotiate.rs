@@ -235,7 +235,7 @@ pub fn negotiate(board: &mut Board, opt: &RouteOptions, own: &[(String, RouteOpt
     let start = std::time::Instant::now();
     let mut out = Outcome::default();
     // the kinds of wire
-    let key = |o: &RouteOptions| (o.track_width, o.via_diameter, o.via_drill, o.clearance.unwrap_or(0.0));
+    let key = |o: &RouteOptions| (o.track_width, o.via_diameter, o.via_drill, o.clearance.unwrap_or(0.0), o.class.clone());
     let mut kinds: Vec<RouteOptions> = vec![opt.clone()];
     let mut kind_of: std::collections::BTreeMap<&str, usize> = Default::default();
     for (n, o) in own {
@@ -283,7 +283,8 @@ pub fn negotiate(board: &mut Board, opt: &RouteOptions, own: &[(String, RouteOpt
         .iter()
         .map(|a| {
             let to = |b: &RouteOptions| {
-                let c = board.rules.min_clearance.max(a.clearance.unwrap_or(0.0)).max(b.clearance.unwrap_or(0.0));
+                let pair = a.class.as_deref().zip(b.class.as_deref()).and_then(|(a, b)| board.class_gap(a, b));
+                let c = pair.unwrap_or_else(|| board.rules.min_clearance.max(a.clearance.unwrap_or(0.0)).max(b.clearance.unwrap_or(0.0)));
                 let near = |x: f64, y: f64| (x + y) / 2.0 + c;
                 let (tt, more) = (near(a.track_width, b.track_width), 0.003);
                 Room {

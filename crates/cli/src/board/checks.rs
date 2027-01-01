@@ -243,17 +243,20 @@ impl Session {
     pub(super) fn board_class(&mut self, rest: &[String]) -> Res {
         // net classes: `board class` lists them; `board class NAME [width=mm] [clearance=mm] [via=dia/drill] [nets=A,B] [role=power|switching|
         // sense|analog|logic|none]` makes or changes one (a net listed in it leaves its other class); `board class NAME remove=1` deletes it.
+        // `gap=OTHER:mm` is the clearance between two classes.
         // The role is the order the router takes the nets in (a big current first, then switching, sensing, analog, logic), and a sensing
         // line gets no vias.
         let (pos, kv) = options(rest);
         let board = self.board_mut()?;
         let Some(name) = pos.first() else {
             let list: Vec<Value> = board.net_classes.iter().map(|c| class_json(c)).collect();
-            return Ok(obj(json!({"classes": list})));
+            let gaps: Vec<Value> = board.class_gaps.iter().map(|g| json!({"between": [g.a, g.b], "clearance": g.clearance})).collect();
+            return Ok(obj(json!({"classes": list, "gaps": gaps})));
         };
         if opt(&kv, "remove") == Some("1") {
             let before = board.net_classes.len();
             board.net_classes.retain(|c| &c.name != name);
+            board.class_gaps.retain(|g| &g.a != name && &g.b != name);
             return Ok(obj(json!({"removed": before - board.net_classes.len()})));
         }
         let k = match board.net_classes.iter().position(|c| &c.name == name) {
@@ -277,6 +280,22 @@ impl Session {
                 return Err(format!("clearance={c}: less than the board's minimum clearance {} mm", floor.min_clearance));
             }
             board.net_classes[k].clearance = c;
+        }
+        // `gap=OTHER:3` the clearance between this class and OTHER (this class's own name: between its nets), in the place of the two
+        // classes' own; `gap=OTHER:none` takes it away
+        for (_, v) in kv.iter().filter(|(key, _)| key.as_str() == "gap") {
+            let (other, mm) = v.rsplit_once(':').ok_or("gap=CLASS:MM, e.g. gap=Logic:3 (or gap=Logic:none)")?;
+            if !board.net_classes.iter().any(|c| c.name == other) {
+                return Err(format!("gap={v}: there is no net class named {other}"));
+            }
+            let mm = match mm {
+                "none" => None,
+                _ => Some(num(mm)?),
+            };
+            if let Some(mm) = mm.filter(|mm| *mm + 1e-9 < floor.min_clearance) {
+                return Err(format!("gap={v}: {mm} mm is less than the board's minimum clearance {} mm", floor.min_clearance));
+            }
+            board.set_class_gap(name, other, mm);
         }
         if let Some(v) = opt(&kv, "via") {
             let (d, h) = v.split_once('/').ok_or("via=DIAMETER/DRILL, e.g. via=0.8/0.4")?;
@@ -371,7 +390,10 @@ impl Session {
             board.net_classes[k].width_exceptions.push(e);
         }
         let c = &board.net_classes[k];
-        Ok(obj(class_json(c)))
+        let mut answer = class_json(c);
+        let gaps: Vec<Value> = board.class_gaps.iter().filter(|g| &g.a == name || &g.b == name).map(|g| json!({"with": if &g.a == name { &g.b } else { &g.a }, "clearance": g.clearance})).collect();
+        answer["gaps"] = json!(gaps);
+        Ok(obj(answer))
     }
 
     pub(super) fn board_drc(&mut self, _rest: &[String]) -> Res {

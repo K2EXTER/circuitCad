@@ -397,6 +397,12 @@ pub fn preflight(board: &Board, fab: Option<&FabPreset>) -> Vec<Check> {
         out.push(check(Level::Warn, format!("ソルダーマスクの帯が細すぎるパッドの間が {} 箇所あります", dams.len()), format!("例: {}", first.message), Some(first.at)).with_also(dams.iter().map(|x| x.at)));
     }
 
+    // other copper in the mask openings of the pads
+    let windows = drc::mask_window_checks(board);
+    if let Some(first) = windows.first() {
+        out.push(check(Level::Warn, format!("レジストの窓から、ほかのネットの銅がのぞく (ずれるとのぞく) パッドが {} 箇所あります", windows.len()), format!("例: {}", first.message), Some(first.at)).with_also(windows.iter().map(|x| x.at)));
+    }
+
     // narrow gaps inside one net's copper (a thin branch beside a wide track)
     let slits = drc::slit_checks(board);
     if let Some(first) = slits.first() {

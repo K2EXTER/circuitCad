@@ -33,6 +33,67 @@ pub fn silk_checks(board: &Board) -> Vec<Violation> {
     out
 }
 
+/// How far the solder mask may sit off the copper (mm), as the common board makers say for their cheap process.
+pub const MASK_SHIFT: f64 = 0.05;
+
+/// Copper of another net that shows in the mask opening of a pad, or would with the mask a little off ([`MASK_SHIFT`]): a track, a
+/// via or a pour next to a pad with a wide opening gets solder on it, and is joined to the pad. (The pads next to each other are
+/// [`mask_dam_checks`]'s.) One finding for a pad and face, the worst.
+pub fn mask_window_checks(board: &Board) -> Vec<Violation> {
+    let conn = connectivity(board);
+    let items = copper_items(board);
+    let (n_tracks, n_pads) = (board.tracks.len(), board.pads.len());
+    let fills = crate::zonefill::merged_fills(board, &conn);
+    let mut out = vec![];
+    for (j, p) in board.pads.iter().enumerate() {
+        // the opening: the pad grown by `grow`, or a circle of its own
+        let (window, grow) = if p.mask_open > 0.0 { (Geo::Cap { a: p.pos, b: p.pos, r: p.mask_open / 2.0 }, 0.0) } else { (shape_geo(p.pos, p.shape), board.rules.mask_expansion) };
+        let own = conn.items[n_tracks + j];
+        let net = conn.pad_net(j);
+        let reach = grow + MASK_SHIFT;
+        let wb = bbox(&window);
+        for side in [Side::Top, Side::Bottom].into_iter().filter(|s| p.drill.is_some() || p.side == *s) {
+            let mut worst: Option<(f64, &str, String, Point)> = None;
+            let mut see = |d: f64, what: &'static str, of: Option<&str>, at: Point| {
+                if d + 1e-9 < reach && worst.as_ref().is_none_or(|w| d < w.0) {
+                    worst = Some((d, what, of.filter(|n| !n.is_empty()).unwrap_or("ネットなし").to_string(), at));
+                }
+            };
+            for (k, it) in items.iter().enumerate().filter(|(k, it)| !(n_tracks..n_tracks + n_pads).contains(k) && it.on(side)) {
+                let group = conn.items[k];
+                if group == own || (net.is_some() && conn.group_net(group) == net) {
+                    continue;
+                }
+                let b = bbox(&it.geo);
+                if b.0 > wb.1 + reach || b.1 < wb.0 - reach || b.2 > wb.3 + reach || b.3 < wb.2 - reach {
+                    continue;
+                }
+                see(dist(&it.geo, &window), if k < n_tracks { "配線" } else { "ビア" }, conn.group_net(group), gap_point(&it.geo, &window));
+            }
+            for (_, of, pieces) in fills.iter().filter(|(s, n, _)| *s == side && (n.is_empty() || Some(n.as_str()) != net)) {
+                for ring in pieces.iter().flat_map(|f| std::iter::once(&f.outer).chain(&f.holes)) {
+                    for (&a, &b) in ring.iter().zip(ring.iter().cycle().skip(1)) {
+                        if a.x.min(b.x) > wb.1 + reach || a.x.max(b.x) < wb.0 - reach || a.y.min(b.y) > wb.3 + reach || a.y.max(b.y) < wb.2 - reach {
+                            continue;
+                        }
+                        let edge = Geo::Cap { a, b, r: 0.0 };
+                        see(dist(&edge, &window), "ベタ", Some(of.as_str()), gap_point(&edge, &window));
+                    }
+                }
+            }
+            let Some((d, what, of, at)) = worst else { continue };
+            let pad = if p.refdes.is_empty() { "穴/パッド".to_string() } else { format!("{}.{}", p.refdes, p.pin) };
+            let how = if d + 1e-9 < grow {
+                "レジストの窓の中に出ています。はんだが付いて短絡します"
+            } else {
+                "レジストの窓のすぐ外にあります。レジストが少しずれて作られると窓の中に出て、はんだで短絡することがあります"
+            };
+            out.push(v(format!("{} {pad} のパッドのそばの{what} ({of}) が、{how}。{:.2}mm 以上離すか、レジストの広げ幅 (いま {:.2}mm) を小さくしましょう", side_name(side), reach, board.rules.mask_expansion), at));
+        }
+    }
+    out
+}
+
 /// The narrowest strip of solder mask (mm) that fabs keep between two pad openings. Narrower than this and
 /// the strip peels off during manufacturing, so the solder is not held back during reflow.
 pub const MIN_MASK_DAM: f64 = 0.1;

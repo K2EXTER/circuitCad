@@ -18,7 +18,7 @@ impl PatchCheck {
     pub fn clear(&self, board: &Board, conn: &Connectivity, side: Side, outline: &[Point], track: usize) -> bool {
         let own = conn.items[track];
         let n = outline.len();
-        // (the clearance a net class asks for is the largest on the board: a patch is kept away from all copper by that much)
+        // (the widest clearance on the board: what is further off than that needs no closer look)
         let m = board.max_clearance();
         // only copper whose box is within the clearance of the polygon's box can be too close to it (or inside it)
         let (x0, x1, y0, y1) = outline.iter().fold((f64::MAX, f64::MIN, f64::MAX, f64::MIN), |b, p| (b.0.min(p.x), b.1.max(p.x), b.2.min(p.y), b.3.max(p.y)));
@@ -33,9 +33,10 @@ impl PatchCheck {
             if inside_polygon(outline, center(&it.geo)) {
                 return false;
             }
+            let need = board.clearance_between(conn.group_net(own), conn.group_net(conn.items[k]));
             for e in 0..n {
                 let edge = Geo::Cap { a: outline[e], b: outline[(e + 1) % n], r: 0.0 };
-                if dist(&edge, &it.geo) + 1e-9 < m {
+                if dist(&edge, &it.geo) + 1e-9 < need {
                     return false;
                 }
             }
@@ -55,11 +56,13 @@ pub struct StretchCheck {
     items: Vec<Cu>,
     conn: Connectivity,
     min_clearance: f64,
+    /// The rules and the net classes of the board.
+    rules: Board,
 }
 
 impl StretchCheck {
     pub fn new(board: &Board) -> Self {
-        StretchCheck { items: copper_items(board), conn: connectivity(board), min_clearance: board.max_clearance() }
+        StretchCheck { items: copper_items(board), conn: connectivity(board), min_clearance: board.max_clearance(), rules: board.rules_only() }
     }
 
     /// May a track of `width` run straight from `a` to `b` on `side`, leaving the pad number `pad` (`board.pads[pad]`)?
@@ -80,7 +83,7 @@ impl StretchCheck {
             if bx.0 > x1 + m || bx.1 < x0 - m || bx.2 > y1 + m || bx.3 < y0 - m {
                 return true;
             }
-            dist(&it.geo, &stretch) + 1e-9 >= m
+            dist(&it.geo, &stretch) + 1e-9 >= self.rules.clearance_between(own_net, self.conn.group_net(group))
         })
     }
 }

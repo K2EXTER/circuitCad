@@ -60,6 +60,11 @@ impl BoardEditor {
             c.clearance.to_bits().hash(&mut h);
             c.nets.hash(&mut h);
         }
+        let class = net.and_then(|n| self.board.class_of(n)).and_then(|c| self.board.paired_class(&c.name));
+        class.hash(&mut h);
+        for g in &self.board.class_gaps {
+            (&g.a, &g.b, g.clearance.to_bits()).hash(&mut h);
+        }
         let key = h.finish();
         let mut cache = self.router_cache.borrow_mut();
         if let Some((k, r)) = cache.as_ref()
@@ -67,7 +72,7 @@ impl BoardEditor {
         {
             return Some(r.clone());
         }
-        let opt = RouteOptions { track_width: width, via_diameter: via_dia, via_drill, grid: actions::route_pitch(self.grid), follow: None, clearance, pad_lead: None, outer_only: false, no_vias: false, ..RouteOptions::default() };
+        let opt = RouteOptions { track_width: width, via_diameter: via_dia, via_drill, grid: actions::route_pitch(self.grid), follow: None, clearance, class, pad_lead: None, outer_only: false, no_vias: false, ..RouteOptions::default() };
         let r = Rc::new(Router::new(&self.board, &opt)?);
         *cache = Some((key, r.clone()));
         Some(r)

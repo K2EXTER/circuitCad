@@ -91,6 +91,121 @@ fn the_router_keeps_the_clearance_of_a_net_class() {
     assert!(drc::clearance(&b).is_empty(), "{:?}", drc::clearance(&b));
 }
 
+/// The table of pairs takes the place of what the classes ask for themselves, wider or narrower, in any order of the names.
+#[test]
+fn a_pair_of_classes_has_a_clearance_of_its_own() {
+    let mut b = Board::new("t", 30.0, 20.0);
+    b.net_classes = vec![class("高電圧", &["HV1", "HV2"], 0.6, 1.0), class("信号", &["SIG"], 0.25, 0.2)];
+    b.set_class_gap("信号", "高電圧", Some(3.0));
+    b.set_class_gap("高電圧", "高電圧", Some(0.4));
+    let c = |p, q| b.clearance_between(Some(p), Some(q));
+    assert_eq!((c("HV1", "SIG"), c("SIG", "HV2"), c("HV1", "HV2"), c("HV1", "X"), c("SIG", "X")), (3.0, 3.0, 0.4, 1.0, 0.2));
+    assert_eq!((b.clearance_between(Some("HV1"), None), b.max_clearance()), (1.0, 3.0));
+    let back: Board = serde_json::from_str(&serde_json::to_string(&b).unwrap()).unwrap();
+    assert_eq!(back.class_gaps, b.class_gaps);
+    // never below the board's rule; taken out again: the classes' own
+    b.set_class_gap("高電圧", "信号", Some(0.01));
+    assert_eq!((b.class_gaps.len(), b.clearance_between(Some("HV1"), Some("SIG"))), (2, b.rules.min_clearance));
+    b.set_class_gap("高電圧", "信号", None);
+    assert_eq!(b.clearance_between(Some("HV1"), Some("SIG")), 1.0);
+}
+
+/// The smallest distance between the tracks of two nets.
+fn tracks_apart(b: &Board, p: &str, q: &str) -> f64 {
+    let conn = drc::connectivity(b);
+    let of = |n: &str| b.tracks.iter().enumerate().filter(|(i, _)| conn.track_net(*i) == Some(n)).map(|(_, t)| t.clone()).collect::<Vec<_>>();
+    let (x, y) = (of(p), of(q));
+    x.iter().flat_map(|s| y.iter().filter(|t| t.side == s.side).map(|t| drc::seg_seg(s.a, s.b, t.a, t.b) - (s.width + t.width) / 2.0).collect::<Vec<_>>()).fold(f64::MAX, f64::min)
+}
+
+/// The router, by both of its ways, and the DRC go by the table: three lines that would run 1.5 mm apart, the signal kept 3 mm from
+/// the high voltage, whose two nets may be close to each other though their class asks for 1 mm.
+#[test]
+fn the_router_and_the_drc_keep_to_the_table_of_pairs() {
+    for negotiate in [false, true] {
+        let mut b = Board::new("t", 40.0, 24.0);
+        for (net, y) in [("HV1", 7.0), ("HV2", 8.7), ("SIG", 14.0)] {
+            pad(&mut b, 4.0, y, net);
+            pad(&mut b, 36.0, y, net);
+        }
+        // a wall without a net in the way of SIG: the short way round it is the one by the high voltage
+        for side in [Side::Top, Side::Bottom] {
+            b.tracks.push(Track { side, a: Point::new(20.0, 12.6), b: Point::new(20.0, 20.0), width: 0.4 });
+        }
+        b.net_classes = vec![class("高電圧", &["HV1", "HV2"], 0.3, 1.0), class("信号", &["SIG"], 0.25, 0.2)];
+        b.set_class_gap("高電圧", "信号", Some(3.0));
+        b.set_class_gap("高電圧", "高電圧", Some(0.4));
+        let r = autoroute_sized(&mut b, &RouteOptions { grid: 0.25, negotiate, ..Default::default() }, None);
+        assert!(r.failed.is_empty(), "{:?}", r.failed);
+        assert!(drc::clearance(&b).is_empty(), "{:?}", drc::clearance(&b));
+        assert!(tracks_apart(&b, "HV1", "SIG").min(tracks_apart(&b, "HV2", "SIG")) >= 3.0 - 1e-6);
+        // the same board without the table's pair is not what the router would be stopped by
+        b.tracks.push(Track { side: Side::Top, a: Point::new(4.0, 14.0), b: Point::new(4.0, 11.0), width: 0.25 });
+        let v = drc::clearance(&b);
+        assert!(v.iter().any(|v| v.message.contains("「高電圧」") && v.message.contains("「信号」") && v.message.contains("3.000")), "{v:?}");
+    }
+}
+
+/// A pour keeps the clearance of the classes too (it used to keep only its own).
+#[test]
+fn a_pour_keeps_what_the_classes_ask_for() {
+    let mut b = Board::new("t", 30.0, 20.0);
+    pad(&mut b, 8.0, 10.0, "HV1");
+    pad(&mut b, 22.0, 10.0, "SIG");
+    pad(&mut b, 15.0, 3.0, "GND");
+    b.tracks.push(Track { side: Side::Top, a: Point::new(8.0, 10.0), b: Point::new(8.0, 16.0), width: 0.4 });
+    b.zones.push(Zone::new("GND", Side::Top, vec![Point::new(1.0, 1.0), Point::new(29.0, 1.0), Point::new(29.0, 19.0), Point::new(1.0, 19.0)]));
+    let off = |b: &Board, pad: usize| {
+        let conn = drc::connectivity(b);
+        let p = &b.pads[pad];
+        let side = |r: &[Point]| (0..r.len()).map(|i| (r[i], r[(i + 1) % r.len()])).collect::<Vec<_>>();
+        let corner = |x: f64, y: f64| Point::new(p.pos.x + x, p.pos.y + y);
+        let of_pad = side(&[corner(-0.5, -0.5), corner(0.5, -0.5), corner(0.5, 0.5), corner(-0.5, 0.5)]);
+        let rings = crate::zonefill::merged_fills(b, &conn).into_iter().flat_map(|f| f.2).flat_map(|f| std::iter::once(f.outer).chain(f.holes));
+        rings.flat_map(|r| side(&r)).flat_map(|(a, b)| of_pad.iter().map(move |(c, d)| drc::seg_seg(a, b, *c, *d)).collect::<Vec<_>>()).fold(f64::MAX, f64::min)
+    };
+    let (plain, key) = (off(&b, 0), crate::zonefill::geometry_key(&b));
+    assert!((plain - b.zones[0].clearance).abs() < 0.02, "{plain}");
+    b.net_classes = vec![class("高電圧", &["HV1"], 0.4, 1.0), class("グランド", &["GND"], 0.4, 0.2)];
+    assert!((off(&b, 0) - 1.0).abs() < 0.02 && (off(&b, 1) - plain).abs() < 0.02, "{} {}", off(&b, 0), off(&b, 1));
+    b.set_class_gap("高電圧", "グランド", Some(2.5));
+    assert!((off(&b, 0) - 2.5).abs() < 0.02, "{}", off(&b, 0));
+    assert_ne!(key, crate::zonefill::geometry_key(&b));
+}
+
+/// Copper of another net in the mask opening of a pad is said, and copper the opening reaches when the mask sits a little off; the
+/// pad's own net and a board at the usual clearance have nothing.
+#[test]
+fn copper_in_the_mask_opening_of_a_pad_is_found() {
+    let board = |gap: f64, net: &str, open: f64| {
+        let mut b = Board::new("t", 30.0, 20.0);
+        b.rules.mask_expansion = open;
+        pad(&mut b, 10.0, 10.0, "A");
+        pad(&mut b, 24.0, 10.5 + gap + 0.1, net);
+        b.tracks.push(Track { side: Side::Top, a: Point::new(5.0, 10.5 + gap + 0.1), b: Point::new(24.0, 10.5 + gap + 0.1), width: 0.2 });
+        b
+    };
+    let find = |b: &Board| drc::mask_window_checks(b).into_iter().map(|v| v.message).collect::<Vec<_>>();
+    let m = find(&board(0.15, "B", 0.2));
+    assert!(m.len() == 1 && m[0].contains("配線 (B)") && m[0].contains("短絡します"), "{m:?}");
+    let m = find(&board(0.15, "B", 0.12));
+    assert!(m.len() == 1 && m[0].contains("すぐ外"), "{m:?}");
+    assert!(find(&board(0.15, "B", 0.05)).is_empty() && find(&board(0.15, "A", 0.2)).is_empty());
+    // on the other face, a pour and a via
+    let mut b = board(3.0, "B", 0.35);
+    b.tracks[0].side = Side::Bottom;
+    assert!(find(&b).is_empty());
+    b.vias.push(Via { net: "B".into(), pos: Point::new(10.0, 9.0), diameter: 0.6, drill: 0.3 });
+    let m = find(&b);
+    assert!(m.len() == 1 && m[0].contains("ビア (B)"), "{m:?}");
+    b.vias.clear();
+    b.zones.push(Zone::new("B", Side::Top, vec![Point::new(1.0, 1.0), Point::new(29.0, 1.0), Point::new(29.0, 19.0), Point::new(1.0, 19.0)]));
+    let m = find(&b);
+    assert!(m.len() == 1 && m[0].contains("ベタ (B)"), "{m:?}");
+    b.rules.mask_expansion = 0.05;
+    assert!(find(&b).is_empty());
+}
+
 fn part_pad(b: &mut Board, refdes: &str, x: f64, y: f64, net: &str) {
     let mut p = Pad::new(Point::new(x, y), PadShape::Rect { w: 1.0, h: 1.0 }, None, Side::Top);
     p.net = net.into();

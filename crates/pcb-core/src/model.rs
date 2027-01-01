@@ -580,6 +580,16 @@ fn is_default_stackup(s: &crate::impedance::Stackup) -> bool {
     *s == crate::impedance::Stackup::default()
 }
 
+/// How far the copper of two net classes stays apart (mm), by the names of the classes (in any order; the same name twice: between
+/// two nets of that class). It takes the place of what the two classes ask for themselves, wider or narrower: a high-voltage class
+/// can keep 3 mm from the logic and 0.5 mm between its own nets. Never below `Rules::min_clearance`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ClassGap {
+    pub a: String,
+    pub b: String,
+    pub clearance: f64,
+}
+
 /// A group of nets that share their own routing rules: a power class is routed wide and with room around it, a signal class thin. The
 /// values are what the nets are routed with and what the DRC asks of the copper around them (the board's `Rules` stay the floor).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -845,6 +855,9 @@ pub struct Board {
     /// Routing rules shared by groups of nets (the first class that lists a net is the one that counts).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub net_classes: Vec<NetClass>,
+    /// The clearance between two net classes, for the pairs that have one of their own ([`Board::clearance_between`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub class_gaps: Vec<ClassGap>,
     /// Parts that belong close together, and the distances to keep, taken from the schematic's table of requirements (`requirements::check` checks them).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub place_groups: Vec<design_spec::PlaceGroup>,
@@ -999,15 +1012,51 @@ impl Board {
         self.net_classes.iter().find(|c| c.nets.iter().any(|n| n == net))
     }
 
-    /// How far copper of net `a` and copper of net `b` must stay apart: the board's rule, or more when the class of either asks for it.
+    /// How far copper of net `a` and copper of net `b` must stay apart: what the table of pairs says for their classes
+    /// (`class_gaps`), else the board's rule, or more when the class of either asks for it.
     pub fn clearance_between(&self, a: Option<&str>, b: Option<&str>) -> f64 {
-        let of = |n: Option<&str>| n.and_then(|n| self.class_of(n)).map_or(0.0, |c| c.clearance);
-        self.rules.min_clearance.max(of(a)).max(of(b))
+        if self.net_classes.is_empty() {
+            return self.rules.min_clearance;
+        }
+        let of = |n: Option<&str>| n.and_then(|n| self.class_of(n));
+        let (a, b) = (of(a), of(b));
+        if let (Some(a), Some(b)) = (a, b)
+            && let Some(gap) = self.class_gap(&a.name, &b.name)
+        {
+            return gap;
+        }
+        let own = |c: Option<&NetClass>| c.map_or(0.0, |c| c.clearance);
+        self.rules.min_clearance.max(own(a)).max(own(b))
+    }
+
+    /// What the table of pairs says for the classes named `a` and `b` (never below the board's rule); `None` when it has no such pair.
+    pub fn class_gap(&self, a: &str, b: &str) -> Option<f64> {
+        self.class_gaps.iter().find(|g| (g.a == a && g.b == b) || (g.a == b && g.b == a)).map(|g| g.clearance.max(self.rules.min_clearance))
+    }
+
+    /// The class named `name` as the router is told of it: only when the table of pairs has it.
+    pub fn paired_class(&self, name: &str) -> Option<String> {
+        self.class_gaps.iter().any(|g| g.a == name || g.b == name).then(|| name.to_string())
+    }
+
+    /// Puts the pair of classes in the table, or changes it; `None` takes it out (the classes' own clearances count again).
+    pub fn set_class_gap(&mut self, a: &str, b: &str, clearance: Option<f64>) {
+        self.class_gaps.retain(|g| !((g.a == a && g.b == b) || (g.a == b && g.b == a)));
+        if let Some(clearance) = clearance {
+            self.class_gaps.push(ClassGap { a: a.into(), b: b.into(), clearance });
+        }
+    }
+
+    /// A board with only the rules, the classes and the table of pairs of this one: for asking [`Board::clearance_between`] later.
+    pub fn rules_only(&self) -> Board {
+        Board { rules: self.rules.clone(), net_classes: self.net_classes.clone(), class_gaps: self.class_gaps.clone(), ..Board::new("", 1.0, 1.0) }
     }
 
     /// The largest clearance anything on the board asks for (what a search for "too close" has to look out to).
     pub fn max_clearance(&self) -> f64 {
-        self.net_classes.iter().filter(|c| !c.nets.is_empty()).fold(self.rules.min_clearance, |m, c| m.max(c.clearance))
+        let m = self.net_classes.iter().filter(|c| !c.nets.is_empty()).fold(self.rules.min_clearance, |m, c| m.max(c.clearance));
+        let used = |n: &str| self.net_classes.iter().any(|c| c.name == n && !c.nets.is_empty());
+        self.class_gaps.iter().filter(|g| used(&g.a) && used(&g.b)).fold(m, |m, g| m.max(g.clearance))
     }
 
     pub fn is_locked(&self, refdes: &str) -> bool {
@@ -1038,6 +1087,7 @@ impl Board {
             land_unverified: Default::default(),
             net_currents: Default::default(),
             net_classes: vec![],
+            class_gaps: vec![],
             place_groups: vec![],
             link_widths: vec![],
             keep_apart: vec![],

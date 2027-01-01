@@ -108,7 +108,6 @@ pub fn resolve(board: &Board, anchors: &[usize]) -> Option<Board> {
     let mut origin: Vec<(Point, Point)> = trial.tracks.iter().map(|t| (t.a, t.b)).collect();
     // the track of `board` each track of `trial` comes from (a piece of a bent track comes from the whole track)
     let mut parent: Vec<usize> = (0..trial.tracks.len()).collect();
-    let clearance = board.rules.min_clearance;
     let mut active: Vec<usize> = anchors.to_vec();
     for _ in 0..40 {
         let conn = connectivity(&trial);
@@ -120,7 +119,7 @@ pub fn resolve(board: &Board, anchors: &[usize]) -> Option<Board> {
                     continue;
                 }
                 let (tm, to) = (trial.tracks[m].clone(), trial.tracks[o].clone());
-                let mut need = clearance + (tm.width + to.width) / 2.0 + 0.005;
+                let mut need = trial.clearance_between(conn.track_net(m), conn.track_net(o)) + (tm.width + to.width) / 2.0 + 0.005;
                 // the two lines of a differential pair keep their gap (or the gap they had, when that was tighter)
                 // as the pair is pushed, so that the partner is pushed along instead of the pair closing up
                 if let Some(gap) = pair_gap(&trial.diff_pairs, conn.track_net(m), conn.track_net(o)) {

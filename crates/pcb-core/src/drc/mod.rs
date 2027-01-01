@@ -149,10 +149,17 @@ pub fn clearance(board: &Board) -> Vec<Violation> {
                 continue;
             }
             let d = dist(&items[i].geo, &items[j].geo);
-            let need = board.clearance_between(conn.group_net(grp[i]), conn.group_net(grp[j]));
+            let (na, nb) = (conn.group_net(grp[i]), conn.group_net(grp[j]));
+            let need = board.clearance_between(na, nb);
             if d + 1e-9 < need {
                 let at = gap_point(&items[i].geo, &items[j].geo);
-                let why = if need > r.min_clearance + 1e-9 { " (ネットクラスで、広い間隔を決めたネットです)" } else { "" };
+                let class = |n: Option<&str>| n.and_then(|n| board.class_of(n)).map(|c| c.name.as_str());
+                let pair = class(na).zip(class(nb)).filter(|(a, b)| board.class_gap(a, b).is_some());
+                let why = match pair {
+                    Some((a, b)) => format!(" (ネットクラス「{a}」と「{b}」の間隔の表で決めた値です)"),
+                    None if need > r.min_clearance + 1e-9 => " (ネットクラスで、広い間隔を決めたネットです)".to_string(),
+                    None => String::new(),
+                };
                 out.push(v(
                     format!("{} 銅箔どうしの間隔 {:.3}mm が最小 {:.3}mm より狭いです。配線やパッドを離しましょう (別のネットが近づきすぎ){}", side_name(side), d, need, why),
                     at,

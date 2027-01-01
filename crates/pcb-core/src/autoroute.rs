@@ -35,6 +35,9 @@ pub struct RouteOptions {
     /// Keep this far from other copper (when more than the board's rule): the clearance of the net class of the net being routed.
     /// What the net classes of the copper that is already there ask for is always kept.
     pub clearance: Option<f64>,
+    /// The name of the net class of the net being routed, when the table of pairs (`Board.class_gaps`) has it: what it keeps from the
+    /// copper of the classes it is paired with is then the table's, not `clearance`.
+    pub class: Option<String>,
     /// Keep the tracks off the inner layers of a board with more than two (they are planes there; vias still cross them).
     pub outer_only: bool,
     /// The layers the tracks may use (None: all). The others are shut like the inner layers of `outer_only`; vias still cross them.
@@ -60,7 +63,7 @@ pub struct RouteOptions {
 
 impl Default for RouteOptions {
     fn default() -> Self {
-        Self { track_width: 0.25, via_diameter: 0.6, via_drill: 0.3, grid: 0.2, follow: None, pad_lead: None, clearance: None, outer_only: false, only_layers: None, no_vias: false, via_cost: 3.0, bend_cost: 0.4, pour_layer_cost: 1.2, grid_ladder: true, breakout: true, negotiate: true, skip: vec![] }
+        Self { track_width: 0.25, via_diameter: 0.6, via_drill: 0.3, grid: 0.2, follow: None, pad_lead: None, clearance: None, class: None, outer_only: false, only_layers: None, no_vias: false, via_cost: 3.0, bend_cost: 0.4, pour_layer_cost: 1.2, grid_ladder: true, breakout: true, negotiate: true, skip: vec![] }
     }
 }
 
@@ -183,7 +186,8 @@ fn own_terms(board: &Board, opt: &RouteOptions, only_net: Option<&str>) -> Vec<(
         if let Some(c) = board.class_of(&n) {
             (o.track_width, o.via_diameter, o.via_drill) = (c.track_width, c.via_diameter, c.via_drill);
             o.clearance = (c.clearance > board.rules.min_clearance + 1e-9).then_some(c.clearance);
-            (order, asks) = (c.route_order(), c.is_special());
+            o.class = board.paired_class(&c.name);
+            (order, asks) = (c.route_order(), c.is_special() || o.class.is_some());
             // no vias when the table says so (a sensing line says so by its role: it stays on the layer of its pads)
             o.no_vias |= c.forbids_vias();
             // only the layers the table allows (the router shuts the others)
@@ -550,7 +554,8 @@ fn build_grid(board: &Board, opt: &RouteOptions, nets: &mut Vec<String>) -> Opti
     // of the net being routed, whichever is the most
     let own_clear = opt.clearance.unwrap_or(0.0);
     let need_for = |n: Option<&str>| {
-        let c = board.clearance_between(n, None).max(own_clear);
+        let pair = opt.class.as_deref().zip(n.and_then(|n| board.class_of(n))).and_then(|(own, c)| board.class_gap(own, &c.name));
+        let c = pair.unwrap_or_else(|| board.clearance_between(n, None).max(own_clear));
         (widen(c + opt.track_width / 2.0 + 0.005), widen(c + opt.via_diameter / 2.0 + 0.005))
     };
     let (t_need, v_need) = need_for(None);

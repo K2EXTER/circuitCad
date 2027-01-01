@@ -639,26 +639,32 @@ fn raw_fill_uncached(board: &Board, zone: &Zone, conn: &Connectivity) -> Vec<Fil
     let c = zone.clearance;
     let side = zone.side;
     let same = |net: Option<&str>| !zone.net.is_empty() && net == Some(zone.net.as_str());
+    // what the pour keeps from copper of a net: its own clearance, or more where the net classes ask for more
+    let classed = !board.net_classes.is_empty();
+    let gap = |net: Option<&str>| {
+        let need = if classed { board.clearance_between(Some(zone.net.as_str()), net) } else { 0.0 };
+        if need > board.rules.min_clearance + 1e-9 { c.max(need) } else { c }
+    };
     let mut cuts: Vec<Path> = vec![];
     for (i, t) in board.tracks.iter().enumerate().filter(|(_, t)| t.side == side) {
         if !same(conn.track_net(i)) {
-            cuts.push(capsule(t.a, t.b, t.width / 2.0 + c));
+            cuts.push(capsule(t.a, t.b, t.width / 2.0 + gap(conn.track_net(i))));
         }
     }
     for (j, p) in board.pads.iter().enumerate().filter(|(_, p)| p.drill.is_some() || p.side == side) {
         if !same(conn.pad_net(j)) {
-            cuts.push(pad_path(p.pos, p.shape, c));
+            cuts.push(pad_path(p.pos, p.shape, gap(conn.pad_net(j))));
             if p.mask_open > 0.0 {
                 cuts.push(circle(p.pos, p.keep_clear()));
             }
         }
     }
-    cuts.extend(row_bridges(board, side, c, |j| !same(conn.pad_net(j))));
+    cuts.extend(row_bridges(board, side, |j| (!same(conn.pad_net(j))).then(|| gap(conn.pad_net(j)))));
     // the finish's copper (teardrops, fillets) of other nets, grown by the clearance: the polygon and a disc swept along its edges,
     // so the pour follows its curves at the same distance
     for pc in board.pour_cuts.iter().filter(|pc| pc.side == side && pc.outline.len() >= 3 && !same(pc.net.as_deref())) {
         cuts.push(ccw(&pc.outline));
-        let m = pc.outline.len();
+        let (m, c) = (pc.outline.len(), gap(pc.net.as_deref()));
         for i in 0..m {
             cuts.push(capsule(pc.outline[i], pc.outline[(i + 1) % m], c));
         }
@@ -668,7 +674,7 @@ fn raw_fill_uncached(board: &Board, zone: &Zone, conn: &Connectivity) -> Vec<Fil
     }
     for (k, v) in board.vias.iter().enumerate() {
         if !same(conn.via_net(k)) {
-            cuts.push(circle(v.pos, v.diameter / 2.0 + c));
+            cuts.push(circle(v.pos, v.diameter / 2.0 + gap(conn.via_net(k))));
         }
     }
     for h in &board.holes {
@@ -683,6 +689,7 @@ fn raw_fill_uncached(board: &Board, zone: &Zone, conn: &Connectivity) -> Vec<Fil
     // a later pour of another net on the same layer wins where they overlap; this one keeps its clearance from it
     if let Some(me) = board.zones.iter().position(|z| std::ptr::eq(z, zone)) {
         for other in board.zones[me + 1..].iter().filter(|o| o.side == side && !same(Some(o.net.as_str()))) {
+            let c = gap(Some(other.net.as_str()));
             for piece in other.region() {
                 cuts.push(ccw(&piece.outer));
                 let m = piece.outer.len();
@@ -747,8 +754,9 @@ fn raw_fill_uncached(board: &Board, zone: &Zone, conn: &Connectivity) -> Vec<Fil
 /// nothing of the part between them) whose clearances overlap, bridged into one rounded rectangle: the pour's edge along a
 /// fine-pitch row is then straight, where it would go in and out between the rounded corners of each pad's clearance. What
 /// it takes is only the tips between two clearances, too thin for copper. A pad of the pour's net in the row is not cut, so
-/// its two neighbours are not bridged and the pour still reaches it.
-fn row_bridges(board: &Board, side: Side, c: f64, cut: impl Fn(usize) -> bool) -> Vec<Path> {
+/// its two neighbours are not bridged and the pour still reaches it. `cut`: the clearance of the pads that are cut out (pads with
+/// different ones are not bridged).
+fn row_bridges(board: &Board, side: Side, cut: impl Fn(usize) -> Option<f64>) -> Vec<Path> {
     let mut by_part: std::collections::HashMap<&str, Vec<usize>> = std::collections::HashMap::new();
     for (j, p) in board.pads.iter().enumerate() {
         if !p.refdes.is_empty() && (p.drill.is_some() || p.side == side) {
@@ -760,7 +768,11 @@ fn row_bridges(board: &Board, side: Side, c: f64, cut: impl Fn(usize) -> bool) -
         for (k, &i) in pads.iter().enumerate() {
             for &j in &pads[k + 1..] {
                 let (a, b) = (&board.pads[i], &board.pads[j]);
-                if a.shape != b.shape || matches!(a.shape, PadShape::Poly(_)) || !cut(i) || !cut(j) {
+                if a.shape != b.shape || matches!(a.shape, PadShape::Poly(_)) {
+                    continue;
+                }
+                let (Some(c), Some(other)) = (cut(i), cut(j)) else { continue };
+                if c != other {
                     continue;
                 }
                 let (w, h) = a.shape.size();
@@ -931,6 +943,17 @@ pub fn geometry_key(board: &Board) -> u64 {
     }
     f(&mut h, board.rules.edge_clearance);
     f(&mut h, board.rules.min_track_width);
+    if !board.net_classes.is_empty() {
+        f(&mut h, board.rules.min_clearance);
+        for c in &board.net_classes {
+            (&c.name, &c.nets).hash(&mut h);
+            f(&mut h, c.clearance);
+        }
+        for g in &board.class_gaps {
+            (&g.a, &g.b).hash(&mut h);
+            f(&mut h, g.clearance);
+        }
+    }
     h.finish() ^ cuts_key(&board.pour_cuts)
 }
 

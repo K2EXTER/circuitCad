@@ -81,6 +81,11 @@ impl BoardEditor {
         ];
         html += &format!("<h3>{}</h3>", escape(i18n::tr("設計ルール")));
         html += &table(&[i18n::tr("項目"), i18n::tr("ルールの下限"), i18n::tr("この基板でいちばん小さい所")], &rows.map(|(a, b, c)| vec![escape(a), escape(&b), escape(&c)]));
+        if !b.class_gaps.is_empty() {
+            let rows: Vec<Vec<String>> = b.class_gaps.iter().map(|g| vec![escape(&g.a), escape(&g.b), escape(&mm(g.clearance))]).collect();
+            html += &format!("<h3>{}</h3>", escape(i18n::tr("ネットクラスどうしの間隔")));
+            html += &table(&[i18n::tr("クラス"), i18n::tr("相手のクラス"), i18n::tr("間隔")], &rows);
+        }
         html.into()
     }
 
