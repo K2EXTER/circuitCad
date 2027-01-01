@@ -411,6 +411,8 @@ pub struct BoardEditor {
     /// (to tell the board was changed since).
     pub post_layout_on: Option<f64>,
     violations: Vec<drc::Violation>,
+    /// The finding 「承知する…」 was pressed for, while its window is open (`accept_ui.rs`).
+    accepting: Option<accept_ui::Accepting>,
     import_notes: Vec<String>,
     /// 「回路図から取り込む前の確認」 while it is open (`import_ask.rs`).
     import_ask: Option<import_ask::ImportAsk>,
@@ -638,6 +640,7 @@ impl Default for BoardEditor {
             post_layout_fresh: false,
             post_layout_on: None,
             violations: vec![],
+            accepting: None,
             import_notes: vec![],
             import_ask: None,
             rev: 0,
@@ -736,6 +739,7 @@ fn polygon_edge_dist(poly: &[Point], p: Point) -> f64 {
 const BG: Color32 = Color32::from_rgb(18, 22, 18);
 
 // The editor is one type spread over several files; the child modules see its private fields.
+mod accept_ui;
 mod history;
 mod import_ask;
 mod view;

@@ -308,7 +308,8 @@ impl Session {
         // board zones [merge | bake]: the pours (layer, net, its shapes, area). Each pour is made of shapes that add and shapes that take away
         // (a hole, a keep-out), with corners and arcs kept. `merge` joins the pours of one net and layer that overlap or touch into one and
         // bakes it; `bake` turns the shapes of every pour into the final corners (straight lines): the area stays, the arcs and the
-        // separate shapes are gone. Both also tidy the corners (duplicates and straight-line points out).
+        // separate shapes are gone. Both also tidy the corners (duplicates and straight-line points out). `small=1|0`: the pads of
+        // small chips (0805 and smaller) join the pours by four thin spokes, or by solid copper.
         let board = self.board_mut()?;
         let word = rest.first().map(|a| a.to_ascii_lowercase());
         let merging = word.as_deref() == Some("merge");
@@ -316,10 +317,14 @@ impl Session {
         let merged = if merging { Some(pcb_core::zonefill::merge_all_zones(board)) } else { None };
         let baked = if baking { Some((0..board.zones.len()).filter(|&i| pcb_core::zonefill::bake_zone(board, i)).count()) } else { None };
         let tidied = if merging || baking { Some(pcb_core::zonefill::tidy_zones(board)) } else { None };
+        if let Some(on) = opt(&options(rest).1, "small") {
+            let on = match on { "1" | "on" => true, "0" | "off" => false, _ => return Err(format!("small={on}: 1 or 0")) };
+            board.zones.iter_mut().for_each(|z| z.thermal_small = on);
+        }
         let list: Vec<_> = board.zones.iter().enumerate().map(|(i, z)| {
             let area: f64 = z.region().iter().map(|s| pcb_core::geom::signed_area(&s.outer).abs() - s.holes.iter().map(|h| pcb_core::geom::signed_area(h).abs()).sum::<f64>()).sum();
             let shapes: Vec<_> = z.shapes.iter().map(|zs| json!({"op": if zs.op == pcb_core::model::ShapeOp::Add { "add" } else { "sub" }, "corners": zs.shape.verts.len(), "arcs": zs.shape.verts.iter().filter(|v| v.arc_mid.is_some()).count()})).collect();
-            json!({"index": i, "net": z.net, "layer": layer_name(z.side), "shapes": shapes, "area_mm2": (area * 10.0).round() / 10.0})
+            json!({"index": i, "net": z.net, "layer": layer_name(z.side), "shapes": shapes, "small_chips_on_spokes": z.thermal_small, "area_mm2": (area * 10.0).round() / 10.0})
         }).collect();
         Ok(obj(json!({"zones": list, "merged": merged, "baked": baked, "points_removed": tidied.map(|t| t.0), "shapes_dropped": tidied.map(|t| t.1)})))
     }

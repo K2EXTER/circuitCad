@@ -20,6 +20,9 @@ pub struct FabPreset {
     pub edge_clearance: f64,
     pub min_drill: f64,
     pub min_annular_ring: f64,
+    /// The board left between two holes, wall to wall (mm): between vias, and beside a component's hole.
+    pub via_hole_gap: f64,
+    pub pad_hole_gap: f64,
     /// The thinnest silk line and the smallest silk text the fab prints (mm; text: the height of the letters).
     pub min_silk_width: f64,
     pub min_silk_text: f64,
@@ -46,6 +49,8 @@ pub const PRESETS: &[FabPreset] = &[
         edge_clearance: 0.3,
         min_drill: 0.3,
         min_annular_ring: 0.13,
+        via_hole_gap: 0.28,
+        pad_hole_gap: 0.45,
         min_silk_width: 0.15,
         min_silk_text: 0.8,
         cheap_size: None,
@@ -65,6 +70,8 @@ pub const PRESETS: &[FabPreset] = &[
         edge_clearance: 0.3,
         min_drill: 0.3,
         min_annular_ring: 0.15,
+        via_hole_gap: 0.2,
+        pad_hole_gap: 0.45,
         min_silk_width: 0.15,
         min_silk_text: 1.0,
         cheap_size: Some((100.0, 100.0)),
@@ -93,6 +100,8 @@ pub const PRESETS: &[FabPreset] = &[
         edge_clearance: 0.3,
         min_drill: 0.3,
         min_annular_ring: 0.15,
+        via_hole_gap: 0.28,
+        pad_hole_gap: 0.4064,
         min_silk_width: 0.15,
         min_silk_text: 0.8,
         cheap_size: Some((100.0, 100.0)),
@@ -120,6 +129,8 @@ pub const PRESETS: &[FabPreset] = &[
         edge_clearance: 0.381,
         min_drill: 0.254,
         min_annular_ring: 0.127,
+        via_hole_gap: 0.127,
+        pad_hole_gap: 0.127,
         min_silk_width: 0.127,
         min_silk_text: 0.8,
         cheap_size: None,
@@ -148,6 +159,8 @@ impl FabPreset {
         rules.edge_clearance = self.edge_clearance;
         rules.min_drill = self.min_drill;
         rules.min_annular_ring = self.min_annular_ring;
+        rules.via_hole_gap = self.via_hole_gap;
+        rules.pad_hole_gap = self.pad_hole_gap;
         rules.min_silk_width = self.min_silk_width;
         rules.min_silk_text = self.min_silk_text;
     }
@@ -160,6 +173,8 @@ impl FabPreset {
             && rules.edge_clearance + eps >= self.edge_clearance
             && rules.min_drill + eps >= self.min_drill
             && rules.min_annular_ring + eps >= self.min_annular_ring
+            && rules.via_hole_gap + eps >= self.via_hole_gap
+            && rules.pad_hole_gap + eps >= self.pad_hole_gap
             && rules.min_silk_width + eps >= self.min_silk_width
             && rules.min_silk_text + eps >= self.min_silk_text
     }
@@ -185,10 +200,12 @@ pub struct Check {
     pub at: Option<Point>,
     /// The other places the same note is about (`at` is the first of them), so all can be marked on the board.
     pub also: Vec<Point>,
+    /// What the check found, one by one, when each can be accepted for itself (`drc::accept`).
+    pub findings: Vec<drc::Violation>,
 }
 
 fn check(level: Level, title: impl Into<String>, detail: impl Into<String>, at: Option<Point>) -> Check {
-    Check { level, title: title.into(), detail: detail.into(), at, also: vec![] }
+    Check { level, title: title.into(), detail: detail.into(), at, also: vec![], findings: vec![] }
 }
 
 impl Check {
@@ -196,6 +213,12 @@ impl Check {
         let at = self.at;
         self.also = places.into_iter().filter(|p| Some(*p) != at).collect();
         self
+    }
+
+    /// The findings behind the check: their places, and the list they are accepted from.
+    fn with_findings(mut self, found: &[drc::Violation]) -> Check {
+        self.findings = found.to_vec();
+        self.with_also(found.iter().map(|x| x.at))
     }
 }
 
@@ -215,6 +238,9 @@ pub fn schematic_sync_check(summary: &str, blocking: bool) -> Check {
 
 /// The start of the title of the check for part silk drawn by an older version (the app shows its fix button under it).
 pub const STALE_SILK_TITLE: &str = "シルクの印が今の部品の形より少ない部品があります";
+
+/// The start of the title of the note about chips that may stand up in the oven (the app shows its fix button under it).
+pub const TOMBSTONE_TITLE: &str = "左右の銅の量が違い、リフローで立ちやすい小さなチップ部品があります";
 
 /// The title of the note to print the board at full size and try the real parts on it (the app shows its save button under it).
 pub const PRINT_CHECK_TITLE: &str = "原寸で印刷して、実物の部品を当ててみましょう";
@@ -275,9 +301,20 @@ pub fn preflight(board: &Board, fab: Option<&FabPreset>) -> Vec<Check> {
     }
 
     // design rules, first the board's own, then the fab's
-    let own = drc::check_final(board);
+    // (what the designer accepted is left out of every list from here on, and named at the end)
+    let mut kept: Vec<(drc::Violation, String)> = vec![];
+    let mut open = |found: Vec<drc::Violation>| {
+        let (open, accepted) = drc::split_accepted(board, found);
+        for a in accepted {
+            if !kept.contains(&a) {
+                kept.push(a);
+            }
+        }
+        open
+    };
+    let own = open(drc::check_final(board));
     if let Some(v) = own.first() {
-        out.push(check(Level::Error, format!("DRC 違反が {} 件あります", own.len()), format!("例: {}。一覧の行をクリックすると場所へ移動します", v.message), Some(v.at)).with_also(own.iter().map(|x| x.at)));
+        out.push(check(Level::Error, format!("DRC 違反が {} 件あります", own.len()), format!("例: {}。一覧の行をクリックすると場所へ移動します", v.message), Some(v.at)).with_findings(&own));
     } else {
         out.push(check(Level::Ok, "DRC (設計ルールチェック) に違反はありません", "", None));
     }
@@ -291,14 +328,16 @@ pub fn preflight(board: &Board, fab: Option<&FabPreset>) -> Vec<Check> {
             strict.rules.edge_clearance = strict.rules.edge_clearance.max(board.rules.edge_clearance);
             strict.rules.min_drill = strict.rules.min_drill.max(board.rules.min_drill);
             strict.rules.min_annular_ring = strict.rules.min_annular_ring.max(board.rules.min_annular_ring);
-            let v = drc::check_final(&strict);
+            strict.rules.via_hole_gap = strict.rules.via_hole_gap.max(board.rules.via_hole_gap);
+            strict.rules.pad_hole_gap = strict.rules.pad_hole_gap.max(board.rules.pad_hole_gap);
+            let v = open(drc::check_final(&strict));
             if let Some(first) = v.first() {
                 out.push(check(
                     Level::Error,
                     format!("{} のルールでは違反が {} 件あります", f.name, v.len()),
                     format!("例: {}。線を太く・離す、穴やパッドを大きくするなどで直します。「ルールを{}にする」を押すと、DRC もこのルールで調べます", first.message, f.name),
                     Some(first.at),
-                ).with_also(v.iter().map(|x| x.at)));
+                ).with_findings(&v));
             } else {
                 out.push(check(Level::Warn, format!("DRC のルールが {} より緩くなっています", f.name), "今の設計は発注先のルールを満たしていますが、DRC の設定が緩いままです。「ルールを発注先に合わせる」を押しておくと、あとで直したときも守られます", None));
             }
@@ -371,9 +410,9 @@ pub fn preflight(board: &Board, fab: Option<&FabPreset>) -> Vec<Check> {
     }
 
     // silk screen
-    let silk = drc::silk_checks(board);
+    let silk = open(drc::silk_checks(board));
     if let Some(first) = silk.first() {
-        out.push(check(Level::Warn, format!("シルク (白い印刷) に気になる所が {} 件あります", silk.len()), format!("例: {}", first.message), Some(first.at)).with_also(silk.iter().map(|x| x.at)));
+        out.push(check(Level::Warn, format!("シルク (白い印刷) に気になる所が {} 件あります", silk.len()), format!("例: {}", first.message), Some(first.at)).with_findings(&silk));
     }
     // part outlines drawn by an older version: a polarity mark the footprint has now can be missing
     let stale = board.stale_part_silk();
@@ -392,48 +431,58 @@ pub fn preflight(board: &Board, fab: Option<&FabPreset>) -> Vec<Check> {
     }
 
     // solder mask strips between pads
-    let dams = drc::mask_dam_checks(board);
+    let dams = open(drc::mask_dam_checks(board));
     if let Some(first) = dams.first() {
-        out.push(check(Level::Warn, format!("ソルダーマスクの帯が細すぎるパッドの間が {} 箇所あります", dams.len()), format!("例: {}", first.message), Some(first.at)).with_also(dams.iter().map(|x| x.at)));
+        out.push(check(Level::Warn, format!("ソルダーマスクの帯が細すぎるパッドの間が {} 箇所あります", dams.len()), format!("例: {}", first.message), Some(first.at)).with_findings(&dams));
     }
 
     // other copper in the mask openings of the pads
-    let windows = drc::mask_window_checks(board);
+    let windows = open(drc::mask_window_checks(board));
     if let Some(first) = windows.first() {
-        out.push(check(Level::Warn, format!("レジストの窓から、ほかのネットの銅がのぞく (ずれるとのぞく) パッドが {} 箇所あります", windows.len()), format!("例: {}", first.message), Some(first.at)).with_also(windows.iter().map(|x| x.at)));
+        out.push(check(Level::Warn, format!("レジストの窓から、ほかのネットの銅がのぞく (ずれるとのぞく) パッドが {} 箇所あります", windows.len()), format!("例: {}", first.message), Some(first.at)).with_findings(&windows));
     }
 
     // narrow gaps inside one net's copper (a thin branch beside a wide track)
-    let slits = drc::slit_checks(board);
+    let slits = open(drc::slit_checks(board));
     if let Some(first) = slits.first() {
-        out.push(check(Level::Warn, format!("同じネットの銅箔の間に、最小間隔より狭いすき間が {} 箇所あります", slits.len()), format!("例: {}", first.message), Some(first.at)).with_also(slits.iter().map(|x| x.at)));
+        out.push(check(Level::Warn, format!("同じネットの銅箔の間に、最小間隔より狭いすき間が {} 箇所あります", slits.len()), format!("例: {}", first.message), Some(first.at)).with_findings(&slits));
     }
 
     // differential pairs: length and spacing
-    let pairs = crate::diffpair::check_pairs(board);
+    let pairs = open(crate::diffpair::check_pairs(board));
     if let Some(first) = pairs.first() {
-        out.push(check(Level::Warn, format!("差動ペアに気になる所が {} 件あります", pairs.len()), format!("例: {}", first.message), Some(first.at)).with_also(pairs.iter().map(|x| x.at)));
+        out.push(check(Level::Warn, format!("差動ペアに気になる所が {} 件あります", pairs.len()), format!("例: {}", first.message), Some(first.at)).with_findings(&pairs));
     }
 
     // heat pads without thermal vias
-    let thermal = drc::thermal_via_checks(board);
+    let thermal = open(drc::thermal_via_checks(board));
     if let Some(first) = thermal.first() {
-        out.push(check(Level::Warn, format!("放熱パッドにサーマルビアが足りない部品が {} 個あります", thermal.len()), format!("例: {}", first.message), Some(first.at)).with_also(thermal.iter().map(|x| x.at)));
+        out.push(check(Level::Warn, format!("放熱パッドにサーマルビアが足りない部品が {} 個あります", thermal.len()), format!("例: {}", first.message), Some(first.at)).with_findings(&thermal));
+    }
+
+    // vias that drink the solder of a pad, and small chips that stand up in the oven
+    let holes = open(drc::via_in_pad_checks(board));
+    if let Some(first) = holes.first() {
+        out.push(check(Level::Warn, format!("はんだ付けするパッドの中に、ビアの穴があります ({} 箇所)", holes.len()), format!("例: {}", first.message), Some(first.at)).with_findings(&holes));
+    }
+    let standing = open(drc::tombstone_checks(board));
+    if let Some(first) = standing.first() {
+        out.push(check(Level::Info, format!("{TOMBSTONE_TITLE} ({} 個)", standing.len()), format!("例: {}", first.message), Some(first.at)).with_findings(&standing));
     }
 
     // slivers and islands of the copper pours
-    let (covered, pours): (Vec<_>, Vec<_>) = drc::zone_checks(board).into_iter().partition(|x| x.message.contains("上書き"));
+    let (covered, pours): (Vec<_>, Vec<_>) = open(drc::zone_checks(board)).into_iter().partition(|x| x.message.contains("上書き"));
     if let Some(first) = covered.first() {
-        out.push(check(Level::Warn, format!("ベタ (ゾーン) が、あとから置いた別のネットのベタに上書きされている所が {} 個あります", covered.len()), format!("例: {}", first.message), Some(first.at)).with_also(covered.iter().map(|x| x.at)));
+        out.push(check(Level::Warn, format!("ベタ (ゾーン) が、あとから置いた別のネットのベタに上書きされている所が {} 個あります", covered.len()), format!("例: {}", first.message), Some(first.at)).with_findings(&covered));
     }
     if let Some(first) = pours.first() {
-        out.push(check(Level::Warn, format!("ベタ (ゾーン) に、気になる所が {} 箇所あります (細いかけら・孤立した島・他のネットで分断されて、つながっていないパッド)", pours.len()), format!("例: {}", first.message), Some(first.at)).with_also(pours.iter().map(|x| x.at)));
+        out.push(check(Level::Warn, format!("ベタ (ゾーン) に、気になる所が {} 箇所あります (細いかけら・孤立した島・他のネットで分断されて、つながっていないパッド)", pours.len()), format!("例: {}", first.message), Some(first.at)).with_findings(&pours));
     }
 
     // bypass capacitors next to IC supply pins
-    let decoupling = drc::decoupling_checks(board);
+    let decoupling = open(drc::decoupling_checks(board));
     if let Some(first) = decoupling.first() {
-        out.push(check(Level::Warn, format!("ICの電源ピンのそばのコンデンサに気になる所が {} 件あります", decoupling.len()), format!("例: {}", first.message), Some(first.at)).with_also(decoupling.iter().map(|x| x.at)));
+        out.push(check(Level::Warn, format!("ICの電源ピンのそばのコンデンサに気になる所が {} 件あります", decoupling.len()), format!("例: {}", first.message), Some(first.at)).with_findings(&decoupling));
     }
 
     // the groups and distances of the schematic's requirements table
@@ -454,9 +503,13 @@ pub fn preflight(board: &Board, fab: Option<&FabPreset>) -> Vec<Check> {
     }
 
     // trace corners
-    let acute = drc::acute_angle_checks(board);
+    let acute = open(drc::acute_angle_checks(board));
     if let Some(first) = acute.first() {
-        out.push(check(Level::Warn, format!("鋭角に曲がっている配線が {} 箇所あります", acute.len()), format!("例: {}", first.message), Some(first.at)).with_also(acute.iter().map(|x| x.at)));
+        out.push(check(Level::Warn, format!("鋭角に曲がっている配線が {} 箇所あります", acute.len()), format!("例: {}", first.message), Some(first.at)).with_findings(&acute));
+    }
+    if let Some((first, why)) = kept.first() {
+        let why = if why.is_empty() { "理由は書かれていません" } else { why };
+        out.push(check(Level::Info, format!("承知した指摘が {} 件あります", kept.len()), format!("例: {} (承知した理由: {why})。数えていませんが、発注の前にもう一度見ておきましょう。一覧は「③ 確認する」の「承知した指摘」にあります", first.message), Some(first.at)).with_also(kept.iter().map(|k| k.0.at)));
     }
     if drc::missing_ground_fill(board) {
         out.push(check(Level::Info, "GND のベタ (銅箔ゾーン) がありません", "2層基板では、裏面などを GND のゾーンで塗ると、信号の戻り道が短くなってノイズが減り、配線もしやすくなります。ツール「ゾーン」でネット GND を選んで囲みましょう", None));

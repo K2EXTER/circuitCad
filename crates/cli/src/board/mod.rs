@@ -76,6 +76,7 @@ impl Session {
             "improve" => self.board_improve(rest),
             "route" => self.board_route(rest),
             "drc" => self.board_drc(rest),
+            "accept" => self.board_accept(rest),
             "quality" => self.board_quality(rest),
             "status" => self.board_status(rest),
             "currents" => self.board_currents(rest),

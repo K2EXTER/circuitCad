@@ -1227,6 +1227,7 @@ impl App {
         self.board_ed.field_window(ui.ctx());
         self.board_ed.map_window(ui.ctx());
         self.board_ed.creepage_window(ui.ctx());
+        self.board_ed.accept_window(ui.ctx());
         self.board_ed.advice_window(ui.ctx());
         self.board_ed.view3d_window(ui.ctx());
         self.board_ed.lesson_window(ui.ctx());

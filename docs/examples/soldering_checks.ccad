@@ -1,0 +1,36 @@
+# はんだ付けと穴の点検のサンプル: わざと直していない所を残した、分圧とローパスと LED の小さな基板
+# Build: cargo run -p cli -- docs/examples/soldering_checks.ccad, then put the two files it saves in target/ into one project
+# (docs/code-notes/samples.md)
+new
+add HEADER3 as=J1
+add R 10k as=R1
+add R 10k as=R2
+add R 1k as=R3
+add C 100n as=C1
+add LED as=D1
+add V 5 as=V1
+simonly V1
+net V5 J1.1 R1.1 R3.1 V1.+
+net OUT J1.2 R1.2 R2.1 C1.1
+net LED R3.2 D1.A
+net GND J1.3 R2.2 C1.2 D1.K V1.-
+tidy
+erc
+dc probe=V(OUT),V(LED)
+board new 30 20
+board import
+board autoplace
+board route
+board pour net=GND layer=bottom
+board zones small=0
+# 穴どうしが近い 2 つのビア、C1 のパッドの中のビア、ヘッダの穴のそばのビア (これだけ、理由を書いて承知する)
+board via add 18.5,3 net=GND
+board via add 19,3 net=GND
+board via add 6.41,7.5 net=GND
+board via add 11.5,18.58 net=GND
+board drc
+board accept 穴どうしの間に at=11.3,18.58 "reason=試作の 1 枚だけなので、このまま頼む"
+board drc
+board check
+save target/soldering_checks.schjson
+board save target/soldering_checks.pcbjson

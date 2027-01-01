@@ -398,9 +398,44 @@ impl Session {
 
     pub(super) fn board_drc(&mut self, _rest: &[String]) -> Res {
         let board = self.board_mut()?;
-        let v = pcb_core::drc::check_final(board);
-        let list: Vec<Value> = v.iter().take(60).map(|x| json!({"message": x.message, "at": [x.at.x, x.at.y]})).collect();
-        Ok(obj(json!({"violations": v.len(), "shown": list.len(), "list": list})))
+        let rows = |v: &[pcb_core::drc::Violation]| v.iter().take(60).map(|x| json!({"message": x.message, "at": [x.at.x, x.at.y]})).collect::<Vec<Value>>();
+        let (v, kept) = pcb_core::drc::split_accepted(board, pcb_core::drc::check_final(board));
+        // (not rules of the fab, so not counted: what goes wrong while the parts are soldered in an oven)
+        let mut solder = pcb_core::drc::via_in_pad_checks(board);
+        solder.extend(pcb_core::drc::tombstone_checks(board));
+        let (solder, kept2) = pcb_core::drc::split_accepted(board, solder);
+        let list = rows(&v);
+        Ok(obj(json!({"violations": v.len(), "shown": list.len(), "list": list, "soldering": rows(&solder), "accepted": kept.len() + kept2.len()})))
+    }
+
+    /// `board accept WORDS reason="..." [fab=ID]`: every finding of `board drc` and `board check` whose message has the words leaves their
+    /// lists and counts; `board accept clear [WORDS]` puts them back; without words, the list.
+    pub(super) fn board_accept(&mut self, rest: &[String]) -> Res {
+        let usage = "board accept WORDS reason=\"...\" [at=x,y] [fab=jlcpcb|pcbway|oshpark|standard] | board accept clear [WORDS] | board accept   (WORDS: a part of the finding's message as board drc / board check say it; at: only the finding within 0.5 mm)";
+        let (pos, kv) = options(rest);
+        let fab = opt(&kv, "fab").map(|id| pcb_core::fab::preset(id).ok_or_else(|| format!("unknown fab '{id}'   {usage}"))).transpose()?;
+        let board = self.board_mut()?;
+        let clear = pos.first().is_some_and(|w| w.eq_ignore_ascii_case("clear"));
+        let words = pos[usize::from(clear)..].join(" ");
+        let mut changed = 0;
+        if clear {
+            let n = board.accepted.len();
+            board.accepted.retain(|a| !a.message.contains(&words));
+            changed = n - board.accepted.len();
+        } else if !words.is_empty() {
+            let note = opt(&kv, "reason").map(str::trim).filter(|r| !r.is_empty()).ok_or_else(|| format!("why may it stay? give reason=\"...\"   {usage}"))?;
+            let at = opt(&kv, "at")
+                .map(|s| s.split_once(',').and_then(|(x, y)| Some(pcb_core::Point::new(x.trim().parse().ok()?, y.trim().parse().ok()?))).ok_or_else(|| format!("at={s}: two numbers (mm) are needed")))
+                .transpose()?;
+            let found: Vec<_> = pcb_core::fab::preflight(board, fab).into_iter().flat_map(|c| c.findings).filter(|x| x.message.contains(&words) && at.is_none_or(|p| p.dist(x.at) <= 0.5)).collect();
+            if found.is_empty() {
+                return Err(format!("no finding has '{words}' in its message: see board drc and board check"));
+            }
+            changed = found.len();
+            found.iter().for_each(|x| pcb_core::drc::accept(board, x, note));
+        }
+        let list: Vec<Value> = board.accepted.iter().map(|a| json!({"message": a.message, "at": [a.at.x, a.at.y], "reason": a.note})).collect();
+        Ok(obj(json!({"changed": changed, "accepted": list})))
     }
 
     pub(super) fn board_quality(&mut self, rest: &[String]) -> Res {
@@ -447,7 +482,7 @@ impl Session {
         for w in &wires {
             *open.entry(w.net.as_str()).or_default() += 1;
         }
-        let drc = pcb_core::drc::check_final(board).len();
+        let drc = pcb_core::drc::split_accepted(board, pcb_core::drc::check_final(board)).0.len();
         let (q, _) = pcb_core::quality::measure(board);
         Ok(obj(json!({"parts": board.parts.len(), "pads": board.pads.len(), "tracks": board.tracks.len(), "vias": board.vias.len(), "unrouted": unrouted, "open_nets": open, "drc_violations": drc, "quality": quality_json(&q)})))
     }
@@ -730,6 +765,9 @@ impl Session {
                 if let Some(at) = c.at {
                     v["at"] = json!([(at.x * 100.0).round() / 100.0, (at.y * 100.0).round() / 100.0]);
                     v["places"] = json!(1 + c.also.len());
+                }
+                if c.findings.len() > 1 {
+                    v["findings"] = json!(c.findings.iter().take(60).map(|x| json!({"message": x.message, "at": [(x.at.x * 100.0).round() / 100.0, (x.at.y * 100.0).round() / 100.0]})).collect::<Vec<_>>());
                 }
                 v
             })

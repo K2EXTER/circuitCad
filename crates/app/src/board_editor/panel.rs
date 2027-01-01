@@ -303,16 +303,12 @@ impl BoardEditor {
                 }
                 self.requirements_check(ui);
                 self.requirements_table(ui, &sch.sch.requirements);
-                let mut jump = None;
+                let mut ask = accept_ui::FindingAsk::default();
                 for v in &self.violations {
-                    if ui.link(format!("({:.1}, {:.1}) {}", v.at.x, v.at.y, i18n::tr_dyn(&v.message))).clicked() {
-                        jump = Some(v.at);
-                    }
+                    accept_ui::finding_row(ui, v, &mut ask);
                 }
-                if let Some(at) = jump {
-                    self.pan = Vec2::new(at.x as f32, at.y as f32);
-                    self.zoom = self.zoom.max(25.0);
-                }
+                self.answer_finding(ask);
+                self.accepted_list(ui);
                 ui.separator();
                 self.panel_maps(ui);
                 self.panel_heat(ui);
@@ -788,6 +784,8 @@ impl BoardEditor {
                 let r = ui.add(egui::DragValue::new(&mut c).speed(0.05).range(0.1..=2.0).prefix(i18n::tr("隙間 ")).suffix(" mm")).on_hover_text(i18n::tr("このゾーンと、ほかのネットの間をあける距離"));
                 let mut th = self.board.zones[i].thermal;
                 let rt = ui.checkbox(&mut th, i18n::tr("サーマルリリーフ")).on_hover_text(i18n::tr("スルーホールのパッドを、細い十字の足でゾーンにつなぎます (はんだ付けしやすくなります)"));
+                let mut small = self.board.zones[i].thermal_small;
+                let rs = ui.checkbox(&mut small, i18n::tr("小さなチップも細い足でつなぐ")).on_hover_text(i18n::tr("0805 までの抵抗・コンデンサなどのパッドも、細い十字の足でゾーンにつなぎます。左右のパッドが同じ速さで温まるので、リフローで部品が立ちにくく、手はんだでも付けやすくなります。大きな電流の流れるチップ (電流を測る抵抗など) では外します"));
                 // the shapes of the pour: what each one does, how many corners and arcs it has; one can be turned round (add / take away) or deleted
                 let mut flip: Option<usize> = None;
                 let mut remove: Option<usize> = None;
@@ -846,7 +844,7 @@ impl BoardEditor {
                     self.selected = Some(Item::Zone(at));
                     return;
                 }
-                if net != before || r.drag_started() || r.gained_focus() || rt.changed() {
+                if net != before || r.drag_started() || r.gained_focus() || rt.changed() || rs.changed() {
                     self.checkpoint();
                 }
                 let z = &mut self.board.zones[i];
@@ -855,6 +853,7 @@ impl BoardEditor {
                     z.clearance = c;
                 }
                 z.thermal = th;
+                z.thermal_small = small;
             }
             Item::Part(i) if i < self.board.parts.len() => {
                 let p = &self.board.parts[i];

@@ -624,6 +624,12 @@ fn build_grid(board: &Board, opt: &RouteOptions, nets: &mut Vec<String>) -> Opti
             grid.mark(l, &geo, -1, t_need, v_need);
         }
     }
+    // no via with too little board between its hole and another one, whatever the net (`drc::hole_gap_checks`)
+    let bit = opt.via_drill / 2.0;
+    for (a, b, r, via) in crate::drc::hole_shapes(board) {
+        let gap = if via { board.rules.via_hole_gap } else { board.rules.pad_hole_gap };
+        grid.mark_no_via(&Geo::Cap { a, b, r }, bit + gap);
+    }
     if let Some((follow, d0)) = &opt.follow {
         grid.near = vec![vec![false; nx * ny]; nl];
         let (lo_d, hi_d) = (d0 - g * 0.6, d0 + g * 0.6);

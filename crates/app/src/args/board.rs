@@ -41,6 +41,10 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     if a.has("--drc") {
         app.board_ed.run_drc();
     }
+    // --drc-accept: after --drc, the window that accepts the first finding
+    if a.has("--drc-accept") {
+        app.board_ed.ask_accept_first();
+    }
     // --net-window NET [TAB]: the net's settings window, on the tab 0 (width), 1 (impedance), 2 (rules) or 3 (finish)
     if let Some(i) = a.pos("--net-window")
         && let Some(net) = a.get(i + 1)

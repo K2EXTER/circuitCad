@@ -78,6 +78,8 @@ impl BoardEditor {
             (i18n::tr("銅から基板の端まで"), mm(r.edge_clearance), "—".into()),
             (i18n::tr("ビアの穴"), mm(r.min_drill), least(&mut b.vias.iter().map(|v| v.drill))),
             (i18n::tr("ビアの銅の輪"), mm(r.min_annular_ring), least(&mut b.vias.iter().map(|v| (v.diameter - v.drill) / 2.0))),
+            (i18n::tr("ビアの穴どうしの間"), mm(r.via_hole_gap), "—".into()),
+            (i18n::tr("部品の穴・ネジ穴との間"), mm(r.pad_hole_gap), "—".into()),
         ];
         html += &format!("<h3>{}</h3>", escape(i18n::tr("設計ルール")));
         html += &table(&[i18n::tr("項目"), i18n::tr("ルールの下限"), i18n::tr("この基板でいちばん小さい所")], &rows.map(|(a, b, c)| vec![escape(a), escape(&b), escape(&c)]));
@@ -197,7 +199,12 @@ impl BoardEditor {
         if n > LISTED {
             rows.push(escape(&i18n::trf!("ほか {} 件", n - LISTED)));
         }
-        Body::from(format!("<p>{head}</p>{}", if rows.is_empty() { String::new() } else { list(&rows) })).says(Some(n == 0), words)
+        let mut html = format!("<p>{head}</p>{}", if rows.is_empty() { String::new() } else { list(&rows) });
+        if !self.board.accepted.is_empty() {
+            let kept: Vec<String> = self.board.accepted.iter().map(|a| escape(&i18n::trf!("{} — 理由: {}", i18n::tr_dyn(&a.message), a.note))).collect();
+            html += &format!("<h3>{}</h3>{}", escape(i18n::tr("承知した指摘")), list(&kept));
+        }
+        Body::from(html).says(Some(n == 0), words)
     }
 
     fn report_heat(&self) -> Option<Body> {

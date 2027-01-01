@@ -36,7 +36,7 @@ impl BoardEditor {
         self.violations.retain(|v| !v.message.contains(MARK));
         match &r {
             Ok(rep) => {
-                self.violations.extend(pcb_core::creepage::violations(rep, &s));
+                self.violations.extend(pcb_core::drc::split_accepted(&self.board, pcb_core::creepage::violations(rep, &s)).0);
                 self.status = i18n::trf!("沿面距離: {} 組を測り、{} か所が短い ({})", rep.pairs_checked, rep.findings.len(), s.label());
             }
             Err(e) => self.status = i18n::trf!("沿面距離: {e}"),

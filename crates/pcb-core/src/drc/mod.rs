@@ -8,30 +8,36 @@ use crate::geom::inside_polygon;
 use crate::model::*;
 use std::collections::HashMap;
 
+mod accept;
 mod acute;
 mod area;
 mod bodies;
 mod connectivity;
 mod decoupling;
 pub(crate) mod geo;
+mod holes;
 mod patch;
 mod path;
 mod pour;
+mod reflow;
 mod silk;
 mod slit;
 #[cfg(test)]
 mod tests;
 mod thermal;
 
+pub use accept::*;
 pub use acute::*;
 pub use area::*;
 pub use bodies::*;
 pub use connectivity::*;
 pub use decoupling::*;
 pub use geo::*;
+pub use holes::*;
 pub use patch::*;
 pub use path::*;
 pub use pour::*;
+pub use reflow::*;
 pub use silk::*;
 pub use slit::*;
 pub use thermal::*;
@@ -106,6 +112,8 @@ pub fn check(board: &Board) -> Vec<Violation> {
             out.push(v("取り付け穴が基板の外にあります。基板の内側に動かすか、外形を広げましょう".into(), h.pos));
         }
     }
+
+    out.extend(hole_gap_checks(board));
 
     for z in &board.zones {
         if !z.has_area() {
@@ -248,6 +256,7 @@ pub fn violations_of_items(board: &Board, changed_tracks: &[usize], changed_vias
             n += 1;
         }
     }
+    n += holes::via_hole_findings(board, changed_vias);
     let items = copper_items(board);
     let first_via = conn.n_tracks + conn.n_pads;
     let mut is_new = vec![false; items.len()];

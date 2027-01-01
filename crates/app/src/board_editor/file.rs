@@ -144,7 +144,7 @@ impl BoardEditor {
     }
 
     pub fn export(&mut self) {
-        self.violations = drc::check_final(&self.board);
+        self.violations = drc::split_accepted(&self.board, drc::check_final(&self.board)).0;
         if !self.violations.is_empty() {
             self.status = format!("DRC違反が{}件あります。修正してから書き出してください", self.violations.len());
             return;

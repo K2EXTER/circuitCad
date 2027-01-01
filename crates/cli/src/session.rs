@@ -253,6 +253,7 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
   board route [net=NAME] [lead=MM] [bridge=0]   (neighbouring pads of one part and net, e.g. two LX pins, are strapped into one piece first; bridge=0 leaves that out)
                                          when connections stay open the nets settle among themselves who gives way (negotiate=0: not)
   board drc
+  board accept WORDS reason=\"...\" [at=x,y] [fab=ID] | board accept clear [WORDS] | board accept   findings that may stay, each with its reason: they leave the lists and counts of board drc and board check until they change
   board status
   board currents [tran] [from=F] [widen]  take the net currents (DC point, or with tran the RMS of the settled part of the last tran), show the track width each needs, optionally thicken thin tracks
   board thermal                         thermal vias in the heat pads that lack them (QFN / ESOP exposed pads): a grid of 0.3 mm vias inside the pad;
@@ -270,7 +271,7 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
   board track add x1,y1 x2,y2 ... [layer=top] [width=0.25] [net=NAME]   lay a track through the points; with net= it is taken back unless it ends on that net (a short or a floating track is refused)
   board track remove net=NAME [layer=top] [vias=1] | rect=x0,y0,x1,y1 | index=N
   board via add x,y [net=NAME] [dia=0.6] [drill=0.3] / board via remove x,y [r=0.3]
-  board zones [merge|bake]              the pours as lists of shapes that add and shapes that take away; merge joins overlapping pours of a net, bake turns the shapes into final corners
+  board zones [merge|bake] [small=1|0]              the pours as lists of shapes that add and shapes that take away; merge joins overlapping pours of a net, bake turns the shapes into final corners
   board keepout layer=inner1 [net=NET] rect=x0,y0,x1,y1 | circle=x,y,r | pad=J3E,J3F [margin=1.0]   a hole in the pours of a layer (clear: board keepout clear layer=...)
   board guard net=A guard=GRDA          guard tracks on both sides of a sense net's top tracks; board copper net=DRN rect=... patches of copper; board nudge moves small parts to open a route; board layers 4; board class ...
   board save FILE.pcbjson / board open FILE.pcbjson

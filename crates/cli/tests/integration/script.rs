@@ -3695,3 +3695,16 @@ fn a_part_that_is_not_fitted_is_left_out_everywhere_but_on_the_copper() {
     let (a, ok) = run("new\nadd R 1k as=R1\ndnp R9\n");
     assert!(!ok && a.last().unwrap()["error"].as_str().unwrap().contains("R9"));
 }
+
+/// A finding that may stay leaves the lists and counts of both checks, with its reason, and comes back on `clear`.
+#[test]
+fn an_accepted_finding_leaves_the_checks_until_it_is_taken_back() {
+    let (a, ok) = run("new\nadd R 1k as=R1\nboard new 20 20\nboard via add 10,10\nboard via add 10.5,10\nboard drc\nboard accept ビアの穴 \"reason=試作\"\nboard drc\nboard check\nboard accept clear\nboard drc\n");
+    assert!(ok, "{a:?}");
+    let n = |k: usize| a[k]["violations"].as_u64().unwrap();
+    assert_eq!((n(5), n(7), n(10)), (1, 0, 1), "{a:?}");
+    assert_eq!((a[6]["accepted"][0]["reason"].as_str(), a[9]["changed"].as_u64()), (Some("試作"), Some(1)));
+    assert!(a[8]["list"].as_array().unwrap().iter().any(|c| c["title"].as_str().unwrap().contains("承知した指摘が 1 件")), "{}", a[8]);
+    let (a, ok) = run("new\nboard new 20 20\nboard accept ビア\n");
+    assert!(!ok && a.last().unwrap()["error"].as_str().unwrap().contains("reason"));
+}

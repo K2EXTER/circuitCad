@@ -261,6 +261,8 @@ impl BoardEditor {
         let mut make_preview = false;
         let mut repaint = false;
         let mut redraw_silk = false;
+        let mut tie_small = false;
+        let mut ask = accept_ui::FindingAsk::default();
         let mut print_check: Option<Side> = None;
         egui::Window::new(i18n::tr("発注の準備")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(560.0).default_height(700.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             // the fab: every tab depends on it, so it stays above them
@@ -380,6 +382,18 @@ impl BoardEditor {
                             {
                                 redraw_silk = true;
                             }
+                            if c.title.starts_with(fab::TOMBSTONE_TITLE)
+                                && ui.button(i18n::tr("小さなチップを細い足でつなぐ")).on_hover_text(i18n::tr("全部のベタで「小さなチップも細い足でつなぐ」を入れます。0805 までのチップのパッドが、ベタに細い十字の足でつながります。配線は変わりません")).clicked()
+                            {
+                                tie_small = true;
+                            }
+                            if !c.findings.is_empty() {
+                                egui::CollapsingHeader::new(i18n::trf!("1 件ずつ見る ({})", c.findings.len())).id_salt(("findings", &c.title)).show(ui, |ui| {
+                                    for x in &c.findings {
+                                        accept_ui::finding_row(ui, x, &mut ask);
+                                    }
+                                });
+                            }
                             if c.title == fab::PRINT_CHECK_TITLE {
                                 ui.horizontal(|ui| {
                                     for (label, side) in [("原寸の図を保存 (表)…", Side::Top), ("裏…", Side::Bottom)] {
@@ -485,9 +499,16 @@ impl BoardEditor {
             self.status = format!("{n} 個の部品のシルクを作り直しました: {}", stale.join(", "));
             run = true;
         }
+        if tie_small {
+            self.checkpoint();
+            self.board.zones.iter_mut().for_each(|z| z.thermal_small = true);
+            self.status = i18n::tr("全部のベタで、小さなチップを細い足でつなぎました").to_string();
+            run = true;
+        }
         if run {
             self.run_checks();
         }
+        self.answer_finding(ask);
         if let Some(f) = apply {
             self.apply_fab(f);
             self.run_checks();

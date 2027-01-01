@@ -34,4 +34,5 @@
 窓	設定	設定の窓	--settings
 学習	レッスン	分圧のレッスンと動作点	--lesson divider --dc
 基板	発注の準備 (ペースト)	出来上がりの絵にはんだペーストを重ねる	docs/examples/dnp_stencil.ccproj --order 2 --order-paste
+基板	指摘を承知する	DRC の指摘を、理由を書いて一覧から外す窓	docs/examples/soldering_checks.ccproj --drc --drc-accept
 基板	前の版とくらべる	足した・消した・変えた所を基板に重ねる	docs/examples/class_gaps.ccproj --drc --compare docs/examples/class_gaps_v1.ccproj board

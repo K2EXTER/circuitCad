@@ -28,7 +28,7 @@ fn board_key(b: &pcb_core::Board) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     pcb_core::zonefill::geometry_key(b).hash(&mut h);
     // the finish too: the check looks at the copper as it will be made
-    format!("{:?}{:?}{:?}{:?}{:?}{:?}", b.rules, b.net_classes, b.outline, b.silk.len(), b.finish, b.finish_exclude).hash(&mut h);
+    format!("{:?}{:?}{:?}{:?}{:?}{:?}{:?}", b.accepted, b.rules, b.net_classes, b.outline, b.silk.len(), b.finish, b.finish_exclude).hash(&mut h);
     h.finish()
 }
 
@@ -49,7 +49,7 @@ pub fn live_check(board: &pcb_core::Board) -> Vec<Violation> {
         .collect();
     // the copper as it will be made (with the finish: track ends cut back to the pads, corners rounded ...), as "DRC を実行" and
     // the order check see it; the board as drawn showed gaps the finish takes away (a wide track's round end past a narrow pad)
-    let mut found = drc::check_final(board);
+    let mut found = drc::split_accepted(board, drc::check_final(board)).0;
     found.retain(|v| !parked.iter().any(|(p, r)| p.dist(v.at) <= r + 1e-6));
     found
 }

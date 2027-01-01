@@ -353,8 +353,14 @@ impl BoardEditor {
         self.violations.extend(drc::slit_checks(&self.board));
         // the yellow lines count as findings too (a ground pad or via a cut pour leaves out is on them)
         self.violations.extend(pcb_core::ratsnest::open_violations(&self.board));
+        self.violations.extend(drc::via_in_pad_checks(&self.board));
+        let (open, kept) = drc::split_accepted(&self.board, std::mem::take(&mut self.violations));
+        self.violations = open;
         self.drc_ran = true;
         self.status = format!("DRC: 違反 {} 件", self.violations.len());
+        if !kept.is_empty() {
+            self.status += &format!(" (ほかに、承知した指摘 {} 件)", kept.len());
+        }
     }
 }
 

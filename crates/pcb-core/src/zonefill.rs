@@ -631,6 +631,34 @@ fn raw_fill(board: &Board, zone: &Zone, conn: &Connectivity) -> Vec<FillShape> {
     fill
 }
 
+/// What the pour gives up round the pads of small chips of its own net (`Zone::thermal_small`): a ring as wide as the pour's thermal gap,
+/// but for four spokes, so that the pad warms up as fast as the chip's other one. A pad that would keep fewer than two of its spokes
+/// (the rest end in the clearance of something else, `cuts`) stays solid.
+fn small_pad_reliefs(board: &Board, zone: &Zone, region: &[FillShape], cuts: &[Path], mine: impl Fn(usize) -> bool) -> Vec<Path> {
+    let mut out = vec![];
+    for j in crate::drc::small_chips(board).into_iter().flat_map(|c| [c.1, c.2]).filter(|&j| board.pads[j].side == zone.side && mine(j)) {
+        let p = &board.pads[j];
+        let (w, h) = p.shape.size();
+        // (on a tiny pad four full spokes would be most of its edge)
+        let spoke = zone.spoke_width.min(0.2 * (w + h)).max(board.rules.min_track_width + 0.01);
+        let reach = zone.thermal_gap + 0.05;
+        let open = [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)]
+            .iter()
+            .filter(|(dx, dy)| {
+                let end = Point::new(p.pos.x + dx * (w / 2.0 + reach + 0.1), p.pos.y + dy * (h / 2.0 + reach + 0.1));
+                region.iter().any(|s| inside_shape(s, end)) && !cuts.iter().any(|c| crate::geom::inside_polygon(&to_points(c), end))
+            })
+            .count();
+        if open < 2 {
+            continue;
+        }
+        let ring: Vec<Path> = vec![pad_path(p.pos, p.shape, zone.thermal_gap)];
+        let keep: Vec<Path> = vec![pad_path(p.pos, p.shape, 0.0), rounded_rect(p.pos, w / 2.0 + reach, spoke / 2.0, 0.0), rounded_rect(p.pos, spoke / 2.0, h / 2.0 + reach, 0.0)];
+        out.extend(ring.overlay(&keep, OverlayRule::Difference, FillRule::NonZero).into_iter().filter_map(|s| s.into_iter().next()));
+    }
+    out
+}
+
 fn raw_fill_uncached(board: &Board, zone: &Zone, conn: &Connectivity) -> Vec<FillShape> {
     let region = zone.region();
     if region.is_empty() {
@@ -698,6 +726,10 @@ fn raw_fill_uncached(board: &Board, zone: &Zone, conn: &Connectivity) -> Vec<Fil
                 }
             }
         }
+    }
+    if zone.thermal_small {
+        let rings = small_pad_reliefs(board, zone, &region, &cuts, |j| same(conn.pad_net(j)));
+        cuts.extend(rings);
     }
     let n = board.outline.len();
     let edge = c.max(board.rules.edge_clearance);
@@ -888,6 +920,13 @@ pub fn geometry_key(board: &Board) -> u64 {
         z.net.hash(&mut h);
         z.side.hash(&mut h);
         z.thermal.hash(&mut h);
+        if z.thermal_small {
+            // (which pads belong to a small chip, too)
+            true.hash(&mut h);
+            f(&mut h, z.thermal_gap);
+            f(&mut h, z.spoke_width);
+            board.pads.iter().for_each(|p| p.refdes.hash(&mut h));
+        }
         z.remove_islands.hash(&mut h);
         f(&mut h, z.clearance);
         for zs in &z.shapes {

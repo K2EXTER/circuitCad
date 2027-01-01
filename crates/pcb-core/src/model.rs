@@ -450,6 +450,9 @@ pub struct Zone {
     pub clearance: f64,
     /// Connect through-hole pads of the zone's net with four spokes instead of solid copper.
     pub thermal: bool,
+    /// The same for the pads of small chips (0805 and smaller): both pads warm up alike in the oven (`drc::tombstone_checks`), and a
+    /// soldering iron gets them hot. On for a new pour; a file without it keeps the solid copper it was made with.
+    pub thermal_small: bool,
     pub thermal_gap: f64,
     pub spoke_width: f64,
     /// Not used any more: the pieces of a pour that touch no pad, via or track of its net (islands) are always left out. Kept so that the
@@ -472,6 +475,8 @@ struct ZoneFile {
     clearance: f64,
     #[serde(default = "default_true")]
     thermal: bool,
+    #[serde(default)]
+    thermal_small: bool,
     #[serde(default = "default_thermal_gap")]
     thermal_gap: f64,
     #[serde(default = "default_spoke")]
@@ -487,7 +492,7 @@ impl From<ZoneFile> for Zone {
             shapes.push(ZoneShape { shape: crate::shape::Shape::from_points(&f.polygon), op: ShapeOp::Add });
             shapes.extend(f.holes.iter().filter(|h| h.len() >= 3).map(|h| ZoneShape { shape: crate::shape::Shape::from_points(h), op: ShapeOp::Sub }));
         }
-        Zone { net: f.net, side: f.side, shapes, clearance: f.clearance, thermal: f.thermal, thermal_gap: f.thermal_gap, spoke_width: f.spoke_width, remove_islands: f.remove_islands }
+        Zone { net: f.net, side: f.side, shapes, clearance: f.clearance, thermal: f.thermal, thermal_small: f.thermal_small, thermal_gap: f.thermal_gap, spoke_width: f.spoke_width, remove_islands: f.remove_islands }
     }
 }
 
@@ -505,6 +510,7 @@ impl Zone {
             shapes: vec![ZoneShape { shape, op: ShapeOp::Add }],
             clearance: default_zone_clearance(),
             thermal: true,
+            thermal_small: true,
             thermal_gap: default_thermal_gap(),
             spoke_width: default_spoke(),
             remove_islands: false,
@@ -785,6 +791,9 @@ pub struct Rules {
     pub edge_clearance: f64,
     pub min_drill: f64,
     pub min_annular_ring: f64,
+    /// The board left between two holes, wall to wall (mm): between two vias, and where one of them is a component's or a screw hole.
+    pub via_hole_gap: f64,
+    pub pad_hole_gap: f64,
     pub mask_expansion: f64,
     pub outline_width: f64,
     /// The thinnest silk line the fab prints (mm): silk lines, and the strokes of texts, are never drawn thinner.
@@ -807,6 +816,8 @@ impl Default for Rules {
             edge_clearance: 0.3,
             min_drill: 0.3,
             min_annular_ring: 0.13,
+            via_hole_gap: 0.28,
+            pad_hole_gap: 0.45,
             mask_expansion: 0.05,
             outline_width: 0.1,
             min_silk_width: crate::drc::MIN_SILK_WIDTH,
@@ -889,6 +900,9 @@ pub struct Board {
     /// The findings of the table's check that the designer accepted, each with the reason (`requirements::check` lists them apart).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub waivers: Vec<design_spec::Waiver>,
+    /// Findings of the DRC and of the check before ordering that the designer accepted, each with the reason (`drc::split_accepted`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub accepted: Vec<crate::drc::Accepted>,
     /// Review notes (付箋) on the board, in mm (`design_spec::Note`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notes: Vec<design_spec::Note>,
@@ -1125,6 +1139,7 @@ impl Board {
             keep_apart: vec![],
             bypass: vec![],
             waivers: vec![],
+            accepted: vec![],
             notes: vec![],
             measures: vec![],
             stackup: Default::default(),
