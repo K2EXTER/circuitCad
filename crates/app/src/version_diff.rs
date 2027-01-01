@@ -13,6 +13,56 @@ pub const CAME: egui::Color32 = egui::Color32::from_rgb(90, 255, 120);
 pub const GONE: egui::Color32 = egui::Color32::from_rgb(235, 90, 255);
 pub const CHANGED: egui::Color32 = egui::Color32::from_rgb(255, 210, 60);
 
+/// The same three for words in the window: deeper on a light panel, where the marks' own colours can't be read.
+fn word_colors() -> [egui::Color32; 3] {
+    if crate::theme::is_light() {
+        [egui::Color32::from_rgb(20, 115, 45), egui::Color32::from_rgb(150, 30, 175), egui::Color32::from_rgb(145, 90, 0)]
+    } else {
+        [CAME, GONE, CHANGED]
+    }
+}
+
+/// The amounts in a text, as byte ranges, and whether each came (+) or went (−): "+16.2 mm", "−2". Looked for from `from` on.
+fn amounts(text: &str, from: usize) -> Vec<(std::ops::Range<usize>, bool)> {
+    let mut v = vec![];
+    for (k, c) in text.char_indices().filter(|(k, c)| *k >= from && matches!(c, '+' | '−')) {
+        let digits = k + c.len_utf8();
+        let n = text[digits..].find(|c: char| !c.is_ascii_digit() && c != '.').unwrap_or(text.len() - digits);
+        if n > 0 {
+            let end = digits + n;
+            v.push((k..end + if text[end..].starts_with(" mm") { 3 } else { 0 }, c == '+'));
+        }
+    }
+    v
+}
+
+/// A line of the list: its sign in colour, then the words, with what came and went in them in colour too (`amounts_after`: the name
+/// the text begins with, when it has amounts).
+fn line(ui: &egui::Ui, sign: char, text: &str, amounts_after: Option<&str>) -> egui::text::LayoutJob {
+    let [came, gone, changed] = word_colors();
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    let mut job = egui::text::LayoutJob::default();
+    let mut put = |s: &str, color| job.append(s, 0.0, egui::TextFormat::simple(font.clone(), color));
+    let (shape, color) = match sign {
+        '+' => ("＋ ", came),
+        '-' => ("－ ", gone),
+        _ => ("～ ", changed),
+    };
+    put(shape, color);
+    // the rest takes the colour of the button
+    let plain = egui::Color32::PLACEHOLDER;
+    let mut at = 0;
+    if let Some(name) = amounts_after {
+        for (r, plus) in amounts(text, if text.starts_with(name) { name.len() } else { 0 }) {
+            put(&text[at..r.start], plain);
+            put(&text[r.clone()], if plus { came } else { gone });
+            at = r.end;
+        }
+    }
+    put(&text[at..], plain);
+    job
+}
+
 /// The places of the changes in three: only in the older version, only in the newer one, and in both (changed where it is).
 fn sorted<'a, M: Clone + PartialEq + 'a>(changes: impl Iterator<Item = (&'a Vec<M>, &'a Vec<M>)>) -> (Vec<M>, Vec<M>, Vec<M>) {
     let (mut gone, mut came, mut same) = (vec![], vec![], vec![]);
@@ -242,7 +292,7 @@ impl App {
                 return;
             }
             egui::ScrollArea::vertical().id_salt(("version_list", board)).max_height(height).auto_shrink([false, true]).show(ui, |ui| {
-                let mut row = |ui: &mut egui::Ui, k: usize, text: &str, place: bool| {
+                let mut row = |ui: &mut egui::Ui, k: usize, text: egui::text::LayoutJob, place: bool| {
                     let r = ui.add(egui::Button::new(text).frame(false).wrap()).on_hover_text(i18n::tr(if place { "クリックで、その場所へ移ります" } else { "図の上の場所のない変更です" }));
                     if r.hovered() {
                         lit = Some(k);
@@ -253,7 +303,8 @@ impl App {
                 };
                 if board {
                     for (k, c) in w.board.iter().enumerate() {
-                        row(ui, k, &i18n::tr_dyn(&c.text()), c.at().is_some());
+                        let text = line(ui, c.sign(), &i18n::tr_dyn(&c.text()), c.amounts_after());
+                        row(ui, k, text, c.at().is_some());
                     }
                     return;
                 }
@@ -265,7 +316,8 @@ impl App {
                     ui.add_space(crate::theme::SPACE_S);
                     crate::widgets::heading_inline(ui, title);
                     for (k, c) in of {
-                        row(ui, k, &i18n::tr_dyn(&c.text()), !c.old.is_empty() || !c.new.is_empty());
+                        let text = line(ui, c.sign(), &i18n::tr_dyn(&c.text()), None);
+                        row(ui, k, text, !c.old.is_empty() || !c.new.is_empty());
                     }
                 }
             });
@@ -324,6 +376,13 @@ mod tests {
 
     fn sample(name: &str) -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples").join(name)
+    }
+
+    #[test]
+    fn the_amounts_in_a_line_are_found_and_the_name_of_a_net_is_not_one() {
+        let text = "+5V: 配線 +16.2 mm −17.9 mm、ビア +2 個";
+        let found: Vec<_> = amounts(text, "+5V".len()).into_iter().map(|(r, plus)| (&text[r], plus)).collect();
+        assert_eq!(found, [("+16.2 mm", true), ("−17.9 mm", false), ("+2", true)]);
     }
 
     #[test]

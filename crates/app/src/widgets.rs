@@ -430,7 +430,7 @@ fn segment_buttons(ui: &mut egui::Ui, items: &[(Option<crate::icons::Icon>, &str
             if last == 0 {
                 ui.painter().vline(rect.max.x - 0.5, rect.y_range().shrink(4.0), egui::Stroke::new(1.0, widgets.noninteractive.bg_stroke.color));
             }
-            let colour = if chosen { ui.visuals().strong_text_color() } else if *enabled { ui.style().interact(&resp).text_color() } else { widgets.noninteractive.text_color().gamma_multiply(0.5) };
+            let colour = if chosen { ui.visuals().selection.stroke.color } else if *enabled { ui.style().interact(&resp).text_color() } else { widgets.noninteractive.text_color().gamma_multiply(0.5) };
             // a label longer than its cell (English is often longer than the Japanese it was sized for) first gets a size or two
             // smaller (never a size at which this font loses its thin minus: `theme::readable_size`), then is cut with "…"
             let text = i18n::tr_dyn(label);
@@ -530,7 +530,7 @@ fn tab_row<T: PartialEq + Copy>(ui: &mut egui::Ui, current: &mut T, tabs: &[(T, 
             let selected = *current == value;
             let text = egui::RichText::new(i18n::tr_dyn(label)).size(14.0);
             let (text, fill) = if selected {
-                (text.strong().color(ui.visuals().strong_text_color()), ui.visuals().selection.bg_fill)
+                (text.strong().color(ui.visuals().selection.stroke.color), ui.visuals().selection.bg_fill)
             } else {
                 (text, ui.visuals().widgets.inactive.weak_bg_fill)
             };

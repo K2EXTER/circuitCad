@@ -75,6 +75,24 @@ impl Change {
         self.new.first().or(self.old.first()).map(Mark::at)
     }
 
+    /// '+' something came, '-' something went, '~' something is different.
+    pub fn sign(&self) -> char {
+        match &self.what {
+            What::PartAdded { .. } | What::Pour { how: How::Added, .. } => '+',
+            What::PartRemoved { .. } | What::Pour { how: How::Removed, .. } => '-',
+            _ => '~',
+        }
+    }
+
+    /// Does the text give amounts that came and went ("+3 −1")? Then the name it begins with, which may look like one ("+5V").
+    pub fn amounts_after(&self) -> Option<&str> {
+        match &self.what {
+            What::Copper { net, .. } => Some(net),
+            What::Holes { .. } | What::Silk { .. } => Some(""),
+            _ => None,
+        }
+    }
+
     pub fn text(&self) -> String {
         let r = &self.refdes;
         let or_none = |s: &String| if s.is_empty() { "なし".to_string() } else { s.clone() };
@@ -105,8 +123,9 @@ impl Change {
             What::PadNet { pin, from, to } => format!("{r} の {pin} ピンのネット {} → {}", or_none(from), or_none(to)),
             What::Copper { net, added, removed, vias_added, vias_removed } => {
                 let mut v = vec![];
-                if *added > SAME || *removed > SAME {
-                    v.push(format!("配線 +{added:.1} mm −{removed:.1} mm"));
+                let lengths: Vec<String> = [('+', *added), ('−', *removed)].iter().filter(|(_, l)| *l > SAME).map(|(s, l)| format!("{s}{l:.1} mm")).collect();
+                if !lengths.is_empty() {
+                    v.push(format!("配線 {}", lengths.join(" ")));
                 }
                 if vias_added + vias_removed > 0 {
                     v.push(format!("ビア {} 個", counts(*vias_added, *vias_removed)));

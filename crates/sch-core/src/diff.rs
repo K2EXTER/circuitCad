@@ -49,6 +49,15 @@ impl Change {
         !matches!(self.what, What::Moved | What::Drawing { .. } | What::Table(_))
     }
 
+    /// '+' something came, '-' something went, '~' something is different.
+    pub fn sign(&self) -> char {
+        match &self.what {
+            What::PartAdded { .. } => '+',
+            What::PartRemoved { .. } => '-',
+            _ => '~',
+        }
+    }
+
     pub fn text(&self) -> String {
         let r = &self.refdes;
         let or_none = |s: &String| if s.is_empty() { "なし".to_string() } else { s.clone() };
@@ -65,6 +74,8 @@ impl Change {
             What::Moved => format!("{r} を動かした"),
             What::Pin { pin, from, to } => format!("{r} の {pin} ピンのつながり: {from} → {to}"),
             What::NetRenamed { from, to } => format!("ネットの名前 {from} → {to}"),
+            What::Drawing { added, removed: 0 } => format!("線・ラベル・電源の記号: {added} か所を描いた"),
+            What::Drawing { added: 0, removed } => format!("線・ラベル・電源の記号: {removed} か所を消した"),
             What::Drawing { added, removed } => format!("線・ラベル・電源の記号: {added} か所を描き、{removed} か所を消した"),
             What::Table(name) => format!("{name}が変わった"),
         }
