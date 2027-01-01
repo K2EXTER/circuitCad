@@ -235,7 +235,7 @@ mod tests {
         assert!(!pcb_core::drc::check_final(&tight).is_empty());
         let ctx = egui::Context::default();
         let mut name = "高電圧".to_string();
-        let mut frame = |name: &mut String, events: Vec<egui::Event>| {
+        let frame = |name: &mut String, events: Vec<egui::Event>| {
             let mut got = None;
             let mut at = egui::Rect::NOTHING;
             let mut out = ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| {

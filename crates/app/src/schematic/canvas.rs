@@ -104,6 +104,7 @@ impl SchEditor {
         self.draw_readings(&painter, rect);
         self.draw_currents(&painter, rect);
         self.draw_problems(&painter, rect);
+        self.draw_version_marks(&painter, rect);
         self.draw_noise_overlay(&painter, rect);
         self.volt_legend(ui, rect);
         self.stale_band(ui, rect);

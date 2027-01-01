@@ -33,3 +33,4 @@
 窓	コマンドパレット	Ctrl+K のパレット	--palette
 窓	設定	設定の窓	--settings
 学習	レッスン	分圧のレッスンと動作点	--lesson divider --dc
+基板	前の版とくらべる	足した・消した・変えた所を基板に重ねる	docs/examples/class_gaps.ccproj --drc --compare docs/examples/class_gaps_v1.ccproj board

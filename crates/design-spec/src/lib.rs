@@ -4,6 +4,7 @@
 //! say them, so the same sentences can be read back from the file.
 
 pub mod netnames;
+pub mod spans;
 mod rename;
 pub use rename::rename_words;
 

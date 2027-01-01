@@ -104,6 +104,13 @@ impl<'a> Args<'a> {
 /// `--pdf file.pdf` / `--svg file.svg`: the shown sheet as a one-page PDF or an SVG picture, then quit (after the other options, so
 /// `--dc` figures are in it).
 fn export_sheet(app: &mut App, a: &Args) {
+    // --compare OLD [board]  (the open circuit and board against an older file; `board`: with the board's tab)
+    if let Some(f) = a.val("--compare") {
+        app.compare_with_file(std::path::Path::new(f));
+        if a.has("board") {
+            app.mode = Mode::Board;
+        }
+    }
     // --report-window  (the report's window, for a screenshot)
     if a.has("--report-window") {
         app.open_report();

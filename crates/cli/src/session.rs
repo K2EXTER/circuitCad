@@ -96,6 +96,10 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
                                         PDF in it): self-resonance, ESR, DC bias at 25/50/100 % of the rating and its fit;
                                         'store' writes the E6 rows into the series' table (crates/part-lib/mlccs/)
  Several boards in one project
+  diff OLD NEW [drawing=0]              two versions compared, in words: the parts, values and connections of the schematics (.schjson), the
+                                        parts, copper, pours and rules of the boards (.pcbjson), or both (.ccproj). `now` = the
+                                        session's own. drawing=0 leaves out what is only drawn otherwise. From the shell
+                                        `ccad diff OLD NEW` prints lines: git difftool -y -x 'ccad diff' HEAD~1 -- board.ccproj
   project new FILE.ccproj               an empty project of several boards (written again if it is there)
   project add FILE.ccproj NAME [SCH.schjson] [board=B.pcbjson] [copies=N]
                                         a board into it: the session's circuit and board, or the files; a board of
@@ -563,6 +567,7 @@ impl Session {
             "mlcc" => self.mlcc(args),
             "shape" => self.shape(args),
             "project" => self.project(args),
+            "diff" => self.diff(args),
             "calc" => self.calc(args),
             "spec" => self.spec(args),
             "req" => self.req(args),

@@ -70,6 +70,14 @@
 - `checklist` `ratings` 定格の表 (行を足す・消す)
 - `trial` `vendor` `zchart` `preview`
 
+## 前の版とくらべる (`version_diff.rs`、2027-01-01、J14)
+
+- 計算: `sch_core::diff::diff(old, new)` と `pcb_core::diff::diff(old, new)` が `Change { refdes, what, old, new }` を返す。`text()` が言葉、`old`・`new` が図の上の場所 (`Mark`)。
+- 回路図: 部品は部品番号 (とユニット) で組にし、同じ場所に同じ種類と値で番号だけ違えば「部品番号が変わった」。ネットは名前でなく**ピンの集まり**で組にする (名前のない線の番号は 1 本引くたびに変わるため。共有するピンの多い順に 1 対 1)。組にならなかったネットに移ったピンだけを出す。`electrical()` が回路の変わるもの。
+- 基板: 配線は切れ目でなく銅として比べる (`design_spec::spans::uncovered`: 同じ層・同じ太さで同じ直線の上に重なる分を引く)。ネットごとに mm とビアの数。ベタは中身が同じものを先に外し、残りをネットと層で組にする。パッドは部品の中心からの距離の絶対値で比べるので、鏡写しに置き換わったパッドは見分けない。
+- 画面: 相手は保存してある版・git (`git log`・`git show` を呼ぶだけ。無ければその旨を出す)・ファイル。複数の基板のプロジェクトは、いま開いている基板と同じ名前のもの。くらべ直すのは `rev` が変わったときと、マウスかキーを離したとき (`rev` は編集の始めに進むため)。色は `CAME`・`GONE`・`CHANGED` (表の銅が赤なので、消した所は赤にしない)。
+- 起動引数 `--compare 前のファイル [board]` (基板のタブは `--drc` などと一緒に)。
+
 ## 設計の報告書 (`report/`、2026-12-26、候補 T5)
 
 - `report/mod.rs`: 文書 (`html`: 題名・図枠の版と日付・書き出した日時・ひとこと・目次・節) と窓 (`App::report_window`)。節 `Section { key, title, html, stale, how, verdict, tight }` は、回路図 `schematic/report.rs`・`report_more.rs` と基板 `board_editor/report.rs` の `report_sections` が作る。各関数は `Body` (中身と、まとめに出す言葉 `says`) を返し、計算が失敗したときは `Body::failed` で理由を書く (節を黙って消さない)。

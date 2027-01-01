@@ -24,6 +24,7 @@ pub mod creepage;
 pub mod current;
 pub mod diffpair;
 pub mod dimension;
+pub mod diff;
 pub mod drc;
 pub mod dxf;
 pub mod dxf_in;

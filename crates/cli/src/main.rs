@@ -5,7 +5,7 @@ use serde_json::Value;
 use session::Session;
 use std::io::Read;
 
-const USAGE: &str = "ccad [--lib DIR] [--keep-going] [--strict] <script-file | - | -c \"line\\nline\">\n  ccad [--lib DIR] [--strict] mcp     serve the commands as an MCP server on standard input/output\n  ccad help                           list the commands\n  '-' reads the script from standard input";
+const USAGE: &str = "ccad [--lib DIR] [--keep-going] [--strict] <script-file | - | -c \"line\\nline\">\n  ccad [--lib DIR] [--strict] mcp     serve the commands as an MCP server on standard input/output\n  ccad diff OLD NEW                   two versions of a schematic, a board or a project compared (git difftool -x \"ccad diff\")\n  ccad help                           list the commands\n  '-' reads the script from standard input";
 
 fn main() {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
@@ -21,6 +21,16 @@ fn main() {
             "--keep-going" => keep_going = true,
             "--strict" => strict = true,
             "mcp" if script.is_none() => serve_mcp = true,
+            "diff" if script.is_none() && args.len() == 2 => match cli::diffcmd::lines(&args[0], &args[1]) {
+                Ok(t) => {
+                    print!("{t}");
+                    return;
+                }
+                Err(e) => {
+                    eprintln!("{e}");
+                    std::process::exit(2);
+                }
+            },
             "-c" if !args.is_empty() => script = Some(args.remove(0).replace(r"\n", "\n")),
             "-" => {
                 let mut s = String::new();

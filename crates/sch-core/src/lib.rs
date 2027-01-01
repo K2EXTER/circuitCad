@@ -14,6 +14,7 @@ mod programming;
 mod requirements;
 mod hierarchy;
 pub mod child_sheet;
+pub mod diff;
 mod sheets;
 mod spice;
 mod pinkind;

@@ -57,6 +57,7 @@ mod settings_window;
 mod source_form;
 mod startup;
 mod style;
+mod version_diff;
 mod theme;
 mod tips;
 mod toolbar;
@@ -101,6 +102,8 @@ fn tab_colors(mode: Mode) -> (egui::Color32, egui::Color32) {
 struct App {
     /// "設計の報告書": what goes in, and the document (`report/`).
     report: report::ReportWindow,
+    /// "前の版とくらべる" (version_diff.rs).
+    versions: version_diff::VersionWindow,
     show_hints: bool,
     mode: Mode,
     sch: SchEditor,
@@ -380,7 +383,7 @@ impl App {
 
 impl Default for App {
     fn default() -> Self {
-        Self { color_practice: Default::default(), welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_tree: false, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, project_docs: (0, 0), boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, keep_session: false, inspector: Default::default(), window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default(), report: Default::default() }
+        Self { color_practice: Default::default(), welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_tree: false, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, project_docs: (0, 0), boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, keep_session: false, inspector: Default::default(), window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default(), report: Default::default(), versions: Default::default() }
     }
 }
 
@@ -775,6 +778,10 @@ impl App {
                         }
                         ui.close();
                     }
+                    if ui.button(i18n::tr("前の版とくらべる…")).on_hover_text(i18n::tr("保存してある版・git のコミット・別のファイルと、いまの回路図と基板を見くらべます。変わった所を一覧にして、図と基板に色で重ねます")).clicked() {
+                        self.open_versions();
+                        ui.close();
+                    }
                     if ui.button(i18n::tr("設計の報告書…")).on_hover_text(i18n::tr("回路図・回した解析の波形と合否・部品表・基板の絵と点検を、1 つの HTML にまとめます。記録、提出、人に見せるときに。ブラウザの印刷で PDF にもできます")).clicked() {
                         self.open_report();
                         ui.close();
@@ -1084,6 +1091,7 @@ impl App {
         self.sch.requirements_window(ui.ctx());
         self.sch.title_block_window(ui.ctx());
         self.report_window(ui.ctx());
+        self.version_window(ui.ctx());
         egui::Panel::bottom("status").show(ui, |ui| {
             style::dom::scope(ui, "panel#status", |ui| {
             // line 1: what just happened (left) and a rotating general tip (right); line 2: what to do next

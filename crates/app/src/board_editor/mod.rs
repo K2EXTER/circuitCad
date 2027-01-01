@@ -535,6 +535,8 @@ pub struct BoardEditor {
     /// The "沿面距離" window (`creepage.rs`).
     pub creep: creepage::CreepView,
     pub advice: advice_ui::AdviceView,
+    /// What differs from an older version, while that window is open (version_diff.rs).
+    pub version_marks: Option<VersionMarks>,
     /// The impedance (Ω) last asked for in a net window.
     z_target: f64,
     /// The net a via is placed for with the Via tool: `None` = the net of what is under the pointer (a pad, a track, a pour).
@@ -704,6 +706,7 @@ impl Default for BoardEditor {
             noise: Default::default(),
             creep: Default::default(),
             advice: Default::default(),
+            version_marks: None,
             z_target: 50.0,
             via_net: None,
             last_export_dir: None,
@@ -770,6 +773,8 @@ mod report;
 mod thermalmap;
 mod noiseview;
 mod advice_ui;
+mod version_marks;
+pub use version_marks::VersionMarks;
 mod creepage;
 mod file;
 mod actions;

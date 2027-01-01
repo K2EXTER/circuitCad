@@ -197,6 +197,8 @@ pub struct SchEditor {
     net_menu: Option<(Option<String>, Pos2, Pt)>,
     /// The review notes' window (`notes_ui`).
     pub(crate) notes_ui: crate::notes_ui::NotesUi,
+    /// What differs from an older version, while that window is open (version_diff.rs).
+    pub version_marks: Option<VersionMarks>,
     /// The analysis run last, which F5 and the band over an out-of-date result run again.
     last_run: LastRun,
     /// The analyses pinned (★) to the top of the analysis tab (kept in `settings.json`), and whether that changed this frame.
@@ -834,6 +836,7 @@ impl Default for SchEditor {
             vscale: VoltScale::default(),
             net_menu: None,
             notes_ui: Default::default(),
+            version_marks: None,
             last_run: LastRun::Dc,
             analysis_pins: crate::prefs::Prefs::default().analysis_pins,
             analysis_pins_changed: false,
@@ -1048,6 +1051,8 @@ impl Default for SchEditor {
 use lessons::ActiveLesson;
 mod hierarchy_ui;
 mod crossref;
+mod version_marks;
+pub use version_marks::VersionMarks;
 mod made;
 mod batch;
 pub(crate) use batch::{BatchItem, RunState};

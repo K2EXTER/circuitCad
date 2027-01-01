@@ -9,6 +9,7 @@
 mod board;
 mod build;
 mod design;
+pub mod diffcmd;
 mod fitcmd;
 mod libcmd;
 mod lineupcmd;
