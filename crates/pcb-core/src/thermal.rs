@@ -1,15 +1,16 @@
-//! The board's temperature map (candidate H7): the board as a thin plate cut into square cells, one sheet of cells per copper layer.
+//! The board's temperature map (candidate H7): the board as a thin plate cut into square cells, one sheet of cells per copper
+//! layer and, in a thick insulation, one or two more inside it (`planes`).
 //!
 //! * In each layer's sheet, heat runs between neighbouring cells through the copper that covers the cell (pours as filled, tracks,
 //!   pads, vias; `k` 390 W/m·K) and a share of the FR-4 (0.8 W/m·K along the board).
-//! * Between the layers it crosses the FR-4 (0.3 W/m·K through the board) and the plated barrels of the vias.
+//! * Between the sheets it crosses the FR-4 (0.3 W/m·K through the board) and the plated barrels of the vias.
 //! * The outer faces give heat to the air by natural convection and radiation, with the heat transfer coefficient `h` worked out
 //!   cell by cell from the cell's own temperature rise (`h_air`): air as an ideal gas at the board's altitude, the flat plate laws
 //!   (`Nu = 0.54 Ra^¼` for a hot face upwards, `0.27 Ra^¼` downwards, `0.59 Ra^¼` standing), radiation `εσ(T⁴ − T∞⁴)` linearised.
 //!   As `h` follows the temperature, the map and `h` are solved again in turn until they agree.
 //! * The heat of a part goes into the copper under its pads, shared by pad area.
 //!
-//! Solved with conjugate gradients (Jacobi preconditioned) on the sparse system; about 60 000 unknowns for a 100 × 80 mm two-layer
+//! Solved with conjugate gradients (Jacobi preconditioned) on the sparse system; about 130 000 unknowns for a 100 × 80 mm two-layer
 //! board at 0.5 mm. Limits: no forced air, no neighbours' shading, the part's own body to the air is not here (it stays in θ), the FR-4
 //! is one material. The layer table (`Board.layer_stack`, `layerstack`) gives each layer's copper and the real distances between the
 //! layers; without it every layer has `copper_um` and they sit evenly through 1.6 mm. A guide, ±20–30 %.
@@ -29,7 +30,7 @@ const STEFAN: f64 = 5.670e-8;
 const RHO_C_CU: f64 = 8.96e6 * 0.385;
 const RHO_C_FR4: f64 = 1.85e6 * 1.1;
 const G: f64 = 9.81;
-/// Most nodes over all the copper layers: the pitch grows from 0.5 mm on big boards and boards of many layers to stay near this (a
+/// Most nodes over all the copper layers (the planes inside the insulation come on top): the pitch grows from 0.5 mm on big boards and boards of many layers to stay near this (a
 /// 100 × 80 mm two-layer board keeps 0.5 mm; four layers of 100 × 76 mm get about 0.7 mm). Between 0.5 and 1 mm the answers move by
 /// about 1.5 %, and the time goes with the nodes.
 const MAX_NODES: f64 = 64_000.0;
@@ -189,8 +190,11 @@ pub(crate) struct Model {
     pub layers: Vec<Side>,
     /// Node of (layer, cell), `usize::MAX` off the board.
     node: Vec<usize>,
-    /// The cell of each node and its layer.
+    /// The sheet of each node and its cell. The first sheets are the copper layers (in `layers` order), the rest the planes inside the
+    /// insulation (`planes`).
     cell_of: Vec<(usize, usize)>,
+    /// How deep each sheet lies under the top copper (m).
+    depth: Vec<f64>,
     /// Conductances (W/K) between two nodes.
     edges: Vec<(usize, usize, f64)>,
     /// Characteristic length (m) of the faces for the convection law.
@@ -273,6 +277,18 @@ fn copper_pieces(board: &Board, layers: &[Side]) -> Vec<Vec<FillShape>> {
     out
 }
 
+/// Where the planes of nodes lie inside an insulation `gap` thick (m, from its top). The heat of a small pad dives into the FR-4 and only
+/// then spreads; with half the insulation taken to be as warm as the copper on it, such a pad came out 13–15 % too cool (Elmer FEM,
+/// `thermal_elmer.rs`). Near the faces is where the temperature bends most: two planes at 0.2 and 0.8 do as well as three evenly.
+fn planes(gap: f64) -> Vec<f64> {
+    let at: &[f64] = match gap {
+        g if g < 0.35e-3 => &[],
+        g if g < 0.8e-3 => &[0.5],
+        _ => &[0.2, 0.8],
+    };
+    at.iter().map(|f| f * gap).collect()
+}
+
 /// The grid and the conductances of a board, its copper `copper_um` thick.
 pub(crate) fn model(board: &Board, copper_um: f64, cell_mm: f64) -> Result<Model, String> {
     if board.outline.len() < 3 {
@@ -299,16 +315,32 @@ pub(crate) fn model(board: &Board, copper_um: f64, cell_mm: f64) -> Result<Model
     }
     let layers = board.copper_layers();
     let n_layers = layers.len();
-    // each layer's copper (m), its share of the FR-4 (half of the insulation on each side, m) and the gap to the next layer (m):
-    // from the layer table, or `copper_um` on every layer with the layers evenly through 1.6 mm
-    let (t_cu_l, t_fr4_l, gap_l): (Vec<f64>, Vec<f64>, Vec<f64>) = match board.layer_table() {
-        Some(t) => (
-            t.copper.iter().map(|c| c.um * 1e-6).collect(),
-            (0..n_layers).map(|l| (t.dielectric.get(l).map_or(0.0, |d| d.mm) + if l > 0 { t.dielectric[l - 1].mm } else { 0.0 }) / 2.0 * 1e-3).collect(),
-            t.dielectric.iter().map(|d| d.mm * 1e-3).collect(),
-        ),
-        None => (vec![copper_um * 1e-6; n_layers], vec![BOARD_MM * 1e-3 / n_layers as f64; n_layers], vec![BOARD_MM * 1e-3 / (n_layers - 1).max(1) as f64; n_layers.saturating_sub(1)]),
+    // each layer's copper (m) and the insulation to the next layer (m): from the layer table, or `copper_um` on every layer with the
+    // layers evenly through 1.6 mm
+    let (t_cu_l, gap_l): (Vec<f64>, Vec<f64>) = match board.layer_table() {
+        Some(t) => (t.copper.iter().map(|c| c.um * 1e-6).collect(), t.dielectric.iter().map(|d| d.mm * 1e-3).collect()),
+        None => (vec![copper_um * 1e-6; n_layers], vec![BOARD_MM * 1e-3 / (n_layers - 1) as f64; n_layers - 1]),
     };
+    // the sheets: the copper layers, then the planes inside each insulation; `order` is them from the top down
+    let mut depth = vec![0.0; n_layers];
+    for l in 1..n_layers {
+        depth[l] = depth[l - 1] + gap_l[l - 1];
+    }
+    let mut order = vec![0];
+    for (l, gap) in gap_l.iter().enumerate() {
+        for z in planes(*gap) {
+            order.push(depth.len());
+            depth.push(depth[l] + z);
+        }
+        order.push(l + 1);
+    }
+    // the FR-4 of each sheet (m): half of the way to each of its neighbours
+    let mut t_fr4 = vec![0.0; depth.len()];
+    for p in order.windows(2) {
+        let half = (depth[p[1]] - depth[p[0]]) / 2.0;
+        t_fr4[p[0]] += half;
+        t_fr4[p[1]] += half;
+    }
     // copper coverage of every cell, from 3 × 3 subsamples
     const S: usize = 3;
     let pieces = copper_pieces(board, &layers);
@@ -331,23 +363,25 @@ pub(crate) fn model(board: &Board, copper_um: f64, cell_mm: f64) -> Result<Model
             .collect()
     });
     // nodes
-    let mut node = vec![usize::MAX; n_layers * w * h];
+    let mut node = vec![usize::MAX; depth.len() * w * h];
     let mut cell_of = vec![];
     let mut cap = vec![];
     let cell_area = (d * 1e-3) * (d * 1e-3);
-    for l in 0..cover.len() {
+    // the copper (m) of a sheet in a cell
+    let copper = |l: usize, c: usize| cover.get(l).map_or(0.0, |cov| cov[c] * t_cu_l[l]);
+    for l in 0..depth.len() {
         for c in 0..w * h {
             if grid.inside[c] {
                 node[l * w * h + c] = cell_of.len();
                 cell_of.push((l, c));
-                cap.push(cell_area * (cover[l][c] * t_cu_l[l] * RHO_C_CU + t_fr4_l[l] * RHO_C_FR4));
+                cap.push(cell_area * (copper(l, c) * RHO_C_CU + t_fr4[l] * RHO_C_FR4));
             }
         }
     }
-    // sheet conductance (W/K across a square) of a node: its copper and its share of the FR-4
-    let sheet = |l: usize, f: f64| f * K_CU * t_cu_l[l] + K_FR4_PLANE * t_fr4_l[l];
+    // sheet conductance (W/K across a square) of a node: its copper and its FR-4
+    let sheet = |l: usize, c: usize| copper(l, c) * K_CU + K_FR4_PLANE * t_fr4[l];
     let mut edges = vec![];
-    for (l, cov) in cover.iter().enumerate() {
+    for l in 0..depth.len() {
         for j in 0..h {
             for i in 0..w {
                 let c = j * w + i;
@@ -365,41 +399,38 @@ pub(crate) fn model(board: &Board, copper_um: f64, cell_mm: f64) -> Result<Model
                         continue;
                     }
                     // two half cells in series
-                    let (sa, sb) = (sheet(l, cov[c]), sheet(l, cov[nc]));
+                    let (sa, sb) = (sheet(l, c), sheet(l, nc));
                     edges.push((a, b, 2.0 * sa * sb / (sa + sb)));
                 }
             }
         }
     }
-    // through the board: FR-4 between neighbouring layers, and the via barrels
-    if n_layers > 1 {
-        let area = (d * 1e-3) * (d * 1e-3);
-        // the barrels' copper section (m²) per cell: divided by each gap below
-        let mut barrel = vec![0.0; w * h];
-        for v in &board.vias {
-            if let Some(c) = grid.cell_at(v.pos) {
-                barrel[c] += K_CU * std::f64::consts::PI * (v.drill.max(0.2) * 1e-3) * (PLATING_MM * 1e-3);
-            }
+    // through the board: FR-4 from sheet to sheet, and the barrels' copper section (k·m²) per cell
+    let mut barrel = vec![0.0; w * h];
+    for v in &board.vias {
+        if let Some(c) = grid.cell_at(v.pos) {
+            barrel[c] += K_CU * std::f64::consts::PI * (v.drill.max(0.2) * 1e-3) * (PLATING_MM * 1e-3);
         }
-        for p in board.pads.iter().filter(|p| p.drill.is_some()) {
-            if let Some(c) = grid.cell_at(p.pos) {
-                barrel[c] += K_CU * std::f64::consts::PI * (p.drill.unwrap_or(0.8) * 1e-3) * (PLATING_MM * 1e-3);
-            }
+    }
+    for p in board.pads.iter().filter(|p| p.drill.is_some()) {
+        if let Some(c) = grid.cell_at(p.pos) {
+            barrel[c] += K_CU * std::f64::consts::PI * (p.drill.unwrap_or(0.8) * 1e-3) * (PLATING_MM * 1e-3);
         }
-        for (l, gap) in gap_l.iter().enumerate() {
-            for c in 0..w * h {
-                let (a, b) = (node[l * w * h + c], node[(l + 1) * w * h + c]);
-                if a != usize::MAX && b != usize::MAX {
-                    edges.push((a, b, (K_FR4_THROUGH * area + barrel[c]) / gap));
-                }
+    }
+    for p in order.windows(2) {
+        let way = depth[p[1]] - depth[p[0]];
+        for c in 0..w * h {
+            let (a, b) = (node[p[0] * w * h + c], node[p[1] * w * h + c]);
+            if a != usize::MAX && b != usize::MAX {
+                edges.push((a, b, (K_FR4_THROUGH * cell_area + barrel[c]) / way));
             }
         }
     }
     let inside_area: f64 = grid.inside.iter().filter(|x| **x).count() as f64 * d * d;
     let perimeter: f64 = (0..board.outline.len()).map(|k| board.outline[k].dist(board.outline[(k + 1) % board.outline.len()])).sum();
     let inside_cells = grid.inside.iter().filter(|x| **x).count().max(1) as f64;
-    let mean_sheet = cover.iter().enumerate().map(|(l, cov)| (0..w * h).filter(|c| grid.inside[*c]).map(|c| sheet(l, cov[c])).sum::<f64>() / inside_cells).sum();
-    Ok(Model { grid, layers, node, cell_of, edges, length_m: inside_area / perimeter.max(1e-9) * 1e-3, mean_sheet, cap })
+    let mean_sheet = (0..depth.len()).map(|l| (0..w * h).filter(|c| grid.inside[*c]).map(|c| sheet(l, c)).sum::<f64>() / inside_cells).sum();
+    Ok(Model { grid, layers, node, cell_of, depth, edges, length_m: inside_area / perimeter.max(1e-9) * 1e-3, mean_sheet, cap })
 }
 
 /// The grid nodes under a part's pads, each with its share (by count of covered cells, adding to 1).
@@ -455,7 +486,7 @@ pub(crate) struct Csr {
     pub place: Vec<Place>,
 }
 
-/// Where a node is: a cell of a layer (column, row), or a part's junction (its own, never merged with another).
+/// Where a node is: a cell of a sheet (column, row; the sheets counted from the top down), or a part's junction (its own, never merged with another).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Place {
     Cell { layer: u8, i: u32, j: u32 },
@@ -528,8 +559,9 @@ impl Level {
     }
 }
 
-/// The multigrid preconditioner: the cells of each layer merged 2 × 2 into coarser cells, level after level (a part's junction stays a
-/// node of its own), until a few hundred nodes are left, which are solved directly (Cholesky). One V-cycle per CG step: damped Jacobi
+/// The multigrid preconditioner: the cells of each sheet merged 2 × 2 into coarser cells, level after level, and from the second level
+/// on neighbouring sheets two by two as well (the wider the cells, the stronger the way through the board ties the sheets against the
+/// way along it: half the steps of merging the cells alone); a part's junction stays a node of its own, until a few hundred nodes are left, which are solved directly (Cholesky). One V-cycle per CG step: damped Jacobi
 /// sweeps smooth the error from cell to cell on each level, and the coarser levels take out what spreads over the board (heat that has
 /// to cross the copper to reach the air far away), which plain Jacobi needs hundreds of steps for. The coarse matrices are `Pᵀ A P`
 /// with P the piecewise-constant spreading of a merged node to its parts; with as many sweeps before as after, the V-cycle is symmetric
@@ -592,14 +624,16 @@ impl Multigrid {
         let mut level = Level { diag: diag.to_vec(), start: a.start.clone(), col: a.col.clone(), g: a.g.clone(), up: vec![], inner: vec![] };
         let mut levels = vec![];
         while level.n() > MG_COARSEST {
-            // merge: cells 2 × 2 within a layer, junctions alone
+            // from the second merge on, sheets two by two as well
+            let halve = !levels.is_empty() as u8;
+            // merge: cells 2 × 2 within a sheet, junctions alone
             let mut index: std::collections::HashMap<Place, u32> = std::collections::HashMap::new();
             let mut coarse_place = vec![];
             let up: Vec<u32> = place
                 .iter()
                 .map(|p| {
                     let key = match *p {
-                        Place::Cell { layer, i, j } => Place::Cell { layer, i: i / 2, j: j / 2 },
+                        Place::Cell { layer, i, j } => Place::Cell { layer: layer >> halve, i: i / 2, j: j / 2 },
                         junction => junction,
                     };
                     *index.entry(key).or_insert_with(|| {
@@ -829,7 +863,9 @@ fn cg_upto(a: &Csr, diag: &[f64], b: &[f64], x: &mut [f64], tol: f64, mg: Option
 impl Model {
     /// Where each node is (for the multigrid), the model's nodes then `extra` junctions.
     fn places(&self, extra: usize) -> Vec<Place> {
-        let mut out: Vec<Place> = self.cell_of.iter().map(|&(l, c)| Place::Cell { layer: l as u8, i: (c % self.grid.w) as u32, j: (c / self.grid.w) as u32 }).collect();
+        // (the sheets counted from the top down: neighbours through the board are neighbours in the number)
+        let rank: Vec<u8> = self.depth.iter().map(|z| self.depth.iter().filter(|o| *o < z).count() as u8).collect();
+        let mut out: Vec<Place> = self.cell_of.iter().map(|&(l, c)| Place::Cell { layer: rank[l], i: (c % self.grid.w) as u32, j: (c / self.grid.w) as u32 }).collect();
         out.extend((0..extra).map(|e| Place::Junction(e as u32)));
         out
     }
@@ -966,9 +1002,9 @@ pub fn profile_mean(profile: &[(f64, f64)], a: f64, b: f64) -> f64 {
 }
 
 /// The share of a part's own case-to-air θ (its data sheet's minimum pad) that its body and leads carry to the air by themselves: what
-/// is left once the grid's minimum-pad board is taken out, fitted to NDT3055L (98 K/W from the data sheet, 127.5 K/W from the bare
-/// grid: 1 − 98/127.5). With it, the grid gives that part's 0.066 in² and 1 in² points within 12 %.
-pub const BODY_SHARE: f64 = 0.231;
+/// is left once the grid's minimum-pad board is taken out, fitted to NDT3055L (98 K/W from the data sheet, 147.5 K/W from the bare
+/// grid: 1 − 98/147.5). With it, the grid gives that part's 0.066 in² and 1 in² points within 12 %.
+pub const BODY_SHARE: f64 = 0.336;
 
 /// θ (K/W) of a part's body and leads to the air, from its own case-to-air θ on the minimum pad (`θ − θjc`).
 pub fn body_theta(case_to_air: f64) -> f64 {
@@ -1040,7 +1076,7 @@ fn map_of(board: &Board, m: &Model, sources: &[HeatSource], traces: &[TraceHeat]
     let (rise, air, under, rounds, trace_power) = solve_with_parts(board, m, sources, traces, spec, &mut vec![]);
     let (w, h) = (m.grid.w, m.grid.h);
     let mut temp = vec![vec![f64::NAN; w * h]; m.layers.len()];
-    for (k, &(l, c)) in m.cell_of.iter().enumerate() {
+    for (k, &(l, c)) in m.cell_of.iter().enumerate().filter(|(_, x)| x.0 < m.layers.len()) {
         temp[l][c] = spec.ambient_c + rise[k];
     }
     let parts = sources
@@ -1207,7 +1243,7 @@ pub fn thermal_transient(board: &Board, sources: &[HeatSource], traces: &[TraceH
     let (w, h) = (m.grid.w, m.grid.h);
     let picture = |rise: &[f64]| -> Vec<Vec<f32>> {
         let mut t = vec![vec![f32::NAN; w * h]; m.layers.len()];
-        for (k, &(l, c)) in m.cell_of.iter().enumerate() {
+        for (k, &(l, c)) in m.cell_of.iter().enumerate().filter(|(_, x)| x.0 < m.layers.len()) {
             t[l][c] = (spec.ambient_c + rise[k]) as f32;
         }
         t
@@ -1394,6 +1430,10 @@ mod tests {
 }
 
 #[cfg(test)]
+#[path = "thermal_elmer.rs"]
+mod elmer;
+
+#[cfg(test)]
 mod datasheet {
     use super::*;
     use crate::model::{Pad, PadShape, Side, Track, Zone};
@@ -1485,7 +1525,7 @@ mod datasheet {
         assert!(r[1][0] > r[2][1], "{r:?}");
     }
 
-    /// Two parts of 0.5 W each, 6 mm apart on a bare board, warm each other by more than the flagging level: a pair, with a distance
+    /// Two parts of 0.5 W each, 3 mm apart on a bare board, warm each other by more than the flagging level: a pair, with a distance
     /// further than now at which the coupling is about half that level. The same two 60 mm apart are not a pair.
     #[test]
     fn hot_neighbours_are_found_and_a_distance_is_suggested() {
@@ -1502,15 +1542,18 @@ mod datasheet {
         };
         let src = vec![HeatSource::new("R1", 0.5, 150.0, 0.0, 0.0), HeatSource::new("R2", 0.5, 150.0, 0.0, 0.0)];
         let spec = ThermalSpec { cell_mm: 1.0, ..Default::default() };
-        let near = hot_pairs(&pair(6.0), &src, 35.0, &spec).unwrap();
+        let near = hot_pairs(&pair(3.0), &src, 35.0, &spec).unwrap();
         assert_eq!(near.len(), 1, "{near:?}");
         let p = &near[0];
-        assert!((p.dist_mm - 6.0).abs() < 1e-9 && p.a_from_b > HOT_PAIR_K && p.suggest_mm > 8.0, "{p:?}");
+        assert!((p.dist_mm - 3.0).abs() < 1e-9 && p.a_from_b > HOT_PAIR_K && p.suggest_mm >= 5.0, "{p:?}");
         // at the suggested distance the coupling is what the spreading length promised: about half the level that flagged it
-        // (15.1 K at 6 mm; at 10 mm the grid gives 7.1 K against the aimed 7.4 K)
+        // (20.0 K at 3 mm; at 8 mm the grid gives 6.9 K against the aimed 7.9 K)
         let level = HOT_PAIR_K.max(HOT_PAIR_SHARE * p.rise_a);
         let (r, _) = thermal_matrix(&pair(p.suggest_mm), &src, 35.0, &spec).unwrap();
         let there = r[0][1] * 0.5;
+        if std::env::var("THERMAL_DEBUG").is_ok() {
+            eprintln!("{p:?}: {there} K there, the level {level}");
+        }
         assert!(there < 0.6 * level && there > 0.3 * level, "{there} K at {} mm, the level {level}", p.suggest_mm);
         assert!(hot_pairs(&pair(60.0), &src, 35.0, &spec).unwrap().is_empty());
     }
@@ -1631,6 +1674,21 @@ mod datasheet {
         let c = thermal_transient(&b, std::slice::from_ref(&chopped), &[], 35.0, &spec, 600.0, 4).unwrap();
         let (ea, ec) = (*a.parts[0].1.last().unwrap(), *c.parts[0].1.last().unwrap());
         assert!((ea - ec).abs() < 0.02 * (ea - 25.0), "1 W held {ea}, the PWM {ec}");
+    }
+
+    /// A small pad with no copper or via to take its heat away: the heat has to dive into the FR-4 before it spreads, so the pad runs
+    /// hot. Elmer FEM, solving the same boards as solids, gives 147.5 and 43.9 K for this SOT-223 (`thermal_elmer.rs`); sheets of copper
+    /// without the planes inside the FR-4 gave 128 K for the first.
+    #[test]
+    fn a_pad_with_no_copper_runs_as_hot_as_in_the_solid() {
+        let src = [HeatSource { refdes: "Q1".into(), power: 1.0, theta_jc: 5.0, ..Default::default() }];
+        let spec = ThermalSpec { cell_mm: 1.0, ..Default::default() };
+        for (copper, solid) in [(0.0, 147.5), (645.16, 43.9)] {
+            let rise = thermal_map(&sot223_board(copper), &src, 35.0, &spec).unwrap().parts[0].pad_temp - 25.0;
+            assert!((rise / solid - 1.0).abs() < 0.03, "{copper} mm²: {rise:.1} K, as a solid {solid} K");
+        }
+        // thin insulation needs no planes, the usual 1.53 mm core two, near its faces
+        assert_eq!((planes(0.2e-3).len(), planes(0.53e-3).len(), planes(1.53e-3).len()), (0, 1, 2));
     }
 
     /// The time each step takes on a board of the usual size (100 × 80 mm, two layers, a ground pour on the bottom, 8 parts that heat):
