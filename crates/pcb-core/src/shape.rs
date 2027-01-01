@@ -147,6 +147,35 @@ impl Shape {
         true
     }
 
+    /// Moves corner `i` to `to`. The arcs on its two sides go with it, turned and scaled: each keeps its angle (a rounded corner stays
+    /// round instead of swelling through a middle point left behind). Not onto a corner next to it where an arc is between them.
+    pub fn move_vertex(&mut self, i: usize, to: Point) {
+        let n = self.verts.len();
+        if i >= n {
+            return;
+        }
+        let was = self.verts[i].p;
+        let (before, after) = ((i + n - 1) % n, (i + 1) % n);
+        // the two sides: the corner its arc belongs to, and the end that stays
+        let sides = [(i, self.verts[after].p), (before, self.verts[before].p)];
+        if sides.iter().any(|(v, still)| self.verts[*v].arc_mid.is_some() && still.dist(to) < 1e-6) {
+            return;
+        }
+        for (v, still) in sides {
+            let Some(m) = self.verts[v].arc_mid else { continue };
+            let (ox, oy, nx, ny) = (was.x - still.x, was.y - still.y, to.x - still.x, to.y - still.y);
+            let len2 = ox * ox + oy * oy;
+            if len2 < 1e-12 {
+                continue;
+            }
+            // the turn and the scale that take the old chord to the new one
+            let (c, d) = ((nx * ox + ny * oy) / len2, (ny * ox - nx * oy) / len2);
+            let (x, y) = (m.x - still.x, m.y - still.y);
+            self.verts[v].arc_mid = Some(Point::new(still.x + c * x - d * y, still.y + d * x + c * y));
+        }
+        self.verts[i].p = to;
+    }
+
     /// Make the piece from corner `i` an arc that bulges outwards (a quarter of its length), to be shaped by its middle point.
     pub fn make_arc(&mut self, i: usize) {
         let n = self.verts.len();
@@ -278,6 +307,33 @@ fn polyline_middle(chain: &[Point]) -> Point {
 mod tests {
     use super::*;
     use crate::geom::signed_area;
+
+    #[test]
+    fn the_arcs_beside_a_corner_go_with_it() {
+        // a rounded rectangle: the end of a corner's arc pulled far out; the arc is still a quarter turn, not most of a circle
+        let mut s = Shape::rect(0.0, 0.0, 4.0, 2.0, 0.5);
+        let v = (0..s.verts.len()).find(|&v| s.verts[v].arc_mid.is_some()).unwrap();
+        let (a, b) = (s.verts[v].p, s.verts[v + 1].p);
+        let bulge = |s: &Shape| {
+            let (a, b, m) = (s.verts[v].p, s.verts[v + 1].p, s.verts[v].arc_mid.unwrap());
+            m.dist(Point::new((a.x + b.x) / 2.0, (a.y + b.y) / 2.0)) / a.dist(b)
+        };
+        let was = bulge(&s);
+        for to in [Point::new(a.x + 3.0, a.y - 2.0), Point::new(a.x - 1.0, a.y + 5.0)] {
+            s.move_vertex(v, to);
+            assert!(s.verts[v].p == to && s.verts[v + 1].p == b && (bulge(&s) - was).abs() < 1e-9);
+        }
+        // the other end of it goes the same way; onto the other end it does not go
+        s.move_vertex(v + 1, Point::new(9.0, 9.0));
+        assert!((bulge(&s) - was).abs() < 1e-9);
+        let end = s.verts[v + 1].p;
+        s.move_vertex(v, end);
+        assert!(s.verts[v].p != end);
+        // back where they were: the shape as it was
+        s.move_vertex(v, a);
+        s.move_vertex(v + 1, b);
+        assert!((signed_area(&s.flatten()) - signed_area(&Shape::rect(0.0, 0.0, 4.0, 2.0, 0.5).flatten())).abs() < 1e-9);
+    }
 
     #[test]
     fn corners_are_rounded_and_cut_as_far_as_the_sides_let_them() {

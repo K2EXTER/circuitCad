@@ -161,7 +161,7 @@ impl PartForm {
                 scale = new;
                 self.sym_draw.view = Some((scale, mid));
             }
-            let pan = ui.input(|i| if i.pointer.middle_down() { i.pointer.delta() } else { Vec2::ZERO }) + if back.dragged() { back.drag_delta() } else { Vec2::ZERO };
+            let pan = ui.input(|i| if i.pointer.middle_down() { i.pointer.delta() } else { Vec2::ZERO }) + if back.dragged_by(egui::PointerButton::Primary) { back.drag_delta() } else { Vec2::ZERO };
             if pan != Vec2::ZERO {
                 mid = [mid[0] - pan.x / scale, mid[1] - pan.y / scale];
                 self.sym_draw.view = Some((scale, mid));
@@ -213,14 +213,14 @@ impl PartForm {
             let inner = if boxed { edge } else { tip + (edge - tip).normalized() * scale };
             let hit = Rect::from_two_pos(tip, inner).expand(scale * 0.7);
             let resp = ui.interact(hit, ui.id().with(("sym_pin", i)), if pins_tool { Sense::click_and_drag() } else { Sense::hover() });
-            let hot = resp.hovered() || resp.dragged();
+            let hot = resp.hovered() || resp.dragged_by(egui::PointerButton::Primary);
             if boxed || hot {
                 painter.line_segment([tip, inner], Stroke::new(if hot { 3.5 } else { 2.0 }, if hot { hot_ink } else { ink }));
             }
             // the end the wires meet: what the pins' tool takes hold of
             painter.circle(tip, if hot { 5.0 } else { 3.5 }, if hot { hot_ink } else { col(Role::Bg) }, Stroke::new(1.5, if hot { hot_ink } else { ink }));
             if hot && pins_tool {
-                ui.ctx().set_cursor_icon(if resp.dragged() { egui::CursorIcon::Grabbing } else { egui::CursorIcon::Grab });
+                ui.ctx().set_cursor_icon(if resp.dragged_by(egui::PointerButton::Primary) { egui::CursorIcon::Grabbing } else { egui::CursorIcon::Grab });
             }
             // the name inside the box next to its lead, the number by the lead outside
             let (name_at, name_align, num_align) = match p.side {
@@ -246,7 +246,7 @@ impl PartForm {
             let num_at = if matches!(p.side, PinSide::Left | PinSide::Right) { mid - Vec2::new(0.0, 2.0) } else { mid + Vec2::new(3.0, 0.0) };
             painter.text(num_at, num_align, &p.number, small.clone(), col(Role::PinNumber));
             let gap = sym.pins.iter().find(|s| s.number == p.number).map_or(0, |s| s.gap);
-            if let Some(q) = resp.interact_pointer_pos().filter(|_| resp.dragged()) {
+            if let Some(q) = resp.interact_pointer_pos().filter(|_| resp.dragged_by(egui::PointerButton::Primary)) {
                 let (side, before) = drop_at(&lay, &p.number, from(q));
                 draw_drop_mark(&painter, &lay, &p.number, side, before, &to);
                 // the pin itself, following the pointer, turned to the side it would go to
@@ -260,7 +260,7 @@ impl PartForm {
                 painter.circle_filled(q, 5.0, hot_ink);
                 painter.text(q - inward * 12.0, Align2::CENTER_CENTER, &p.number, small.clone(), hot_ink);
             }
-            if let Some(q) = resp.interact_pointer_pos().filter(|_| resp.drag_stopped()) {
+            if let Some(q) = resp.interact_pointer_pos().filter(|_| resp.drag_stopped_by(egui::PointerButton::Primary)) {
                 let (side, before) = drop_at(&lay, &p.number, from(q));
                 moved = Some((p.number.clone(), side, before));
             }

@@ -570,6 +570,34 @@ fn natural(s: &str) -> (String, u64, String) {
     (s[..i].to_string(), s[i..j].parse().unwrap_or(0), s[j..].to_string())
 }
 
+/// Does the pad have copper on the front, and on the back? (Without a list of layers: on the front.)
+fn copper_sides(pad: &Node) -> (bool, bool) {
+    let Some(l) = pad.find("layers") else { return (true, false) };
+    let on = |side: &str| l.items().iter().skip(1).filter_map(|n| n.text()).any(|t| t == side || matches!(t, "*.Cu" | "F&B.Cu"));
+    (on("F.Cu"), on("B.Cu"))
+}
+
+/// What a footprint file has in copper that a part of ours cannot hold, in words: pieces without a number, lines drawn in copper (an
+/// antenna, the bridge of a solder jumper), and the pads on the back (`back`: their pins).
+fn lost_copper(root: &Node, back: &[String]) -> Vec<String> {
+    let mut out = vec![];
+    let bare = root.find_all("pad").filter(|p| p.arg(0).unwrap_or("").is_empty() && p.arg(1) != Some("np_thru_hole") && copper_sides(p) != (false, false) && p.find("layers").is_some()).count();
+    let drawn = ["fp_line", "fp_arc", "fp_circle", "fp_rect", "fp_poly", "fp_curve"]
+        .iter()
+        .flat_map(|k| root.find_all(k))
+        .filter(|g| g.find("layer").and_then(|l| l.arg(0)).is_some_and(|l| l.ends_with(".Cu")))
+        .count();
+    if bare + drawn > 0 {
+        out.push(format!(
+            "番号のない銅のパッド {bare} 個と、銅の層に描かれた線や図形 {drawn} 個は読み込んでいません。アンテナや、パッドどうしが銅でつながったはんだジャンパーでは、その銅を基板の上で配線やベタとして描き足してください"
+        ));
+    }
+    if !back.is_empty() {
+        out.push(format!("裏の面だけにある銅のパッド (ピン {}) は読み込んでいません。放熱用なら、基板の裏に GND などのベタを敷いてビアでつないでください", back.join("、")));
+    }
+    out
+}
+
 /// A `.kicad_mod` file (KiCad 6 and later `footprint`, older `module`).
 pub fn parse_footprint(text: &str) -> Result<KicadFootprint, String> {
     let root = parse_sexpr(text)?;
@@ -587,6 +615,9 @@ pub fn parse_footprint(text: &str) -> Result<KicadFootprint, String> {
     let mut odd_shape = false;
     let mut odd_angle = false;
     let mut filled_hole = false;
+    // (a footprint saved from the back of a board has all its pads there: it is read as it is)
+    let any_front = root.find_all("pad").any(|p| !p.arg(0).unwrap_or("").is_empty() && copper_sides(p).0);
+    let mut back: Vec<String> = vec![];
     for pad in root.find_all("pad") {
         let number = pad.arg(0).unwrap_or("").to_string();
         let kind = pad.arg(1).unwrap_or("smd");
@@ -623,6 +654,16 @@ pub fn parse_footprint(text: &str) -> Result<KicadFootprint, String> {
         if number.is_empty() || w <= 0.0 {
             continue; // paste / mask apertures and the like
         }
+        match copper_sides(pad) {
+            (false, false) => continue, // an opening of the mask or the paste with the pad's number
+            (false, true) if any_front => {
+                if !back.contains(&number) {
+                    back.push(number);
+                }
+                continue;
+            }
+            _ => {}
+        }
         // a shape of its own: a polygon pad (one without a hole; the others get the nearest plain shape below)
         if drill.is_none() && kicad_pad::needs_outline(pad, shape, angle) {
             let (w, h) = if quarter { (h, w) } else { (w, h) };
@@ -655,6 +696,7 @@ pub fn parse_footprint(text: &str) -> Result<KicadFootprint, String> {
         }
         fp.pads.push(PadSpec { pin: number, x, y, shape: shape_name.into(), w: ww, h: hh, r, drill, slot, slot_v, poly: vec![] });
     }
+    fp.warnings.extend(lost_copper(&root, &back));
     if fp.pads.is_empty() {
         return Err("パッドが 1 つもありません。ファイルを確かめてください".into());
     }

@@ -61,7 +61,33 @@ fn piece(g: &Node) -> Option<(Vec<Point>, f64, bool)> {
             (pts, width, filled)
         }
         "gr_line" => (vec![xy(g, "start")?, xy(g, "end")?], width, false),
-        "gr_arc" => (arc(xy(g, "start")?, xy(g, "mid")?, xy(g, "end")?), width, false),
+        "gr_arc" => {
+            let (s, e) = (xy(g, "start")?, xy(g, "end")?);
+            let pts = match (xy(g, "mid"), g.find("angle").and_then(|a| a.num(0))) {
+                (Some(m), _) => arc(s, m, e),
+                // (before KiCad 6: the centre, the first point and the angle, clockwise on the screen)
+                (None, Some(a)) => {
+                    let at = |k: f64| {
+                        let (sin, cos) = (-a * k).to_radians().sin_cos();
+                        let (x, y) = (e.x - s.x, e.y - s.y);
+                        Point::new(s.x + x * cos - y * sin, s.y + x * sin + y * cos)
+                    };
+                    (0..=32).map(|i| at(i as f64 / 32.0)).collect()
+                }
+                _ => return None,
+            };
+            (pts, width, false)
+        }
+        "gr_curve" => {
+            // a Bezier curve: its two ends and two control points
+            let p: Vec<Point> = g.find("pts")?.items().iter().skip(1).filter_map(|n| Some(Point::new(n.num(0)?, -n.num(1)?))).collect();
+            let [a, b, c, d] = p[..] else { return None };
+            let at = |t: f64| {
+                let (u, k) = (1.0 - t, [3.0 * (1.0 - t) * (1.0 - t) * t, 3.0 * (1.0 - t) * t * t]);
+                Point::new(u * u * u * a.x + k[0] * b.x + k[1] * c.x + t * t * t * d.x, u * u * u * a.y + k[0] * b.y + k[1] * c.y + t * t * t * d.y)
+            };
+            ((0..=24).map(|i| at(i as f64 / 24.0)).collect(), width, false)
+        }
         "gr_rect" => {
             let (a, b) = (xy(g, "start")?, xy(g, "end")?);
             closed(vec![a, Point::new(b.x, a.y), b, Point::new(a.x, b.y)], width, filled)
@@ -191,6 +217,32 @@ mod tests {
         // a ring: what it goes round is filled, and that is said
         let (p, w) = read("(pad \"1\" smd custom (at 2 0) (size 0.2 0.2) (primitives (gr_circle (center -2 0) (end 0 0) (width 0.3) (fill no))))");
         assert!(holds(&p[0], 0.0, 0.0) && w.iter().any(|t| t.contains("抜き")), "{w:?}");
+    }
+
+    #[test]
+    fn curves_and_the_arcs_of_older_files_are_drawn() {
+        let pad = |g: &str| read(&format!("(pad \"1\" smd custom (at 0 0) (size 0.4 0.4) (primitives {g}))")).0;
+        // a quarter of a circle round (-2, 0), from (0, 0) on clockwise: down on the screen
+        let p = pad("(gr_arc (start -2 0) (end 0 0) (angle 90) (width 0.3))");
+        assert!(p.len() == 1 && holds(&p[0], -2.0, -2.0) && holds(&p[0], -2.0 + 2f64.sqrt(), -(2f64.sqrt())) && !holds(&p[0], -2.0, 2.0));
+        // an arch: the middle of the curve is at three quarters of its control points' height
+        let p = pad("(gr_curve (pts (xy 0 0) (xy 0 -2) (xy 3 -2) (xy 3 0)) (width 0.2))");
+        assert!(p.len() == 1 && holds(&p[0], 1.5, 1.5) && holds(&p[0], 3.0, 0.05) && !holds(&p[0], 1.5, 1.2));
+    }
+
+    #[test]
+    fn copper_that_is_not_read_is_said() {
+        let front = "(pad \"9\" smd rect (at 0 0) (size 2 2) (layers \"F.Cu\" \"F.Mask\"))";
+        // a bigger pad on the back for the heat does not become a front pad; nor does an opening of the paste with the number
+        let (p, w) = read(&format!("{front} (pad \"9\" smd rect (at 0 0) (size 4 4) (layers \"B.Cu\")) (pad \"9\" smd rect (at 0 0) (size 5 5) (layers \"F.Paste\"))"));
+        assert!(p.len() == 1 && p[0].shape.size().0 == 2.0 && w.len() == 1 && w[0].contains("ピン 9"), "{w:?}");
+        // one with all its pads on the back is read
+        assert_eq!(read("(pad \"1\" smd rect (at 0 0) (size 1 1) (layers \"B.Cu\"))").0.len(), 1);
+        // pieces without a number, and lines in copper; openings and plain holes are no copper
+        let (p, w) = read(&format!("{front} (pad \"\" thru_hole circle (at 3 0) (size 1 1) (drill 0.4) (layers \"*.Cu\")) (pad \"\" smd rect (at 0 0) (size 1 1) (layers \"F.Paste\")) (fp_line (start 0 0) (end 3 0) (layer \"F.Cu\") (width 0.2)) (fp_line (start 0 0) (end 3 0) (layer \"F.SilkS\") (width 0.2))"));
+        assert!(p.len() == 1 && w.len() == 1 && w[0].contains("パッド 1 個") && w[0].contains("図形 1 個"), "{w:?}");
+        let (_, w) = read(&format!("{front} (pad \"\" np_thru_hole circle (at 3 0) (size 1 1) (drill 1) (layers \"*.Cu\" \"*.Mask\"))"));
+        assert!(w.is_empty(), "{w:?}");
     }
 
     #[test]

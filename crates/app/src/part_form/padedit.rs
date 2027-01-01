@@ -67,7 +67,7 @@ fn pad_outline(p: &PadSpec) -> Option<Shape> {
 }
 
 /// Gives a polygon pad the outline `s` (where it is on the footprint). Its position (where tracks end) stays while it is well inside
-/// the copper; otherwise it goes to the middle of the widest part.
+/// the copper, or while the sides cross (drawn on the way to something else); otherwise it goes to the middle of the widest part.
 fn set_pad_outline(p: &mut PadSpec, s: &Shape) {
     let r6 = |v: f64| (v * 1e6).round() / 1e6;
     let from = |at: Point| {
@@ -78,6 +78,7 @@ fn set_pad_outline(p: &mut PadSpec, s: &Shape) {
     let mut at = Point::new(p.x, p.y);
     if !good(at)
         && let Some(a) = anchor(s)
+        && PolyPad::new(&from(a)).is_ok()
     {
         // on round numbers where that is in the copper too
         at = [0.05, 0.01, 0.001].iter().map(|g| Point::new(snap(a.x, *g), snap(a.y, *g))).find(|q| good(*q)).unwrap_or(a);
@@ -173,6 +174,9 @@ pub struct PadEdit {
     /// The corner of the picked piece picked (`Handle`), and whether it is being dragged.
     pub vsel: Option<Handle>,
     vdrag: bool,
+    /// Where the pad was when the drag of its corner began: it stays there as long as the outline allows it, whatever the outline
+    /// was on the way.
+    home: Option<(f64, f64)>,
     /// The corners of a polygon being drawn (`PadTool::SilkPoly`, `PadTool::PadPoly`).
     pub poly: Vec<(f64, f64)>,
     /// Write the dimensions of what is picked on the picture.
@@ -272,7 +276,7 @@ impl PadEdit {
         let fp = pkg.build(name)?;
         let pads = fp.pads.iter().map(|p| parse::pad_spec(&fp, p)).collect();
         let holes = fp.holes.iter().map(|h| HoleSpec { x: h.pos.x, y: h.pos.y, drill: h.drill, slot: h.slot, slot_v: h.slot_v }).collect();
-        Ok(PadEdit { pads, holes, silk: vec![], sel: None, multi: vec![], hole: None, silk_sel: None, tool: PadTool::Select, vsel: None, vdrag: false, poly: vec![], dims: true, from_origin: true, menu_at: None, snap: 0.05, undo: vec![], drag: None, frozen: None, band: None, view: None, shown: None })
+        Ok(PadEdit { pads, holes, silk: vec![], sel: None, multi: vec![], hole: None, silk_sel: None, tool: PadTool::Select, vsel: None, vdrag: false, home: None, poly: vec![], dims: true, from_origin: true, menu_at: None, snap: 0.05, undo: vec![], drag: None, frozen: None, band: None, view: None, shown: None })
     }
 
     /// The pads as the part's package.
@@ -345,6 +349,9 @@ impl PadEdit {
             }
             Piece::Pad(i) => {
                 if let Some(p) = self.pads.get_mut(i) {
+                    if let Some(at) = self.home {
+                        (p.x, p.y) = at;
+                    }
                     set_pad_outline(p, &s);
                 }
             }
@@ -354,6 +361,22 @@ impl PadEdit {
     /// Is (x, y) on a side of the piece, within `reach` mm?
     fn on_side(&self, piece: Piece, x: f64, y: f64, reach: f64) -> bool {
         self.outline(piece).and_then(|s| s.nearest_edge(Point::new(x, y))).is_some_and(|e| e.2 <= reach)
+    }
+
+    /// Picks what a right click at (x, y) is on, unless it is on a side of the picked piece or on a picked pad already.
+    fn pick_for_menu(&mut self, x: f64, y: f64, reach: f64) {
+        if self.piece().is_some_and(|p| self.on_side(p, x, y, reach)) {
+            return;
+        }
+        if let Some(i) = self.pad_at(x, y) {
+            if !self.picked_pads().contains(&i) {
+                self.clear_picks();
+                self.sel = Some(i);
+            }
+        } else if let Some(i) = self.silk_at(x, y, reach) {
+            self.clear_picks();
+            self.silk_sel = Some(i);
+        }
     }
 
     /// Nothing picked.
@@ -619,14 +642,12 @@ impl PadEdit {
             return;
         }
         let Some(mut shape) = self.outline(piece) else { return };
-        if let Some(vx) = shape.verts.get_mut(v) {
-            if mid {
-                vx.arc_mid = Some(Point::new(x, y));
-            } else {
-                vx.p = Point::new(x, y);
-            }
-            self.set_outline(piece, shape);
+        if !mid {
+            shape.move_vertex(v, Point::new(x, y));
+        } else if let Some(vx) = shape.verts.get_mut(v) {
+            vx.arc_mid = Some(Point::new(x, y));
         }
+        self.set_outline(piece, shape);
     }
 
     /// Puts a corner on the side of a piece nearest to (x, y), and picks it. False when there is no shape there.
@@ -1099,6 +1120,8 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
     }
     painter.rect_stroke(r, 2.0, Stroke::new(1.0, Color32::from_gray(80)), egui::StrokeKind::Inside);
 
+    // (only the left button drags things: the middle one moves the view, the right one opens the menu)
+    let (grabbed, dragging) = (resp.drag_started_by(egui::PointerButton::Primary), resp.dragged_by(egui::PointerButton::Primary));
     let shift_down = ui.input(|i| i.modifiers.shift);
     if let Some(pos) = resp.interact_pointer_pos().filter(|_| !alt) {
         let (x, y) = from(pos);
@@ -1113,15 +1136,16 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
                     if let Some(i) = e.piece().filter(|&i| handle.is_none() && e.on_side(i, px, py, reach)) {
                         e.insert_corner(i, px, py);
                     }
-                } else if let Some(h) = handle.filter(|_| resp.drag_started() || resp.clicked()) {
+                } else if let Some(h) = handle.filter(|_| grabbed || resp.clicked()) {
                     // a corner or an arc's middle of the picked piece: pick it, and drag it alone
                     e.vsel = Some(h);
-                    if resp.drag_started() {
+                    if grabbed {
                         e.checkpoint();
                         e.vdrag = true;
+                        e.home = if let Piece::Pad(i) = h.0 { e.pads.get(i).map(|p| (p.x, p.y)) } else { None };
                         e.frozen = Some(view);
                     }
-                } else if resp.drag_started() || resp.clicked() {
+                } else if grabbed || resp.clicked() {
                     e.vsel = None;
                     // (a little outside a side of the picked polygon pad is still the pad: the double click that puts a corner there starts so)
                     let side = e.piece().and_then(|p| if let Piece::Pad(i) = p { Some(i).filter(|_| e.on_side(p, px, py, reach)) } else { None });
@@ -1152,12 +1176,12 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
                         if !shift_down {
                             e.clear_picks();
                         }
-                        if resp.drag_started() {
+                        if grabbed {
                             e.band = Some(((px, py), (px, py)));
                             e.frozen = Some(view);
                         }
                     }
-                    if resp.drag_started()
+                    if grabbed
                         && e.band.is_none()
                         && let Some((ax, ay)) = e.anchor()
                     {
@@ -1166,7 +1190,7 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
                         e.frozen = Some(view);
                     }
                 }
-                if resp.dragged() {
+                if dragging {
                     if let (true, Some(h)) = (e.vdrag, e.vsel) {
                         e.set_handle(h, snap(x, e.snap), snap(y, e.snap));
                     } else if let Some((a, _)) = e.band {
@@ -1193,11 +1217,11 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
             }
             tool => {
                 let (sx, sy) = (snap(px, e.snap), snap(py, e.snap));
-                if resp.drag_started() {
+                if grabbed {
                     e.band = Some(((sx, sy), (sx, sy)));
                     e.frozen = Some(view);
                 }
-                if resp.dragged()
+                if dragging
                     && let Some((a, _)) = e.band
                 {
                     e.band = Some((a, (snap(x, e.snap), snap(y, e.snap))));
@@ -1232,10 +1256,14 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
         e.drag = None;
         e.frozen = None;
         e.vdrag = false;
+        e.home = None;
     }
     // the right click on the picked shape: its side as an arc or straight, a corner here, the corner away
     if resp.secondary_clicked() {
         e.menu_at = resp.interact_pointer_pos().map(from);
+        if let Some((x, y)) = e.menu_at.filter(|_| e.tool == PadTool::Select) {
+            e.pick_for_menu(x, y, 8.0 / view.scale as f64);
+        }
     }
     let menu_target = e.menu_at.and_then(|(x, y)| {
         let i = e.piece()?;
@@ -1271,9 +1299,18 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
                     ui.close();
                 }
             }
-            None => {
-                ui.label(i18n::tr("シルクの図形か多角形のパッドを選んでから、辺や角を右クリックします"));
-            }
+            None => match e.sel.filter(|&i| e.multi.is_empty() && e.pads.get(i).is_some_and(|p| p.shape != "poly" && p.drill.is_none())) {
+                Some(i) => {
+                    if ui.button(i18n::tr("多角形にする")).on_hover_text(i18n::tr("いまの形の角から、角を自由に動かせるパッドにします。絵の上で、角をドラッグ・辺をダブルクリックで角を足す・右クリックで辺を円弧に。「形」で四角などに戻せます")).clicked() {
+                        e.checkpoint();
+                        set_pad_shape(&mut e.pads[i], "poly");
+                        ui.close();
+                    }
+                }
+                None => {
+                    ui.label(i18n::tr("シルクの図形か多角形のパッドの、辺や角の上で右クリックします"));
+                }
+            },
         }
     });
     // the arrow keys move the picked things by one grid step; Delete takes them away; Ctrl+Z goes back
@@ -1320,8 +1357,10 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
     let bar = Rect::from_min_max(Pos2::new(r.left(), r.bottom() - 22.0), r.right_bottom());
     painter.rect_filled(bar, 0.0, Color32::from_black_alpha(190));
     let what = if e.tool == PadTool::Select { "クリック = 選ぶ (Shift で足す)、空いた所から = 囲む、ホイール = 拡大、中ボタン = 移動" } else { "ドラッグ = 描く (多角形はクリックで角)、ホイール = 拡大、中ボタン = 移動" };
-    painter.text(bar.left_center() + Vec2::new(8.0, 0.0), Align2::LEFT_CENTER, i18n::tr(what), FontId::proportional(12.0), Color32::from_gray(200));
-    painter.text(bar.right_center() - Vec2::new(8.0, 0.0), Align2::RIGHT_CENTER, text, FontId::proportional(12.0), Color32::from_gray(220));
+    let at = painter.text(bar.right_center() - Vec2::new(8.0, 0.0), Align2::RIGHT_CENTER, text, FontId::proportional(12.0), Color32::from_gray(220));
+    // (on a narrow form the words end before the numbers)
+    let room = bar.with_max_x(at.left() - 10.0);
+    painter.with_clip_rect(room).text(bar.left_center() + Vec2::new(8.0, 0.0), Align2::LEFT_CENTER, i18n::tr(what), FontId::proportional(12.0), Color32::from_gray(200));
 }
 
 /// The boxes of the picked pad (or hole, or silk piece), the grid and the buttons.
@@ -1481,8 +1520,11 @@ fn pad_fields(ui: &mut egui::Ui, p: &mut PadSpec, track: &dyn Fn(egui::Response)
             ui.label(i18n::tr("角の丸み"));
             let mut pct = if p.r > 0.0 { p.r * 100.0 } else { pcb_core::ROUNDRECT_DEFAULT * 100.0 };
             let resp = track(ui.add(egui::DragValue::new(&mut pct).speed(0.5).range(1.0..=50.0).max_decimals(0).suffix(" %")));
+            let changed = resp.changed();
             resp.on_hover_text(i18n::tr("角の半径を、短い辺に対する割合で。25 % が KiCad と IPC-7351 の既定、50 % で両端が半円になります"));
-            p.r = if (pct / 100.0 - pcb_core::ROUNDRECT_DEFAULT).abs() < 1e-9 { 0.0 } else { pct / 100.0 };
+            if changed {
+                p.r = if (pct / 100.0 - pcb_core::ROUNDRECT_DEFAULT).abs() < 1e-9 { 0.0 } else { pct / 100.0 };
+            }
             ui.end_row();
         }
         ui.label(i18n::tr("穴"));
@@ -1540,7 +1582,7 @@ fn poly_fields(ui: &mut egui::Ui, p: &mut PadSpec, corner: Option<Handle>, track
                 if mid {
                     s.verts[v].arc_mid = Some(q);
                 } else {
-                    s.verts[v].p = q;
+                    s.move_vertex(v, q);
                 }
                 set_pad_outline(p, &s);
             }
@@ -1830,6 +1872,37 @@ mod tests {
         assert_eq!(f.pad_edit.as_ref().unwrap().pads, pads);
     }
 
+    /// Only the left button drags: the middle one over a pad moves the view all the way, the right one does nothing.
+    #[test]
+    fn the_other_buttons_move_no_pad() {
+        let mut f = chip_form();
+        f.start_pad_edit();
+        let ctx = egui::Context::default();
+        let frame = |f: &mut PartForm, events: Vec<egui::Event>| {
+            let screen_rect = Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(900.0, 700.0)));
+            let mut out = ctx.run_ui(egui::RawInput { screen_rect, events, ..Default::default() }, |ui| f.pad_edit_ui(ui));
+            out.textures_delta.clear();
+        };
+        frame(&mut f, vec![]);
+        let pads = f.pad_edit.as_ref().unwrap().pads.clone();
+        for (b, pans) in [(egui::PointerButton::Secondary, 0.0), (egui::PointerButton::Middle, 60.0)] {
+            let (r, view) = f.pad_edit.as_ref().unwrap().shown.unwrap();
+            let q = r.center() + Vec2::new((pads[1].x - view.cx) as f32, -(pads[1].y - view.cy) as f32) * view.scale;
+            let button = |pos, pressed| egui::Event::PointerButton { pos, button: b, pressed, modifiers: Default::default() };
+            frame(&mut f, vec![egui::Event::PointerMoved(q)]);
+            frame(&mut f, vec![button(q, true)]);
+            for k in 1..=6 {
+                frame(&mut f, vec![egui::Event::PointerMoved(q + Vec2::new(10.0 * k as f32, 0.0))]);
+            }
+            frame(&mut f, vec![button(q + Vec2::new(60.0, 0.0), false)]);
+            frame(&mut f, vec![]);
+            let e = f.pad_edit.as_ref().unwrap();
+            assert_eq!(e.pads, pads, "{b:?}");
+            let (_, now) = e.shown.unwrap();
+            assert!((view.cx - now.cx - pans / view.scale as f64).abs() < 1e-3, "{b:?} {view:?} {now:?}");
+        }
+    }
+
     fn area(e: &PadEdit, i: usize) -> f64 {
         e.pads[i].pad_shape().unwrap().area()
     }
@@ -1866,10 +1939,31 @@ mod tests {
         // sides that cross are kept while they are drawn, but the part says what is wrong
         let n = e.outline(Piece::Pad(0)).unwrap().verts.len();
         let far = (0..n).map(|v| (Piece::Pad(0), v, false)).find(|h| e.handle_point(*h) == Some((3.0, 0.5))).unwrap();
+        let was = e.pads[0].x;
         e.set_handle(far, 0.5, -2.0);
         assert!(e.pads[0].pad_shape().unwrap_err().contains("交わ"));
         assert!(e.package().build("X").unwrap_err().contains("ピン 1"));
+        assert_eq!(e.pads[0].x, was, "the position waits for an outline without crossings");
         e.set_handle(far, 2.0, 0.5);
+        // a corner dragged over the position and on: the position is where it was when the drag began
+        let s = e.outline(Piece::Pad(0)).unwrap();
+        (e.pads[0].x, e.pads[0].y) = (1.0, 0.0);
+        e.set_outline(Piece::Pad(0), s);
+        assert!(e.insert_corner(Piece::Pad(0), 1.0, -0.5));
+        e.home = Some((1.0, 0.0));
+        e.set_handle(e.vsel.unwrap(), 1.0, 0.3);
+        assert!(e.pads[0].x != 1.0);
+        e.set_handle(e.vsel.unwrap(), 1.0, -0.5);
+        assert_eq!((e.pads[0].x, e.pads[0].y), (1.0, 0.0));
+        e.home = None;
+        e.remove();
+        // a right click picks what it is on; on a side of the picked pad it changes nothing
+        e.pick_for_menu(e.pads[1].x, e.pads[1].y, 0.05);
+        assert_eq!(e.sel, Some(1));
+        e.pick_for_menu(1.8, 0.0, 0.05);
+        assert_eq!(e.sel, Some(0));
+        e.pick_for_menu(0.0, 0.4, 0.05);
+        assert_eq!((e.sel, e.multi.len()), (Some(0), 0));
         // back to a rectangle: the box
         set_pad_shape(&mut e.pads[0], "rect");
         assert_eq!((e.pads[0].x, e.pads[0].y, e.pads[0].w, e.pads[0].h, e.pads[0].poly.len()), (1.0, 0.0, 2.0, 1.0, 0));

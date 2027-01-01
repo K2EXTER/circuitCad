@@ -323,7 +323,7 @@ NTC サーミスタ	NTC thermistor
 辺を直線と円弧で入れ替えます。円弧は、真ん中の丸い印をドラッグしてふくらみを変えます	Switches the side between a straight line and an arc. Drag the round mark in the middle of an arc to change its bulge
 ここに角を足す	Add a corner here
 辺のこの場所に角を足します (ダブルクリックでも足せます)	Adds a corner at this place on the side (double-click works too)
-シルクの図形か多角形のパッドを選んでから、辺や角を右クリックします	Select a silkscreen shape or a polygon pad, then right-click a side or corner
+シルクの図形か多角形のパッドの、辺や角の上で右クリックします	Right-click on a side or a corner of a silkscreen shape or a polygon pad
 クリック = 選ぶ (Shift で足す)、空いた所から = 囲む、ホイール = 拡大、中ボタン = 移動	Click = select (Shift adds), drag from an empty place = box select, wheel = zoom, middle button = pan
 ドラッグ = 描く (多角形はクリックで角)、ホイール = 拡大、中ボタン = 移動	Drag = draw (for a polygon, click the corners), wheel = zoom, middle button = pan
 {} 個のパッドを	{} pads:

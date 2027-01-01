@@ -76,11 +76,11 @@ impl BoardEditor {
     /// Move the dragged point to `p`.
     pub(super) fn drag_vertex(&mut self, p: Point) {
         let Some(h) = self.vdrag else { return };
-        if let Some(v) = self.board.zones.get_mut(h.zone).and_then(|z| z.shapes.get_mut(h.shape)).and_then(|zs| zs.shape.verts.get_mut(h.vert)) {
-            if h.mid {
+        if let Some(s) = self.board.zones.get_mut(h.zone).and_then(|z| z.shapes.get_mut(h.shape)).map(|zs| &mut zs.shape) {
+            if !h.mid {
+                s.move_vertex(h.vert, p);
+            } else if let Some(v) = s.verts.get_mut(h.vert) {
                 v.arc_mid = Some(p);
-            } else {
-                v.p = p;
             }
         }
     }

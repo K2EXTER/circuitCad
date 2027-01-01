@@ -341,13 +341,13 @@ impl PartForm {
                     {
                         d.insert_corner(art, [snap(p[0], step), snap(p[1], step)]);
                     }
-                } else if let Some(g) = grip.filter(|_| resp.clicked() || resp.drag_started()) {
+                } else if let Some(g) = grip.filter(|_| resp.clicked() || resp.drag_started_by(egui::PointerButton::Primary)) {
                     d.grip = Some(g);
-                    if resp.drag_started() {
+                    if resp.drag_started_by(egui::PointerButton::Primary) {
                         d.checkpoint(art);
                         d.gdrag = true;
                     }
-                } else if resp.clicked() || resp.drag_started() {
+                } else if resp.clicked() || resp.drag_started_by(egui::PointerButton::Primary) {
                     d.grip = None;
                     let q = press.or(resp.interact_pointer_pos()).unwrap_or(rect.center());
                     let g = from(q);
@@ -367,15 +367,15 @@ impl PartForm {
                         None if !shift_down => d.sel.clear(),
                         None => {}
                     }
-                    if resp.drag_started() && hit.is_some() {
+                    if resp.drag_started_by(egui::PointerButton::Primary) && hit.is_some() {
                         d.checkpoint(art);
                         let s = [snap(g.0, d.snap), snap(g.1, d.snap)];
                         d.drag = Some((s, s));
                     }
                 }
-                if let (true, Some(g), Some(i), Some(q)) = (d.gdrag, d.grip, d.one(), resp.interact_pointer_pos().filter(|_| resp.dragged())) {
+                if let (true, Some(g), Some(i), Some(q)) = (d.gdrag, d.grip, d.one(), resp.interact_pointer_pos().filter(|_| resp.dragged_by(egui::PointerButton::Primary))) {
                     art.shapes[i].set_grip(g, snap_pt(q));
-                } else if let (Some((_, last)), Some(q)) = (d.drag, resp.interact_pointer_pos().filter(|_| resp.dragged())) {
+                } else if let (Some((_, last)), Some(q)) = (d.drag, resp.interact_pointer_pos().filter(|_| resp.dragged_by(egui::PointerButton::Primary))) {
                     let now = snap_pt(q);
                     let (dx, dy) = (now[0] - last[0], now[1] - last[1]);
                     if dx != 0.0 || dy != 0.0 {
@@ -419,11 +419,11 @@ impl PartForm {
                 }
             }
             tool => {
-                if resp.drag_started() {
+                if resp.drag_started_by(egui::PointerButton::Primary) {
                     let a = snap_pt(press.unwrap_or(rect.center()));
                     d.drag = Some((a, a));
                 }
-                if let (Some((a, _)), Some(q)) = (d.drag, resp.interact_pointer_pos().filter(|_| resp.dragged())) {
+                if let (Some((a, _)), Some(q)) = (d.drag, resp.interact_pointer_pos().filter(|_| resp.dragged_by(egui::PointerButton::Primary))) {
                     let b = snap_pt(q);
                     d.drag = Some((a, b));
                     if let Some(s) = SymDraw::new_shape(tool, a, b) {
