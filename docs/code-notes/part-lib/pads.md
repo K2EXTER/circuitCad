@@ -11,6 +11,13 @@
 - `validate` の注意に「パッド a と b の銅の間が x mm しかありません」: `Footprint::tight_pads` (`pcb-core/footprints.rs`) が、違うピンのパッドどうしの銅の最短の距離を角まで (`drc::geo` の形と距離、四角の角・長円・角丸も) 測り、穴のある部品は 0.4 mm (`THRU_PAD_GAP`)、面実装は 0.15 mm (`SMD_PAD_GAP`) より狭い組を狭い順に。同じピンのパッドどうし (シールドの足が 2 つの MP など) は数えない。きっかけは MFS201N-21 の四角い 1 番ピンの角が固定の足に 0.17 mm まで寄っていたこと。同梱で引っかかったのは 3 つ: `USB_DEMO_TH` (パッド 1.7 → 1.55 に直した)・`WP154A4SUREQBFZGC` (1.27 mm 間隔に 1.15 mm のパッドで 0.12 mm)・`ADG2712_LGA-16` (角のパッドが重なる)。後の 2 つはデータシートのランドを見て直す (そのまま)。
 - `with_model3d_text(text, mesh)` / `save_model3d(dir, part, mesh)`: 部品のファイルの `model3d` の値だけを差し替える (無ければ最後に 1 行で足す)。差し替えた結果を読み直して、3D 以外が元と同じときだけ使い、そうでなければ `save` で丸ごと書く。`ccad shape … write` はこれを使うので、手で並べた部品のファイルの順や既定の値が書き換わらない。試験 `writing_a_body_keeps_the_rest_of_the_file`。
 
+## 部品だけで標準のルールを守るか (2027-01-02)
+- 点検 `the_pads_of_every_bundled_part_keep_the_standard_rules` (`part-lib/src/tests.rs`): 同梱の部品 (`EXAMPLES` と `sources.rs` の全部) を 1 個ずつ何もない基板に置き、標準のルールの DRC で何も出ないこと。置いた人はパッドを直せないので。見つかったのは次の 4 つ
+- TO-220-5 の 1 列 (LM1875T・LM2577T-ADJ): TI の図 (KC0005A) は 1.45 × 2 mm・穴 1.2 mm で、輪が 0.125 mm しかない。幅だけ 1.5 mm に広げた (輪 0.15、隣との間 0.2)
+- RGB LED WP154A4SUREQBFZGC: 1.27 mm 間隔に、メーカーの勧める穴 0.9 mm では、輪 0.13・間隔 0.15・穴どうし 0.45 mm を守れない。足は 0.5 mm 角 (対角 0.71) なので、穴 0.8・パッド 1.1 mm にした
+- ADG2712 (ランドは概算のまま): 角の隣り合う足のパッドが重なって短絡していた。角の 8 個だけ短くした
+- USB4085-GF-A は、メーカーのランドのまま (輪 0.125 mm)。標準のルールでは DRC が出る
+
 ## USB Type-C の受け口 (2026-12-16)
 - `TYPE-C-31-M-12` (HRO、LCSC C165948) と GCT の 6 個: `USB4105-GF-A`・`USB4110-GF-A` (16 ピンの面実装、4110 はシェルも面実装)・`USB4085-GF-A` (16 本の足を穴に、0.85 mm 間隔 × 2 列)・`USB4125-GF-A`・`USB4135-GF-A` (電源だけの 6 ピン)・`USB4115-03-C` (縦向き、24 ピン、USB 3.2)。
 - パッドの位置と大きさは KiCad の `Connector_USB.pretty` の同じ名前のフットプリント (メーカーの推奨の値) を、y を上向きに直して写した。GCT は図面 (gct.co/files/drawings/usbNNNN.pdf) の Recommended PCB Layout と 1 つずつ見比べた。USB4085 だけ KiCad (φ0.7) と図面 (φ0.65) が違うので図面に合わせた。HRO はメーカーの PDF が取れず KiCad の値のまま (本体 8.94 × 7.3 × 3.21 mm も KiCad の外形と 3D から)。原点は本体の中心 (USB4085 は 2 列の足の中心で、本体は −y に 4.0 mm ずれる)。口は −y 向き。

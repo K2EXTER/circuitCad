@@ -622,7 +622,9 @@ fn sense_lines(p: &RegulatorSpec, s: &SensePins, l: &mut Vec<String>) {
             if s.ss.is_some() { " pF and the SS pin's CSS" } else { " pF" },
             g(v90, 6)
         ),
-        format!("Bss gnd {ss} I=V(on,gnd)*{}*limit(({}-V({ss},gnd))/0.05,0,1)", g(iss, 6), g(vfull * 1.5, 6)),
+        // (above its top the ramp pulls SS back down. Held at 0 there, the iteration had no slope to follow: from 0 V the full current
+        // into Rssl said SS = 1150 V, from there no current said 0 V, and so on for ever)
+        format!("Bss gnd {ss} I=V(on,gnd)*{}*min(({}-V({ss},gnd))/0.05,1)", g(iss, 6), g(vfull * 1.5, 6)),
         format!("Css {ss} gnd {}", g(cint, 6)),
         format!("Rssl {ss} gnd 1G"),
         format!("Bsd {ss} gnd I=(1-V(on,gnd))*V({ss},gnd)/1k"),

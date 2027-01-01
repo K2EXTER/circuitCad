@@ -1160,3 +1160,22 @@ fn write_regulator_model_report() {
     std::fs::write(&path, text).unwrap();
     println!("{body}");
 }
+
+/// An LDO finds its operating point at every input, the ones too low for its output as well: below the lockout it is off, then the
+/// output follows the input, then it stays. (Its soft start's current used to have no slope above the ramp's top, and the iteration
+/// went to and fro between 0 V and 1150 V on the SS pin: no answer at all for some inputs in between.)
+#[test]
+fn an_ldo_short_of_input_has_an_operating_point() {
+    for (part, r1, vo) in [("ADP7118ARDZ", Some(51.67e3), 7.4), ("ADP7118ARDZ-5.0", None, 5.0), ("ADP7104ARDZ-3.3-R7", None, 3.3)] {
+        let mut script = adp(part, 1.0, vo / 0.02, None, r1);
+        let inputs: Vec<f64> = (0..=40).map(|k| 1.0 + 0.25 * k as f64).collect();
+        for v in &inputs {
+            script += &format!("value VI {v}\ndc probe=V(OUT)\n");
+        }
+        let a = run(&script);
+        let out: Vec<f64> = answers(&a, "dc").iter().map(|d| probe(d, "V(OUT)")).collect();
+        assert_eq!(out.len(), inputs.len(), "{part}");
+        assert!(out.windows(2).all(|w| w[1] > w[0] - 1e-3), "{part}: {out:?}");
+        assert!(out[0].abs() < 0.01 && (out[40] - vo).abs() < 0.02 * vo, "{part}: {out:?}");
+    }
+}

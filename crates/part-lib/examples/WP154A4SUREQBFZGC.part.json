@@ -30,8 +30,8 @@
     "type": "single_row",
     "pins": 4,
     "pitch": 1.27,
-    "pad_d": 1.15,
-    "drill": 0.9
+    "pad_d": 1.1,
+    "drill": 0.8
   },
   "footprint_name": "LED_5mm_RGB_P1.27",
   "height": 8.6,

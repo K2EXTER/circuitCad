@@ -1299,3 +1299,32 @@ fn the_safe_operating_areas_are_in_order() {
     }
     assert!(n >= 25, "{n}");
 }
+
+/// A part alone on an empty board must not break the standard rules: whoever places it cannot mend its pads.
+#[test]
+fn the_pads_of_every_bundled_part_keep_the_standard_rules() {
+    use pcb_core::model::{Board, Part, Point, Side};
+    let written = EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<PartDef>(t).unwrap());
+    let mut seen = std::collections::HashSet::new();
+    let mut bad = vec![];
+    for p in written.chain(crate::sources::SOURCES.iter().flat_map(|s| (s.parts)().iter().cloned())) {
+        let fp = p.footprint().unwrap();
+        if !seen.insert(format!("{:?}{:?}", fp.pads, fp.holes)) {
+            continue;
+        }
+        let mut b = Board::new("t", 300.0, 300.0);
+        let footprint = fp.name.clone();
+        b.add_footprint(fp);
+        b.set_part(Part { refdes: "U1".into(), value: p.name.clone(), footprint, pos: Point::new(150.0, 150.0), rot: 0, side: Side::Top }).unwrap();
+        // (every pad a net of its own, as far as the pins tell them apart)
+        for q in &mut b.pads {
+            q.net = q.pin.clone();
+        }
+        // (GCT's own land for the USB-C receptacle of two rows of holes: 0.125 mm of ring, the pitch leaves no more)
+        if let Some(v) = pcb_core::drc::check(&b).first().filter(|_| p.name != "USB4085-GF-A") {
+            bad.push(format!("{}: {}", p.name, v.message));
+        }
+    }
+    assert!(seen.len() > 200, "{}", seen.len());
+    assert!(bad.is_empty(), "{bad:#?}");
+}
