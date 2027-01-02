@@ -138,6 +138,17 @@ fn proto_tab(app: &mut App, a: &Args) {
         app.sch.strip_stock = Some(s);
         bb.strip.open_size = true;
     }
+    // `--proto-3d [yaw,pitch[,zoom]]`: the stripboard or perfboard in 3D, seen from there (degrees); `--3d-cpu` the software picture
+    if a.has("--proto-3d") {
+        let n: Vec<f32> = a.val("--proto-3d").unwrap_or_default().split(',').filter_map(|v| v.parse().ok()).collect();
+        let v = bb.open_board3d();
+        if n.len() >= 2 {
+            v.view3d_camera(n[0], n[1], n.get(2).copied().unwrap_or(1.0));
+        }
+        if a.has("--3d-cpu") {
+            v.view3d_use_gpu(false);
+        }
+    }
     // `--proto-mate`: the connectors checked against the boards plugged into this one (a project of several boards)
     bb.mate_on_start = a.has("--proto-mate");
     // `--proto-mount-holes`: mounting holes in the board's corners, kept free by the layout

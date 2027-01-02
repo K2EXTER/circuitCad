@@ -7,7 +7,7 @@
 
 use super::raster3d::{outline_part, Buffers, Paint, Picture, Vert, NO_PART};
 use super::*;
-use pcb_core::gerber_view::Preview;
+use pcb_core::gerber_view::{BoardColors, Preview};
 use pcb_core::model3d::{part_boxes, part_height_on, part_meshes, BodyShape, PartBox, PartMesh, BOARD_THICKNESS};
 
 mod camera;
@@ -92,6 +92,11 @@ pub(super) struct View3d {
     heat_request: bool,
     /// The other boards of a multi-board project where they stand, in this board's frame (set by the app: `set_view3d_others`).
     others: Vec<pcb_core::mesh::Mesh3d>,
+    /// The board is one built by hand, shown by the prototype tab (`breadboard/board3d.rs`): only what goes for such a board is in the
+    /// window.
+    hand: bool,
+    /// The colours of the board itself.
+    colors: BoardColors,
 }
 
 /// A finished picture of the scene: what it was drawn for, the image, and the part at each pixel.
@@ -116,7 +121,7 @@ struct PictureKey {
 
 impl Default for View3d {
     fn default() -> Self {
-        Self { open: false, yaw: 0.0, pitch: 0.9, zoom: 1.0, pan: Vec2::ZERO, spin: false, touched: false, show_parts: true, show_names: false, mask: true, silk: true, scene: None, error: None, stale: true, hover: None, generation: 0, cache: None, net: None, followed: None, focus: None, check_height: false, limit_top: 15.0, limit_bottom: 5.0, case_w: 0.0, case_d: 0.0, case_toward: Default::default(), sc_picture: None, use_gpu: true, gpu_geometry: None, look: gpu::Look::Color, ao: true, heat_on: false, temps: None, board_heat: None, heat_request: false, others: vec![] }
+        Self { open: false, yaw: 0.0, pitch: 0.9, zoom: 1.0, pan: Vec2::ZERO, spin: false, touched: false, show_parts: true, show_names: false, mask: true, silk: true, scene: None, error: None, stale: true, hover: None, generation: 0, cache: None, net: None, followed: None, focus: None, check_height: false, limit_top: 15.0, limit_bottom: 5.0, case_w: 0.0, case_d: 0.0, case_toward: Default::default(), sc_picture: None, use_gpu: true, gpu_geometry: None, look: gpu::Look::Color, ao: true, heat_on: false, temps: None, board_heat: None, heat_request: false, others: vec![], hand: false, colors: BoardColors::default() }
     }
 }
 
@@ -148,6 +153,30 @@ impl BoardEditor {
         }
         self.view3d.others = others;
         self.view3d.generation += 1;
+    }
+
+    /// Shows a board built by hand (the prototype tab's own viewer: a board made from the layout, its wires and solder as meshes): the
+    /// view, the case and its settings stay as they are when the board changes.
+    pub(crate) fn show_hand_built(&mut self, mut board: Board, extra: Vec<pcb_core::mesh::Mesh3d>, colors: BoardColors) {
+        board.case3d = self.board.case3d.take();
+        self.board = board;
+        self.selected = None;
+        let v = &mut self.view3d;
+        (v.hand, v.colors, v.stale, v.hover) = (true, colors, true, None);
+        v.others = extra;
+    }
+
+    /// Whether the 3D window is open, and the net lit in it.
+    pub(crate) fn view3d_state(&self) -> (bool, Option<&str>) {
+        (self.view3d.open, self.view3d.net.as_deref())
+    }
+
+    /// The part clicked in the 3D window since the last call.
+    pub(crate) fn take_view3d_pick(&mut self) -> Option<String> {
+        match self.selected.take() {
+            Some(Item::Part(i)) => self.board.parts.get(i).map(|p| p.refdes.clone()),
+            _ => None,
+        }
     }
 
     /// Turns on the case check with the case's inside (`--3d-case w,d,top,bottom` for screenshots): width, depth, the room above

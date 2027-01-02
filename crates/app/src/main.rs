@@ -1171,6 +1171,7 @@ impl App {
             }
             let focus = self.sch.focus().part;
             egui::CentralPanel::default().show(ui, |ui| self.breadboard.canvas(ui, &mut self.sch, focus.as_deref()));
+            self.breadboard.board3d_window(ui.ctx(), &mut self.sch);
             // the schematic in a small window to check the wiring against (a click on a part picks it on the board too)
             if self.breadboard.show_schematic {
                 let mut open = true;

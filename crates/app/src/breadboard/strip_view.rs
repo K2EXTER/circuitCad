@@ -153,7 +153,7 @@ pub struct StripHidden {
 
 impl StripHidden {
     /// Whether link `k` is hidden.
-    fn link(&self, k: &sch_core::stripboard::Link) -> bool {
+    pub(super) fn link(&self, k: &sch_core::stripboard::Link) -> bool {
         if k.back { self.under } else if k.tinned { self.tinned } else { self.top }
     }
 }
@@ -191,7 +191,7 @@ const LOCK: Color32 = Color32::from_rgb(235, 190, 60);
 const HINT: Color32 = Color32::from_rgb(190, 110, 0);
 
 /// A colour for a net's links, the supplies red and ground black.
-fn net_colour(net: &str) -> Color32 {
+pub(super) fn net_colour(net: &str) -> Color32 {
     let u = net.to_ascii_uppercase();
     if matches!(u.as_str(), "GND" | "0" | "VSS") {
         return Color32::from_gray(30);
@@ -1011,6 +1011,12 @@ impl BreadboardView {
         ui.horizontal_wrapped(|ui| {
             self.power_button(ui, "並べたとおりに組んだ基板に電源を入れて、時間とともに動かします (ブレッドボードと同じ)。計算するのは銅の帯・すずめっき線・表の線でつながったとおりの回路なので、帯の切り忘れや線の付け違いがあれば、そのとおりに動いたり壊れたりします。LED は流れる電流で光り、スイッチと押しボタンは基板の上でクリックで切り替わります。定格を超えた部品は焦げた印と理由が出ます");
             self.build_ui(ui, sch, &l);
+            if crate::widgets::unless(ui, l.parts.is_empty().then_some("基板に部品がありません"), egui::Button::new(i18n::tr("3Dで見る")))
+                .on_hover_text(i18n::tr("並べたとおりに組んだ基板を立体で見ます。部品の高さ、表と裏の線、はんだの具合が分かり、回して裏からも見られます。並べ方を直すと、開いたままの窓にもすぐ出ます。基板の絵の「表示」で隠した物は 3D にも出ません"))
+                .clicked()
+            {
+                self.open_board3d();
+            }
         });
         self.strip_power_ui(ui, sch, &l, problems.is_empty());
         // the meter with the power off reads the schematic's DC point (what the board will read once it is switched on)

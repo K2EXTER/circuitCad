@@ -45,6 +45,7 @@ pub mod silkedit;
 pub mod meander;
 pub mod merge;
 pub mod mesh;
+pub mod mesh_build;
 pub mod gerber;
 pub mod groundpour;
 pub mod heat_copper;

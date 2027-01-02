@@ -344,8 +344,24 @@ pub fn rasterize(prims: &[Prim], f: &Frame) -> Vec<u8> {
 
 // ------------------------------------------------------------------ the board picture
 
+/// The colours of the board itself in the picture: the bare board, copper in the open (pads), copper under the solder mask.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BoardColors {
+    pub bare: [u8; 3],
+    pub open: [u8; 3],
+    pub masked: [u8; 3],
+}
+
+impl Default for BoardColors {
+    /// A green board with gold-plated pads.
+    fn default() -> Self {
+        BoardColors { bare: [14, 70, 44], open: [214, 176, 58], masked: [38, 128, 76] }
+    }
+}
+
 /// The layers of a board, rebuilt from its fabrication files.
 pub struct Preview {
+    pub colors: BoardColors,
     /// The picture's pixels (what `render` returns).
     pub frame: Frame,
     /// The layers are drawn `SUPERSAMPLE` times finer than `frame` and averaged by `render`, so edges are smooth.
@@ -414,6 +430,7 @@ impl Preview {
         drills.sort_by(|a, b| a.0.total_cmp(&b.0));
 
         Ok(Preview {
+            colors: BoardColors::default(),
             frame,
             fine,
             copper: [layer(".GTL")?, layer(".GBL")?],
@@ -451,10 +468,10 @@ impl Preview {
                         if self.board[src] == 0 {
                             continue;
                         }
-                        let mut c = [14u8, 70, 44]; // bare board (green)
+                        let mut c = self.colors.bare;
                         if self.copper[side][src] != 0 {
                             let open = self.mask[side][src] != 0;
-                            c = if !show_mask || open { [214, 176, 58] } else { [38, 128, 76] };
+                            c = if !show_mask || open { self.colors.open } else { self.colors.masked };
                         }
                         if show_silk && self.silk[side][src] != 0 {
                             c = [238, 238, 232];

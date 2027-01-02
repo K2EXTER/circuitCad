@@ -14,7 +14,7 @@ pub(super) fn ends<P: Copy>(leads: &[(String, P)]) -> Option<(P, P)> {
 }
 
 /// An LED's colour from its value or model (red, green, blue, yellow, orange, white; red when it does not say).
-fn led_colour(c: Option<&Component>) -> Color32 {
+pub(super) fn led_colour(c: Option<&Component>) -> Color32 {
     let text = c.map(|c| format!("{} {} {}", c.value, c.footprint, c.custom.as_ref().map_or("", |s| s.name.as_str()))).unwrap_or_default().to_lowercase();
     // Kingbright's part numbers hold the colour as a code: WP7113SGD, APT1608QBC-D
     let code = c.and_then(|c| c.custom.as_ref()).map(|s| s.name.as_str()).and_then(|n| n.strip_prefix("WP7113").or_else(|| n.strip_prefix("APT1608")).or_else(|| n.strip_prefix("APT2012")));
@@ -43,7 +43,7 @@ fn led_colour(c: Option<&Component>) -> Color32 {
 }
 
 /// An electrolytic capacitor (a polarised footprint, or 10 µF and up), not a ceramic one.
-fn electrolytic(c: Option<&Component>) -> bool {
+pub(super) fn electrolytic(c: Option<&Component>) -> bool {
     let Some(c) = c else { return false };
     let fp = c.footprint.to_ascii_uppercase();
     fp.starts_with("CP") || fp.contains("ELEC") || fp.contains("POLAR") || sim_core::parse_value(&c.value).is_some_and(|v| v >= 9.9e-6)

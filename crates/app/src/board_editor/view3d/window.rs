@@ -8,7 +8,7 @@ impl BoardEditor {
         if self.view3d.stale {
             self.view3d.stale = false;
             self.view3d.generation += 1;
-            match Scene::build(&self.board, ctx, self.view3d.mask, self.view3d.silk) {
+            match Scene::build_in(&self.board, ctx, self.view3d.mask, self.view3d.silk, self.view3d.colors) {
                 Ok(mut s) => {
                     s.set_others(&self.view3d.others);
                     self.view3d.scene = Some(s);
@@ -73,7 +73,7 @@ impl BoardEditor {
         let ringed = self.ringed_parts();
         let v = &mut self.view3d;
         // beside the left panel, like the other windows (with no position it opened over the panel)
-        egui::Window::new(i18n::tr("3Dで見る")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([900.0, 680.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
+        egui::Window::new(i18n::tr("3Dで見る")).id(egui::Id::new(if v.hand { "view3d_hand" } else { "view3d" })).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([900.0, 680.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             // four rows, each with what it is about: the way it is looked at, what is drawn, how, and what is looked for
             let row_name = |ui: &mut egui::Ui, text: &str| {
                 ui.allocate_ui_with_layout(egui::vec2(52.0, ui.spacing().interact_size.y), egui::Layout::left_to_right(egui::Align::Center), |ui| {
@@ -99,13 +99,16 @@ impl BoardEditor {
                 }
                 ui.checkbox(&mut v.spin, i18n::tr("自動回転")).on_hover_text(i18n::tr("ゆっくり回して、いろいろな向きから見せます"));
                 ui.separator();
-                if ui.button(i18n::tr("更新")).on_hover_text(i18n::tr("基板エディタで変更した内容を反映します")).clicked() {
+                if !v.hand && ui.button(i18n::tr("更新")).on_hover_text(i18n::tr("基板エディタで変更した内容を反映します")).clicked() {
                     stale = true;
                 }
                 ui.menu_button(i18n::tr("保存・渡す"), |ui| {
                     if ui.button(i18n::tr("PNG保存")).on_hover_text(i18n::tr("いま見えている向きの絵を画像ファイルに保存します (発注前の確認や、人に見せるときに)")).clicked() {
                         save_png = true;
                         ui.close();
+                    }
+                    if v.hand {
+                        return;
                     }
                     ui.separator();
                     ui.label(egui::RichText::new(i18n::tr("SolidCraft (別のアプリ) が入っていれば使えます")).small());
@@ -124,12 +127,14 @@ impl BoardEditor {
             });
             ui.horizontal_wrapped(|ui| {
                 row_name(ui, "出す物");
-                ui.checkbox(&mut v.show_parts, i18n::tr("部品")).on_hover_text(i18n::tr("部品の本体を表示します。形と高さはフットプリントからの目安です"));
+                if !v.hand {
+                    ui.checkbox(&mut v.show_parts, i18n::tr("部品")).on_hover_text(i18n::tr("部品の本体を表示します。形と高さはフットプリントからの目安です"));
+                }
                 ui.checkbox(&mut v.show_names, i18n::tr_ctx("3D", "部品名")).on_hover_text(i18n::tr("部品番号 (R1 など) を表示します"));
-                if ui.checkbox(&mut v.mask, i18n::tr("ソルダーレジスト")).on_hover_text(i18n::tr("基板の緑色の保護膜。オフにすると、銅箔の配線がそのまま見えます")).changed() {
+                if !v.hand && ui.checkbox(&mut v.mask, i18n::tr("ソルダーレジスト")).on_hover_text(i18n::tr("基板の緑色の保護膜。オフにすると、銅箔の配線がそのまま見えます")).changed() {
                     retex = true;
                 }
-                if ui.checkbox(&mut v.silk, i18n::tr("シルク")).on_hover_text(i18n::tr("白い印刷 (部品の枠や文字)")).changed() {
+                if !v.hand && ui.checkbox(&mut v.silk, i18n::tr("シルク")).on_hover_text(i18n::tr("白い印刷 (部品の枠や文字)")).changed() {
                     retex = true;
                 }
                 if let Some(sc) = &v.scene {
@@ -160,7 +165,9 @@ impl BoardEditor {
             }
             ui.horizontal_wrapped(|ui| {
                 row_name(ui, "調べる");
-                ui.checkbox(&mut v.heat_on, i18n::tr("温度の色")).on_hover_text(i18n::tr("部品を温度の色で塗ります (サーマルカメラのような見え方)。温度は回路図の「自己発熱」の計算の結果で、電力 × 熱抵抗から出した目安です。基板の「熱の地図」を計算してあれば、基板の表と裏もその温度で塗り、部品はその地図の温度になります (時間の変化の時刻を選んでいれば、その時刻)。青いほど周囲の温度に近く、黄色・白いほど熱い所です。白の見た目 (GPU) と合わせると見やすくなります"));
+                if !v.hand {
+                    ui.checkbox(&mut v.heat_on, i18n::tr("温度の色")).on_hover_text(i18n::tr("部品を温度の色で塗ります (サーマルカメラのような見え方)。温度は回路図の「自己発熱」の計算の結果で、電力 × 熱抵抗から出した目安です。基板の「熱の地図」を計算してあれば、基板の表と裏もその温度で塗り、部品はその地図の温度になります (時間の変化の時刻を選んでいれば、その時刻)。青いほど周囲の温度に近く、黄色・白いほど熱い所です。白の見た目 (GPU) と合わせると見やすくなります"));
+                }
                 ui.checkbox(&mut v.check_height, i18n::tr("ケース")).on_hover_text(i18n::tr("ケースに入る高さと底面を調べます。基板の面からこの高さを超える部品は赤くなり、高さの上限が橙の枠で見えます。0 にした面は調べません。設計したケースの STEP を読んで、ぶつかる所を調べることもできます"));
             });
             if v.check_height {
@@ -270,7 +277,7 @@ impl BoardEditor {
                         ui.small(i18n::trf!("ふたの柱 {} 本 (高さ {:.1} mm、基板を上から押さえる)", ins.lid_posts.len(), ins.lid_posts[0].height))
                             .on_hover_text(i18n::tr("取り付け穴のまわりを、ふたから基板の表の面まで押さえる柱です (橙の破線)。高さは「表」の高さ。図面ではふたを内側から見た形で描きます"));
                     }
-                    if !ins.suggested_holes.is_empty() && ui.small_button(i18n::trf!("提案の穴 {} つを基板に足す", ins.suggested_holes.len())).on_hover_text(i18n::tr("角の近くで、部品・パッド・配線から離れた所に M3 の取り付け穴 (3.2 mm) を足します (灰色の円)。足すと、その下にねじ柱が立ちます。元に戻せます")).clicked() {
+                    if !v.hand && !ins.suggested_holes.is_empty() && ui.small_button(i18n::trf!("提案の穴 {} つを基板に足す", ins.suggested_holes.len())).on_hover_text(i18n::tr("角の近くで、部品・パッド・配線から離れた所に M3 の取り付け穴 (3.2 mm) を足します (灰色の円)。足すと、その下にねじ柱が立ちます。元に戻せます")).clicked() {
                         add_holes = ins.suggested_holes.clone();
                     }
                     for p in ins.posts.iter().chain(&ins.lid_posts).filter(|p| p.problem.is_some()) {
@@ -458,9 +465,11 @@ impl BoardEditor {
             if v.show_names {
                 let near_side = cam.pitch.sin() <= 0.0;
                 for (i, (name, ..)) in scene.parts.iter().enumerate() {
-                    if let Some(b) = scene.boxes.iter().filter(|b| b.part == i && b.bottom == near_side).max_by(|a, b| a.hi[2].total_cmp(&b.hi[2])) {
-                        let z = if near_side { b.lo[2] } else { b.hi[2] };
-                        let (pos, _) = cam.project([(b.lo[0] + b.hi[0]) / 2.0, (b.lo[1] + b.hi[1]) / 2.0, z]);
+                    let solid = scene.boxes.iter().filter(|b| b.part == i && b.bottom == near_side).max_by(|a, b| a.hi[2].total_cmp(&b.hi[2])).map(|b| (b.lo, b.hi));
+                    let mesh = || scene.meshes.iter().find(|m| m.part == i && m.bottom == near_side).and_then(|m| m.mesh.bounds());
+                    if let Some((lo, hi)) = solid.or_else(mesh) {
+                        let z = if near_side { lo[2] } else { hi[2] };
+                        let (pos, _) = cam.project([(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0, z]);
                         painter.text(pos, egui::Align2::CENTER_CENTER, name, egui::FontId::proportional(11.0), Color32::WHITE);
                     }
                 }

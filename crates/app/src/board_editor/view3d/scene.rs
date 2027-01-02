@@ -279,10 +279,17 @@ pub(super) fn shade3(c: [u8; 3], k: f32) -> [u8; 3] {
 }
 
 impl Scene {
+    #[cfg(test)]
     pub(super) fn build(board: &Board, ctx: &egui::Context, mask: bool, silk: bool) -> Result<Scene, String> {
+        Self::build_in(board, ctx, mask, silk, Default::default())
+    }
+
+    /// `build`, the board itself in these colours (a stripboard is tan with bare copper).
+    pub(super) fn build_in(board: &Board, ctx: &egui::Context, mask: bool, silk: bool, colors: BoardColors) -> Result<Scene, String> {
         let _ = ctx;
         let files = export::fab_files(board);
-        let pv = Preview::from_files(&files, 1000)?;
+        let mut pv = Preview::from_files(&files, 1000)?;
+        pv.colors = colors;
         let mut outline = board.outline.clone();
         if pcb_core::geom::signed_area(&outline) < 0.0 {
             outline.reverse();
