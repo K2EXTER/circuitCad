@@ -112,7 +112,7 @@ pub struct Hits {
     pub board: bool,
 }
 
-type Tri = [[f64; 3]; 3];
+pub(crate) type Tri = [[f64; 3]; 3];
 
 /// The parts and the board that a face of the case cuts into. A part's box is tested as a box, its round body as the 24-sided prism the
 /// 3D view draws, and a maker's mesh by its triangles (a case triangle that crosses one of them, or lies inside the closed mesh); the
@@ -168,7 +168,7 @@ pub fn collisions(board: &Board, case: &CaseModel) -> Hits {
 }
 
 /// The box round some triangles.
-fn tri_bounds(ts: &[Tri]) -> Option<([f64; 3], [f64; 3])> {
+pub(crate) fn tri_bounds(ts: &[Tri]) -> Option<([f64; 3], [f64; 3])> {
     let mut it = ts.iter().flatten();
     let first = *it.next()?;
     Some(it.fold((first, first), |(lo, hi), p| ([lo[0].min(p[0]), lo[1].min(p[1]), lo[2].min(p[2])], [hi[0].max(p[0]), hi[1].max(p[1]), hi[2].max(p[2])])))
@@ -182,7 +182,7 @@ fn shrink(ts: &[Tri], lo: [f64; 3], hi: [f64; 3]) -> Vec<Tri> {
 }
 
 /// A round body's 24-sided prism (as the 3D view draws it) filling the box along `axis`, as triangles.
-fn prism(lo: [f64; 3], hi: [f64; 3], axis: usize) -> Vec<Tri> {
+pub(crate) fn prism(lo: [f64; 3], hi: [f64; 3], axis: usize) -> Vec<Tri> {
     const N: usize = 24;
     let (a, b) = ((axis + 1) % 3, (axis + 2) % 3);
     let (ca, cb) = ((lo[a] + hi[a]) / 2.0, (lo[b] + hi[b]) / 2.0);
@@ -208,25 +208,30 @@ fn centroid(t: &Tri) -> [f64; 3] {
 
 /// Does the segment `p`..`q` pass through the triangle (Möller–Trumbore, the ends included)?
 fn segment_hits(p: [f64; 3], q: [f64; 3], t: &Tri) -> bool {
+    segment_at(p, q, t).is_some()
+}
+
+/// How far along the segment `p`..`q` (0 to 1) it passes through the triangle.
+pub(crate) fn segment_at(p: [f64; 3], q: [f64; 3], t: &Tri) -> Option<f64> {
     let d = sub(q, p);
     let (e1, e2) = (sub(t[1], t[0]), sub(t[2], t[0]));
     let h = cross(d, e2);
     let a = dot(e1, h);
     if a.abs() < 1e-14 {
-        return false;
+        return None;
     }
     let f = 1.0 / a;
     let s = sub(p, t[0]);
     let u = f * dot(s, h);
     if !(0.0..=1.0).contains(&u) {
-        return false;
+        return None;
     }
     let qv = cross(s, e1);
     let v = f * dot(d, qv);
     if v < 0.0 || u + v > 1.0 {
-        return false;
+        return None;
     }
-    (0.0..=1.0).contains(&(f * dot(e2, qv)))
+    Some(f * dot(e2, qv)).filter(|k| (0.0..=1.0).contains(k))
 }
 
 /// Do two triangles cross (a side of one through the other)? Triangles in one plane (touching faces) do not count.
@@ -240,7 +245,7 @@ fn tris_cross(a: &Tri, b: &Tri) -> bool {
 }
 
 /// Is the point inside the closed solid (a ray along a slanted direction crosses its triangles an odd number of times)?
-fn inside(solid: &[Tri], p: [f64; 3]) -> bool {
+pub(crate) fn inside(solid: &[Tri], p: [f64; 3]) -> bool {
     let far = [p[0] + 1e4, p[1] + 0.7123e4 * 0.01, p[2] + 0.3141e4 * 0.01];
     solid.iter().filter(|t| segment_hits(p, far, t)).count() % 2 == 1
 }

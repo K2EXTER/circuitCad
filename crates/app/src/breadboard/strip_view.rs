@@ -165,6 +165,8 @@ pub(super) struct StripChecks {
     pub problems: Vec<String>,
     pub rules: Vec<sch_core::stripboard::RuleCheck>,
     pub unjoined: Vec<(String, At, At)>,
+    /// The parts that run into each other (`clash.rs`).
+    pub clashes: Vec<pcb_core::body_clash::BodyClash>,
 }
 
 /// What a layout on another thread is for (the schematic's edit count and part count, the options, perfboard or not, and the saved
@@ -961,7 +963,7 @@ impl BreadboardView {
         {
             return c.clone();
         }
-        let c = StripChecks { problems: strip_check(&sch.sch, l), rules: strip_rules(&sch.sch, l), unjoined: strip_unjoined(&sch.sch, l) };
+        let c = StripChecks { problems: strip_check(&sch.sch, l), rules: strip_rules(&sch.sch, l), unjoined: strip_unjoined(&sch.sch, l), clashes: super::clash::strip_clashes(l, &sch.sch, &sch.library) };
         self.strip.checks = Some((sch.rev, l.clone(), c.clone()));
         c
     }
@@ -991,8 +993,9 @@ impl BreadboardView {
             }
         }
         self.strip_around_done(sch);
-        let StripChecks { problems, rules, .. } = self.strip_checks(sch, &l);
+        let StripChecks { problems, rules, clashes, .. } = self.strip_checks(sch, &l);
         Self::check_ui(ui, &problems);
+        self.clash_ui(ui, &clashes);
         if !strip {
             self.mate_ui(ui, sch, &l);
         }
@@ -1432,9 +1435,13 @@ impl BreadboardView {
             let named = if net_colour(n) == Color32::from_gray(30) { Color32::from_gray(20) } else { net_colour(n) };
             painter.text(to(*a) + Vec2::new(-pitch * 0.4, -pitch * 0.32), egui::Align2::LEFT_BOTTOM, n, egui::FontId::proportional((pitch * 0.42).clamp(7.0, 11.0)), named);
         }
-        // what is still to be joined (as a board's ratsnest)
-        for (_, a, b) in self.strip_checks(sch, &l).unjoined {
+        // what is still to be joined (as a board's ratsnest), and the parts that run into each other
+        let checks = self.strip_checks(sch, &l);
+        for (_, a, b) in checks.unjoined {
             super::rats_line(&painter, to(a), to(b), pitch);
+        }
+        if !self.strip.hidden.parts {
+            super::clash::draw_clashes(&painter, &l, &checks.clashes, to, pitch);
         }
         // the parts worth placing by hand first (perfboard): a dashed frame
         if !strip && self.strip.tool == StripTool::Move {

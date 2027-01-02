@@ -46,6 +46,8 @@ pub(super) struct Scene {
     pub(super) case_lines: Vec<([f64; 3], [f64; 3])>,
     pub(super) case_hits: Vec<bool>,
     pub(super) case_board_hit: bool,
+    /// The parts that run into another part (`View3d::clash`), by index.
+    pub(super) clash: Vec<bool>,
     /// The other boards of a multi-board project where they stand (`BoardEditor::others3d`), drawn like a maker's mesh but not picked,
     /// with their corner normals.
     pub(super) others: Vec<(pcb_core::mesh::Mesh3d, CornerNormals)>,
@@ -343,7 +345,7 @@ impl Scene {
         nets.sort();
         nets.dedup();
         let (case_lines, case_hits, case_board_hit) = case_model_view(board);
-        Ok(Scene { pv, img, outline, tris, lo, hi, boxes, meshes, mesh_normals, parts, tallest, heights, bottoms, over, rings: [None; 2], applied: None, case: None, case_key: None, nets, glow: vec![], serial: super::gpu::next_serial(), heat: vec![None; board.parts.len()], temps: vec![None; board.parts.len()], heat_applied: None, case_lines, case_hits, case_board_hit, others: vec![] })
+        Ok(Scene { pv, img, outline, tris, lo, hi, boxes, meshes, mesh_normals, parts, tallest, heights, bottoms, over, rings: [None; 2], applied: None, case: None, case_key: None, nets, glow: vec![], serial: super::gpu::next_serial(), heat: vec![None; board.parts.len()], temps: vec![None; board.parts.len()], heat_applied: None, case_lines, case_hits, case_board_hit, clash: vec![], others: vec![] })
     }
 
     /// Marks the parts that stand higher than the case allows (`top` / `bottom` mm above each face; 0 = that face

@@ -797,6 +797,7 @@ pub(crate) use draw::capsule;
 pub(crate) use ribbon::fill_poly_pad;
 pub(crate) use view3d::gpu_init as view3d_gpu_init;
 pub(crate) use view3d::PartTemps;
+pub(crate) use view3d::CLASH;
 pub(crate) use width::copper_fingerprint;
 mod order;
 pub(crate) use order::OrderTab;

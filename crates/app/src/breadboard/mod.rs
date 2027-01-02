@@ -27,6 +27,7 @@ mod code_edit;
 mod blocks_ui;
 mod build_steps;
 mod board3d;
+mod clash;
 mod looks;
 mod strip_view;
 mod mate_ui;

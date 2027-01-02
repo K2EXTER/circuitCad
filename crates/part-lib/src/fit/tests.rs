@@ -56,7 +56,9 @@ fn same_but_the_last_digit(a: &str, b: &str) -> bool {
         let mut num = None;
         for c in t.chars() {
             let n = c.is_ascii_digit() || ".eE+-".contains(c);
-            if num != Some(n) {
+            // (a sign that is not an exponent's starts the next number: `2.048+1.10333e-06`)
+            let next = "+-".contains(c) && !out.last().is_some_and(|r| r.ends_with(['e', 'E']));
+            if num != Some(n) || next {
                 out.push(String::new());
                 num = Some(n);
             }
@@ -73,6 +75,14 @@ fn same_but_the_last_digit(a: &str, b: &str) -> bool {
                     _ => false,
                 }
         })
+}
+
+/// Numbers joined by a sign are compared one by one (REF3020's line regulation on macOS), and a real difference is still seen.
+#[test]
+fn the_last_digit_is_let_pass_in_a_sum_too() {
+    assert!(same_but_the_last_digit("V=min(2.048+1.10333e-06*(V(lf)-5),1)", "V=min(2.048+1.10334e-06*(V(lf)-5),1)"));
+    assert!(!same_but_the_last_digit("V=min(2.048+1.10333e-06*(V(lf)-5),1)", "V=min(2.048+1.11333e-06*(V(lf)-5),1)"));
+    assert!(!same_but_the_last_digit("V=2.048+1e-06", "V=2.048-1e-06"));
 }
 
 /// `NAME=value` pairs of the `.model` cards in the text (a `.subckt` has two: the channel and the body diode; a

@@ -11,6 +11,7 @@ pub mod assembly_sheet;
 pub mod autoplace;
 pub mod autoroute;
 pub mod body;
+pub mod body_clash;
 mod connectors;
 pub mod bridge;
 pub mod changes;

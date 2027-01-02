@@ -172,6 +172,26 @@ fn lie(holes: &[V3]) -> Lie {
     Lie { mid, along, across, half: (reach(along), reach(across)) }
 }
 
+/// The parts alone on a board of their own, to see which run into each other (`clash`).
+pub(super) fn parts_of(l: &StripLayout, sch: &Schematic, library: &[part_lib::PartDef]) -> Pcb {
+    let s = Source { sch, library, stock: None, size: None, mount_holes: false, hidden: StripHidden::default() };
+    let ((w, h), grid, _) = sheet(l, &s);
+    let mut board = Pcb::new("hand_built", w, h);
+    for p in &l.parts {
+        for (pin, a) in &p.leads {
+            let (x, y) = grid.xy(f64::from(a.0), f64::from(a.1));
+            let mut pad = Pad::new(Point::new(x, y), PadShape::Circle { d: 1.9 }, Some(1.0), Side::Top);
+            (pad.refdes, pad.pin) = (p.refdes.clone(), pin.clone());
+            board.pads.push(pad);
+        }
+    }
+    let mut blocks = vec![];
+    for p in &l.parts {
+        add_part(&mut board, &mut blocks, p, &s, &grid);
+    }
+    board
+}
+
 /// Adds a part's body (a mesh made here, or the board tab's shape for its footprint).
 fn add_part(board: &mut Pcb, blocks: &mut Vec<Block>, p: &StripPart, s: &Source, grid: &Grid) {
     if p.leads.is_empty() {
@@ -637,6 +657,7 @@ impl BreadboardView {
         let strip = self.kind == BoardKind::Stripboard;
         let stock = sch.strip_stock.filter(|_| !strip);
         let key = (sch.rev, self.kind, stock, sch.strip_size, sch.strip_mount_holes, self.strip.hidden, l);
+        let clash = self.strip_checks(sch, &key.6).clashes;
         let picked = self.picked.clone();
         let three = &mut self.three;
         let Some(v) = three.viewer.as_mut() else { return };
@@ -647,7 +668,7 @@ impl BreadboardView {
             three.lit = v.view3d_state().1.map(String::from);
             // a stripboard is brown with bare copper strips; a perfboard green with tinned lands
             let colors = if strip { BoardColors { bare: [176, 140, 92], open: [196, 120, 70], masked: [196, 120, 70] } } else { BoardColors { open: [196, 200, 206], ..Default::default() } };
-            v.show_hand_built(board, coloured(&three.wires, three.lit.as_deref()), colors);
+            v.show_hand_built(board, coloured(&three.wires, three.lit.as_deref()), colors, clash.into_iter().map(|c| (c.a, c.b)).collect());
             three.key = Some(key);
         }
         if v.view3d_state().1 != three.lit.as_deref() {

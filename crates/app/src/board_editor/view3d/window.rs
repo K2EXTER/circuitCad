@@ -11,6 +11,7 @@ impl BoardEditor {
             match Scene::build_in(&self.board, ctx, self.view3d.mask, self.view3d.silk, self.view3d.colors) {
                 Ok(mut s) => {
                     s.set_others(&self.view3d.others);
+                    s.clash = self.board.parts.iter().map(|p| self.view3d.clash.iter().any(|(a, b)| *a == p.refdes || *b == p.refdes)).collect();
                     self.view3d.scene = Some(s);
                     self.view3d.error = None;
                     self.apply_net_glow();
@@ -341,6 +342,10 @@ impl BoardEditor {
                     ui.colored_label(crate::theme::error(), i18n::trf!("⚠ ケースにぶつかるかもしれません (赤): {what}"))
                         .on_hover_text(i18n::tr("部品は 3D で描く形 (箱・丸い部品は 24 角柱・メーカーの形はその三角形) で調べます。0.05 mm より浅い接触は数えません。足が床に当たるときは、柱を高くするかケースを下げます"));
                 }
+            }
+            if !v.clash.is_empty() {
+                let pairs: Vec<String> = v.clash.iter().map(|(a, b)| format!("{a}–{b}")).collect();
+                ui.colored_label(crate::theme::warn(), i18n::trf!("⚠ ぶつかる部品 (紫): {}", pairs.join(", "))).on_hover_text(i18n::tr("この並べ方では、2 つの部品の本体が同じ場所を取り合います。どちらへどれだけ動かせばよいかは、試作のタブの左のパネルに出ます"));
             }
             let size = ui.available_size().max(Vec2::new(300.0, 240.0));
             let (resp, painter) = ui.allocate_painter(size, Sense::click_and_drag());

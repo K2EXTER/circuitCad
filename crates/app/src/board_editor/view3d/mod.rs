@@ -95,6 +95,8 @@ pub(super) struct View3d {
     /// The board is one built by hand, shown by the prototype tab (`breadboard/board3d.rs`): only what goes for such a board is in the
     /// window.
     hand: bool,
+    /// The parts of that board that run into each other (`breadboard/clash.rs`), drawn in `CLASH`.
+    clash: Vec<(String, String)>,
     /// The colours of the board itself.
     colors: BoardColors,
 }
@@ -119,9 +121,12 @@ struct PictureKey {
     draft: bool,
 }
 
+/// The colour of parts that run into each other, in the 3D window and on the prototype tab's board (not red: an LED is).
+pub(crate) const CLASH: [u8; 3] = [178, 70, 240];
+
 impl Default for View3d {
     fn default() -> Self {
-        Self { open: false, yaw: 0.0, pitch: 0.9, zoom: 1.0, pan: Vec2::ZERO, spin: false, touched: false, show_parts: true, show_names: false, mask: true, silk: true, scene: None, error: None, stale: true, hover: None, generation: 0, cache: None, net: None, followed: None, focus: None, check_height: false, limit_top: 15.0, limit_bottom: 5.0, case_w: 0.0, case_d: 0.0, case_toward: Default::default(), sc_picture: None, use_gpu: true, gpu_geometry: None, look: gpu::Look::Color, ao: true, heat_on: false, temps: None, board_heat: None, heat_request: false, others: vec![], hand: false, colors: BoardColors::default() }
+        Self { open: false, yaw: 0.0, pitch: 0.9, zoom: 1.0, pan: Vec2::ZERO, spin: false, touched: false, show_parts: true, show_names: false, mask: true, silk: true, scene: None, error: None, stale: true, hover: None, generation: 0, cache: None, net: None, followed: None, focus: None, check_height: false, limit_top: 15.0, limit_bottom: 5.0, case_w: 0.0, case_d: 0.0, case_toward: Default::default(), sc_picture: None, use_gpu: true, gpu_geometry: None, look: gpu::Look::Color, ao: true, heat_on: false, temps: None, board_heat: None, heat_request: false, others: vec![], hand: false, clash: vec![], colors: BoardColors::default() }
     }
 }
 
@@ -156,14 +161,14 @@ impl BoardEditor {
     }
 
     /// Shows a board built by hand (the prototype tab's own viewer: a board made from the layout, its wires and solder as meshes): the
-    /// view, the case and its settings stay as they are when the board changes.
-    pub(crate) fn show_hand_built(&mut self, mut board: Board, extra: Vec<pcb_core::mesh::Mesh3d>, colors: BoardColors) {
+    /// view, the case and its settings stay as they are when the board changes. `clash`: the pairs of parts that run into each other.
+    pub(crate) fn show_hand_built(&mut self, mut board: Board, extra: Vec<pcb_core::mesh::Mesh3d>, colors: BoardColors, clash: Vec<(String, String)>) {
         board.case3d = self.board.case3d.take();
         self.board = board;
         self.selected = None;
         let v = &mut self.view3d;
         (v.hand, v.colors, v.stale, v.hover) = (true, colors, true, None);
-        v.others = extra;
+        (v.others, v.clash) = (extra, clash);
     }
 
     /// Whether the 3D window is open, and the net lit in it.
