@@ -39,7 +39,7 @@ fn real(u: &str, text: &str) -> SheetSettings {
 
 /// A library part with its pins (by name or number) on nets; the others are marked as left open on purpose. Gives its reference.
 fn chip(s: &mut sch_core::Schematic, name: &str, at: (i32, i32), pins: &[(&str, &str)]) -> String {
-    let family = [part_lib::fitfam::bundled_parts(), part_lib::fuse::bundled_parts(), part_lib::coil::bundled_parts()].into_iter().flatten().find(|p| p.name == name).cloned();
+    let family = [part_lib::fitfam::bundled_parts(), part_lib::fuse::bundled_parts(), part_lib::coil::bundled_parts(), part_lib::elcap::bundled_parts(), part_lib::leadcap::bundled_parts(), part_lib::tvs::bundled_parts()].into_iter().flatten().find(|p| p.name == name).cloned();
     let p = family.unwrap_or_else(|| library_part(name));
     let u = s.add_custom(p.symbol(), &p.default_value(), &p.footprint_name(), at, 0);
     for q in &p.pins {

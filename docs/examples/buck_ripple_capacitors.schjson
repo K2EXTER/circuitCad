@@ -1,0 +1,755 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "0.2u",
+    "tran_stop": "6m",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -60,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "sim_only": true,
+      "value": "PULSE(0 12 0 20n 20n 1.355u 5u)"
+    },
+    {
+      "custom": null,
+      "footprint": "L_0805",
+      "kind": "Inductor",
+      "pos": [
+        -20,
+        0
+      ],
+      "refdes": "L1",
+      "rot": 0,
+      "value": "10u"
+    },
+    {
+      "custom": {
+        "glyph": "electrolytic",
+        "name": "UHE1C331MPD",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "C",
+        "ratings": {
+          "life": {
+            "hours": 7000.0,
+            "temp_c": 105.0
+          },
+          "ripple": {
+            "coeffs": [
+              [
+                50.0,
+                0.6
+              ],
+              [
+                120.0,
+                0.7
+              ],
+              [
+                300.0,
+                0.85
+              ],
+              [
+                1000.0,
+                0.95
+              ],
+              [
+                10000.0,
+                1.0
+              ],
+              [
+                100000.0,
+                1.0
+              ]
+            ],
+            "freq_hz": 100000.0,
+            "i_rms": 0.64
+          },
+          "rows": [
+            {
+              "condition": "100 kHz・20 ℃",
+              "name": "インピーダンス",
+              "value": "0.13 Ω 以下"
+            },
+            {
+              "condition": "100 kHz・-10 ℃",
+              "name": "インピーダンス (低温)",
+              "value": "0.52 Ω 以下"
+            },
+            {
+              "condition": "100 kHz・105 ℃",
+              "name": "許容リップル電流",
+              "value": "640 mA rms"
+            },
+            {
+              "condition": "105 ℃・定格電圧とリップル電流をかけて",
+              "name": "寿命",
+              "value": "7000 時間"
+            },
+            {
+              "condition": "定格電圧で 2 分後・20 ℃",
+              "name": "漏れ電流",
+              "value": "52.8 µA 以下 (0.01 CV)"
+            },
+            {
+              "name": "使える温度",
+              "value": "−40〜105 ℃"
+            }
+          ],
+          "v_max": 16.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ESR は、データシートの 100 kHz・20 ℃のインピーダンス 0.13 Ω から容量のリアクタンス (4.82 mΩ) を除いた値 (130 mΩ) を、全部の周波数で一定にしています。実物は低い周波数と低い温度で大きくなります (-10 ℃では 0.52 Ω 以下、約 4.0 倍、データシートの表)。",
+            "ESL (リードと巻き取りのインダクタンス) はデータシートに無いので入れていません。数百 kHz より上では実物と違います。",
+            "容量の許容差 (±20 %)と漏れ電流 (0.01 CV、16 V で最大 52.8 µA。303.03kΩ の抵抗にした最大の値で、電圧に比例します。実物はふつうこれよりずっと小さく、電圧をかけ続けると減ります) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量で、漏れはありません)。温度による容量の変化はデータシートに無いので入れていません。",
+            "逆電圧と定格を超える電圧は、シミュレーションでは止まりません。極性と定格電圧を守ってください。過渡解析のあと、波形の「部品の定格 (リップル電流・寿命)」で、リップル電流と推定寿命を確かめられます。"
+          ],
+          "name": "UHE1C331MPD",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Nichicon UHE series のデータシート e-uhe.pdf (UHE series、CAT.8100M)の容量とインピーダンス"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt UHE1C331MPD 1 2\nResr 1 n_c 129.9m\nC1 n_c 2 330u\n* spread C1 264u 396u 容量 (data sheet: ±20 %)\nRleak n_c 2 1T\n* spread Rleak 303030 1T 漏れ電流 (data sheet: up to 52.8 uA at 16 V)\n.ends"
+        }
+      },
+      "footprint": "CP_Radial_D8_P3.5_Nichicon",
+      "kind": "Custom",
+      "pos": [
+        20,
+        0
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "330u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        55,
+        0
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "sim_only": true,
+      "value": "1.65"
+    },
+    {
+      "custom": null,
+      "footprint": "L_0805",
+      "kind": "Inductor",
+      "pos": [
+        -20,
+        32
+      ],
+      "refdes": "L2",
+      "rot": 0,
+      "value": "10u"
+    },
+    {
+      "custom": {
+        "glyph": "electrolytic",
+        "name": "A759KS337M1CAAE015",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "C",
+        "ratings": {
+          "life": {
+            "hours": 2000.0,
+            "temp_c": 125.0
+          },
+          "ripple": {
+            "coeffs": [
+              [
+                120.0,
+                0.05
+              ],
+              [
+                1000.0,
+                0.3
+              ],
+              [
+                10000.0,
+                0.7
+              ],
+              [
+                100000.0,
+                1.0
+              ]
+            ],
+            "freq_hz": 100000.0,
+            "i_rms": 2.56
+          },
+          "rows": [
+            {
+              "condition": "100 kHz・20 ℃",
+              "name": "ESR",
+              "value": "15 mΩ 以下"
+            },
+            {
+              "condition": "120 Hz・20 ℃",
+              "name": "tanδ",
+              "value": "0.12 以下"
+            },
+            {
+              "condition": "100 kHz・125 ℃",
+              "name": "許容リップル電流",
+              "value": "2560 mA rms"
+            },
+            {
+              "condition": "125 ℃・定格電圧をかけて",
+              "name": "寿命",
+              "value": "2000 時間"
+            },
+            {
+              "condition": "定格電圧・20 ℃ (データシートの表の条件)",
+              "name": "漏れ電流",
+              "value": "792 µA 以下 (データシートの表の値)"
+            },
+            {
+              "name": "使える温度",
+              "value": "−55〜125 ℃"
+            }
+          ],
+          "v_max": 16.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ESR は、データシートの表の 100 kHz・20 ℃の最大値 15 mΩ を、全部の周波数で一定にしています。実物はふつうこれより小さい値です。導電性高分子なので、低い温度でもほとんど増えません (データシートでは、−55〜125 ℃のインピーダンスが 20 ℃の 1.25 倍以下)。",
+            "ESL (リードと巻き取りのインダクタンス) はデータシートに無いので入れていません。数百 kHz より上では実物と違います。",
+            "容量の許容差 (±20 %)と漏れ電流 (データシートの表の値、16 V で最大 792 µA。20.202kΩ の抵抗にした最大の値で、電圧に比例します。実物はふつうこれよりずっと小さく、電圧をかけ続けると減ります) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量で、漏れはありません)。温度による容量の変化はデータシートに無いので入れていません。",
+            "逆電圧と定格を超える電圧は、シミュレーションでは止まりません。極性と定格電圧を守ってください。過渡解析のあと、波形の「部品の定格 (リップル電流・寿命)」で、リップル電流と推定寿命を確かめられます。"
+          ],
+          "name": "A759KS337M1CAAE015",
+          "origin": {
+            "kind": "equivalent",
+            "source": "KEMET A759 series のデータシート KEM_A4072_A759.pdf (A759 series、2026-02-25)の容量とESR"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt A759KS337M1CAAE015 1 2\nResr 1 n_c 15m\nC1 n_c 2 330u\n* spread C1 264u 396u 容量 (data sheet: ±20 %)\nRleak n_c 2 1T\n* spread Rleak 20202 1T 漏れ電流 (data sheet: up to 792 uA at 16 V)\n.ends"
+        }
+      },
+      "footprint": "CP_Radial_D8_P3.5_KEMET",
+      "kind": "Custom",
+      "pos": [
+        20,
+        32
+      ],
+      "refdes": "C2",
+      "rot": 0,
+      "value": "330u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        55,
+        32
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "sim_only": true,
+      "value": "1.65"
+    },
+    {
+      "custom": null,
+      "footprint": "L_0805",
+      "kind": "Inductor",
+      "pos": [
+        -20,
+        64
+      ],
+      "refdes": "L3",
+      "rot": 0,
+      "value": "10u"
+    },
+    {
+      "custom": {
+        "glyph": "capacitor",
+        "name": "RDEC71E226K3K1H03B",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "C",
+        "ratings": {
+          "rows": [
+            {
+              "condition": "±10%",
+              "name": "容量",
+              "value": "22µF"
+            },
+            {
+              "condition": "−55〜125 ℃ で ±22 %",
+              "name": "温度特性",
+              "value": "X7S"
+            },
+            {
+              "condition": "直流",
+              "name": "定格電圧",
+              "value": "25 V"
+            },
+            {
+              "condition": "データシートに曲線が無い",
+              "name": "DC バイアス",
+              "value": "入れていない"
+            },
+            {
+              "condition": "自己共振 約 0.4 MHz で",
+              "name": "ESR",
+              "value": "約 31 mΩ"
+            },
+            {
+              "condition": "足を含む",
+              "name": "ESL",
+              "value": "約 8.3 nH"
+            }
+          ],
+          "v_max": 25.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "DC バイアス (直流電圧で容量が下がる) は、データシートに曲線が無いので入れていません。X7R・X7S の大きい容量は、定格の電圧で容量が半分以下になることがあります。",
+            "ESR 31 mΩ と ESL 8.3 nH は、カタログの「Impedance - Frequency」の図 (66 ページ) の線から読んだ目安です。足を短く切って挿すと、ESL はこれより小さくなります。",
+            "容量の許容差 (±10%) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量)。温度による変化 (X7S: −55〜125 ℃ で ±22 %) はモデルに入れていません。",
+            "直流の耐圧を超える電圧は、シミュレーションでは止まりません。定格電圧を守ってください。"
+          ],
+          "name": "RDEC71E226K3K1H03B",
+          "origin": {
+            "kind": "equivalent",
+            "source": "村田のカタログ「Leaded MLCC」(C49E-25、2019-11-19) の型番の表 (45〜55 ページ) と寸法の表 (44 ページ)。ESR と ESL はカタログの「Impedance - Frequency」の図 (66 ページ) の線から読んだ目安"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt RDEC71E226K3K1H03B 1 2\nLesl 1 n_l 8.3n\nResr n_l n_c 31m\nC1 n_c 2 22u\n* spread C1 19.8u 24.2u 容量 (data sheet: ±10%)\n.ends"
+        }
+      },
+      "footprint": "C_Disc_L5.5_W4_P5",
+      "kind": "Custom",
+      "pos": [
+        20,
+        64
+      ],
+      "refdes": "C3",
+      "rot": 0,
+      "value": "22u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        55,
+        64
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "sim_only": true,
+      "value": "1.65"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -60,
+        -5
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        -60,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -25,
+        0
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        -15,
+        0
+      ],
+      "text": "OUT1"
+    },
+    {
+      "pos": [
+        15,
+        0
+      ],
+      "text": "OUT1"
+    },
+    {
+      "pos": [
+        25,
+        0
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        50,
+        0
+      ],
+      "text": "OUT1"
+    },
+    {
+      "pos": [
+        60,
+        0
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -25,
+        32
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        -15,
+        32
+      ],
+      "text": "OUT2"
+    },
+    {
+      "pos": [
+        15,
+        32
+      ],
+      "text": "OUT2"
+    },
+    {
+      "pos": [
+        25,
+        32
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        50,
+        32
+      ],
+      "text": "OUT2"
+    },
+    {
+      "pos": [
+        60,
+        32
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -25,
+        64
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        -15,
+        64
+      ],
+      "text": "OUT3"
+    },
+    {
+      "pos": [
+        15,
+        64
+      ],
+      "text": "OUT3"
+    },
+    {
+      "pos": [
+        25,
+        64
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        50,
+        64
+      ],
+      "text": "OUT3"
+    },
+    {
+      "pos": [
+        60,
+        64
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        -60,
+        -2
+      ],
+      "b": [
+        -60,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -60,
+        2
+      ],
+      "b": [
+        -60,
+        5
+      ]
+    },
+    {
+      "a": [
+        -22,
+        0
+      ],
+      "b": [
+        -25,
+        0
+      ]
+    },
+    {
+      "a": [
+        -18,
+        0
+      ],
+      "b": [
+        -15,
+        0
+      ]
+    },
+    {
+      "a": [
+        18,
+        0
+      ],
+      "b": [
+        15,
+        0
+      ]
+    },
+    {
+      "a": [
+        22,
+        0
+      ],
+      "b": [
+        25,
+        0
+      ]
+    },
+    {
+      "a": [
+        53,
+        0
+      ],
+      "b": [
+        50,
+        0
+      ]
+    },
+    {
+      "a": [
+        57,
+        0
+      ],
+      "b": [
+        60,
+        0
+      ]
+    },
+    {
+      "a": [
+        -22,
+        32
+      ],
+      "b": [
+        -25,
+        32
+      ]
+    },
+    {
+      "a": [
+        -18,
+        32
+      ],
+      "b": [
+        -15,
+        32
+      ]
+    },
+    {
+      "a": [
+        18,
+        32
+      ],
+      "b": [
+        15,
+        32
+      ]
+    },
+    {
+      "a": [
+        22,
+        32
+      ],
+      "b": [
+        25,
+        32
+      ]
+    },
+    {
+      "a": [
+        53,
+        32
+      ],
+      "b": [
+        50,
+        32
+      ]
+    },
+    {
+      "a": [
+        57,
+        32
+      ],
+      "b": [
+        60,
+        32
+      ]
+    },
+    {
+      "a": [
+        -22,
+        64
+      ],
+      "b": [
+        -25,
+        64
+      ]
+    },
+    {
+      "a": [
+        -18,
+        64
+      ],
+      "b": [
+        -15,
+        64
+      ]
+    },
+    {
+      "a": [
+        18,
+        64
+      ],
+      "b": [
+        15,
+        64
+      ]
+    },
+    {
+      "a": [
+        22,
+        64
+      ],
+      "b": [
+        25,
+        64
+      ]
+    },
+    {
+      "a": [
+        53,
+        64
+      ],
+      "b": [
+        50,
+        64
+      ]
+    },
+    {
+      "a": [
+        57,
+        64
+      ],
+      "b": [
+        60,
+        64
+      ]
+    }
+  ]
+}

@@ -249,7 +249,7 @@ impl PartDef {
         }
     }
 
-    /// The kind of capacitor a library part is (for the tree under "コンデンサ"): 電解 / タンタル / フィルム /
+    /// The kind of capacitor a library part is (for the tree under "コンデンサ"): 電解 / 高分子 / タンタル / フィルム /
     /// 積層セラミック, by the glyph, the name prefix (CE_ CT_ CF_) and the description. None for other parts.
     pub fn capacitor_family(&self) -> Option<&'static str> {
         if self.prefix != "C" {
@@ -258,6 +258,8 @@ impl PartDef {
         // the name prefix is checked first: a tantalum is polarised like an electrolytic (same glyph)
         if self.name.starts_with("CT_") {
             Some("タンタル")
+        } else if self.glyph == "electrolytic" && self.description.contains("導電性高分子") {
+            Some("高分子")
         } else if self.glyph == "electrolytic" || self.name.starts_with("CE_") {
             Some("電解")
         } else if self.name.starts_with("CF_") || self.description.contains("フィルムコンデンサ") {
@@ -1040,6 +1042,7 @@ pub fn install_examples(dir: &Path) -> std::io::Result<()> {
 
 pub mod bundle;
 pub mod capfamily;
+pub mod leadcap;
 pub mod mlcc;
 pub mod choose;
 pub mod coil;

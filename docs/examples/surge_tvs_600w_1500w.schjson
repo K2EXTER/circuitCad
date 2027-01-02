@@ -1,0 +1,532 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "2u",
+    "tran_stop": "5m",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -60,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "sim_only": true,
+      "value": "EXP(24 95 1m 3u 1.01m 1.44m)"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -20,
+        0
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "sim_only": true,
+      "value": "2"
+    },
+    {
+      "custom": {
+        "glyph": "tvs",
+        "name": "SMBJ26A",
+        "pins": [
+          {
+            "name": "A",
+            "number": "A",
+            "side": "left"
+          },
+          {
+            "name": "K",
+            "number": "K",
+            "side": "right"
+          }
+        ],
+        "prefix": "D",
+        "ratings": {
+          "p_max": 5.0,
+          "rows": [
+            {
+              "condition": "漏れ電流 1 µA 以下",
+              "name": "動作電圧 VRWM",
+              "value": "26 V"
+            },
+            {
+              "condition": "IT = 1 mA",
+              "name": "降伏電圧 VBR",
+              "value": "28.9〜31.9 V"
+            },
+            {
+              "condition": "IPP = 14.3 A、10/1000 µs",
+              "name": "クランプ電圧 VC",
+              "value": "42.1 V (最大)"
+            },
+            {
+              "condition": "IPP = 71.5 A、8/20 µs",
+              "name": "クランプ電圧 VC",
+              "value": "54.7 V (最大)"
+            },
+            {
+              "condition": "10/1000 µs (1 ms)、25 ℃ から下げる",
+              "name": "ピークパルス電力 PPK",
+              "value": "600 W"
+            },
+            {
+              "condition": "リードが 75 ℃",
+              "name": "定常の電力 PM(AV)",
+              "value": "5 W"
+            },
+            {
+              "condition": "8.3 ms の半波 1 回",
+              "name": "順方向サージ電流 IFSM",
+              "value": "100 A"
+            },
+            {
+              "condition": "IF = 50 A",
+              "name": "順方向電圧 VF",
+              "value": "3.5 V (最大)"
+            },
+            {
+              "name": "接合部の温度",
+              "value": "-55〜+150 ℃"
+            },
+            {
+              "name": "捺印",
+              "value": "ME"
+            }
+          ],
+          "t_max": 150.0,
+          "v_max": 26.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの表の値から作った等価モデルです (メーカーのモデルではありません)。出典: Bourns SMBJ Transient Voltage Suppressor Diode Series データシート (REV. 09/20)。",
+            "降伏 (BV = 28.9 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.642 Ω) を合わせたモデルです。",
+            "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+            "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。",
+            "容量はデータシートでは図だけなので入れていません (数百 pF〜数 nF。速い信号の線には向きません)。"
+          ],
+          "name": "SMBJ26A",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Bourns SMBJ Transient Voltage Suppressor Diode Series データシート (REV. 09/20) の電気的特性の表 (SMBJ26A の行の VRWM・IR・VBR・IT・VC・IPP)"
+          },
+          "params": {},
+          "pins": [
+            "A",
+            "K"
+          ],
+          "text": ".subckt SMBJ26A a k\nD1 a k SMBJ26A_D\n.model SMBJ26A_D D(IS=1e-12 N=1 RS=0.6422 BV=28.9 IBV=0.001 NBV=16.24)\n.ends SMBJ26A"
+        }
+      },
+      "footprint": "D_SMB_Bourns",
+      "kind": "Custom",
+      "pos": [
+        20,
+        0
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "SMBJ26A"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        55,
+        0
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "sim_only": true,
+      "value": "240"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -20,
+        40
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "sim_only": true,
+      "value": "2"
+    },
+    {
+      "custom": {
+        "glyph": "tvs",
+        "name": "SMCJ26A",
+        "pins": [
+          {
+            "name": "A",
+            "number": "A",
+            "side": "left"
+          },
+          {
+            "name": "K",
+            "number": "K",
+            "side": "right"
+          }
+        ],
+        "prefix": "D",
+        "ratings": {
+          "p_max": 5.0,
+          "rows": [
+            {
+              "condition": "漏れ電流 1 µA 以下",
+              "name": "動作電圧 VRWM",
+              "value": "26 V"
+            },
+            {
+              "condition": "IT = 1 mA",
+              "name": "降伏電圧 VBR",
+              "value": "28.9〜31.9 V"
+            },
+            {
+              "condition": "IPP = 35.7 A、10/1000 µs",
+              "name": "クランプ電圧 VC",
+              "value": "42.1 V (最大)"
+            },
+            {
+              "condition": "IPP = 178.5 A、8/20 µs",
+              "name": "クランプ電圧 VC",
+              "value": "54.7 V (最大)"
+            },
+            {
+              "condition": "10/1000 µs (1 ms)、25 ℃ から下げる",
+              "name": "ピークパルス電力 PPK",
+              "value": "1500 W"
+            },
+            {
+              "condition": "リードが 75 ℃",
+              "name": "定常の電力 PM(AV)",
+              "value": "5 W"
+            },
+            {
+              "condition": "8.3 ms の半波 1 回",
+              "name": "順方向サージ電流 IFSM",
+              "value": "200 A"
+            },
+            {
+              "condition": "IF = 100 A",
+              "name": "順方向電圧 VF",
+              "value": "3.5 V (最大)"
+            },
+            {
+              "name": "接合部の温度",
+              "value": "-55〜+150 ℃"
+            },
+            {
+              "name": "捺印",
+              "value": "GFE"
+            }
+          ],
+          "t_max": 150.0,
+          "v_max": 26.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの表の値から作った等価モデルです (メーカーのモデルではありません)。出典: Bourns SMCJ Transient Voltage Suppressor Diode Series データシート (REV. 09/20)。",
+            "降伏 (BV = 28.9 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.246 Ω) を合わせたモデルです。",
+            "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+            "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。",
+            "容量はデータシートでは図だけなので入れていません (数百 pF〜数 nF。速い信号の線には向きません)。"
+          ],
+          "name": "SMCJ26A",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Bourns SMCJ Transient Voltage Suppressor Diode Series データシート (REV. 09/20) の電気的特性の表 (SMCJ26A の行の VRWM・IR・VBR・IT・VC・IPP)"
+          },
+          "params": {},
+          "pins": [
+            "A",
+            "K"
+          ],
+          "text": ".subckt SMCJ26A a k\nD1 a k SMCJ26A_D\n.model SMCJ26A_D D(IS=1e-12 N=1 RS=0.2465 BV=28.9 IBV=0.001 NBV=16.24)\n.ends SMCJ26A"
+        }
+      },
+      "footprint": "D_SMC_Bourns",
+      "kind": "Custom",
+      "pos": [
+        20,
+        40
+      ],
+      "refdes": "D2",
+      "rot": 0,
+      "value": "SMCJ26A"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        55,
+        40
+      ],
+      "refdes": "R4",
+      "rot": 0,
+      "sim_only": true,
+      "value": "240"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -60,
+        -5
+      ],
+      "text": "SURGE"
+    },
+    {
+      "pos": [
+        -60,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -25,
+        0
+      ],
+      "text": "SURGE"
+    },
+    {
+      "pos": [
+        -15,
+        0
+      ],
+      "text": "VIN1"
+    },
+    {
+      "pos": [
+        15,
+        0
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        25,
+        0
+      ],
+      "text": "VIN1"
+    },
+    {
+      "pos": [
+        50,
+        0
+      ],
+      "text": "VIN1"
+    },
+    {
+      "pos": [
+        60,
+        0
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -25,
+        40
+      ],
+      "text": "SURGE"
+    },
+    {
+      "pos": [
+        -15,
+        40
+      ],
+      "text": "VIN2"
+    },
+    {
+      "pos": [
+        15,
+        40
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        25,
+        40
+      ],
+      "text": "VIN2"
+    },
+    {
+      "pos": [
+        50,
+        40
+      ],
+      "text": "VIN2"
+    },
+    {
+      "pos": [
+        60,
+        40
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        -60,
+        -2
+      ],
+      "b": [
+        -60,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -60,
+        2
+      ],
+      "b": [
+        -60,
+        5
+      ]
+    },
+    {
+      "a": [
+        -22,
+        0
+      ],
+      "b": [
+        -25,
+        0
+      ]
+    },
+    {
+      "a": [
+        -18,
+        0
+      ],
+      "b": [
+        -15,
+        0
+      ]
+    },
+    {
+      "a": [
+        18,
+        0
+      ],
+      "b": [
+        15,
+        0
+      ]
+    },
+    {
+      "a": [
+        22,
+        0
+      ],
+      "b": [
+        25,
+        0
+      ]
+    },
+    {
+      "a": [
+        53,
+        0
+      ],
+      "b": [
+        50,
+        0
+      ]
+    },
+    {
+      "a": [
+        57,
+        0
+      ],
+      "b": [
+        60,
+        0
+      ]
+    },
+    {
+      "a": [
+        -22,
+        40
+      ],
+      "b": [
+        -25,
+        40
+      ]
+    },
+    {
+      "a": [
+        -18,
+        40
+      ],
+      "b": [
+        -15,
+        40
+      ]
+    },
+    {
+      "a": [
+        18,
+        40
+      ],
+      "b": [
+        15,
+        40
+      ]
+    },
+    {
+      "a": [
+        22,
+        40
+      ],
+      "b": [
+        25,
+        40
+      ]
+    },
+    {
+      "a": [
+        53,
+        40
+      ],
+      "b": [
+        50,
+        40
+      ]
+    },
+    {
+      "a": [
+        57,
+        40
+      ],
+      "b": [
+        60,
+        40
+      ]
+    }
+  ]
+}

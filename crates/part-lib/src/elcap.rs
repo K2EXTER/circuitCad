@@ -20,6 +20,10 @@ pub struct Series {
     pub series: String,
     /// What the series is for, in the part's description ("小形・低インピーダンス").
     pub feature: String,
+    /// A conductive polymer series (Nichicon PCJ, KEMET A759): the table's 100 kHz column is the ESR itself, and it hardly
+    /// changes with the temperature.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub polymer: bool,
     /// The data sheet's address.
     pub datasheet: String,
     /// The data sheet as named in the part ("データシート e-uhe.pdf (UHE series、CAT.8100M)").
@@ -306,6 +310,15 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
     // origin names)
     let z20 = r.impedance.iter().find(|z| (z.0 - 20.0).abs() < 0.5).or(r.impedance.first()).copied();
     let (esr, basis, esr_note, mut rows, from) = match (z20, r.tan_d) {
+        (Some((_, z_freq, z)), _) if s.polymer => {
+            let (zf, m) = (format!("{} kHz", g(z_freq / 1e3)), sig(z * 1000.0, 4));
+            let note = format!("ESR は、データシートの表の {zf}・20 ℃の最大値 {m} mΩ を、全部の周波数で一定にしています。実物はふつうこれより小さい値です。導電性高分子なので、低い温度でもほとんど増えません (データシートでは、{}〜{} ℃のインピーダンスが 20 ℃の 1.25 倍以下)。", g(s.temp[0]).replace('-', "−"), g(s.temp[1]));
+            let mut rows = vec![json!({"name": "ESR", "value": format!("{m} mΩ 以下"), "condition": format!("{zf}・20 ℃")})];
+            if let Some(tan) = r.tan_d {
+                rows.push(json!({"name": "tanδ", "value": format!("{} 以下", g(tan)), "condition": "120 Hz・20 ℃"}));
+            }
+            (z, format!("ESR {m} mΩ 以下 ({zf}・20 ℃)"), note, rows, "ESR")
+        }
         (Some((_, z_freq, z20)), _) => {
             let cold = r.impedance.iter().filter(|z| z.0 < 0.0).min_by(|a, b| a.0.total_cmp(&b.0)).copied();
             let xc = 1.0 / (2.0 * std::f64::consts::PI * z_freq * r.cap_uf * 1e-6);
@@ -348,9 +361,10 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
     let ripple_ma = g(r.ripple_a * 1000.0);
     let k120_text = k120.map(|k| format!("、120 Hz では ×{k:.2}")).unwrap_or_default();
     let desc = format!(
-        "{maker} {series} アルミ電解コンデンサ {cap} µF ±{tol} % {v} V ({tmax} ℃・{hours} 時間、{feature})。{mount}。{basis}、許容リップル電流 {ripple_ma} mA rms ({rf}・{rt} ℃{k120_text})。極性があります: {plus}。逆につなぐと壊れます。{mount_b}{order}{source} で確かめた ({checked})",
+        "{maker} {series} {what} {cap} µF ±{tol} % {v} V ({tmax} ℃・{hours} 時間、{feature})。{mount}。{basis}、許容リップル電流 {ripple_ma} mA rms ({rf}・{rt} ℃{k120_text})。極性があります: {plus}。逆につなぐと壊れます。{mount_b}{order}{source} で確かめた ({checked})",
         maker = s.maker,
         series = s.series,
+        what = if s.polymer { "導電性高分子アルミ固体電解コンデンサ" } else { "アルミ電解コンデンサ" },
         cap = g(r.cap_uf),
         tol = g(s.tolerance_pct),
         v = g(r.volts),
@@ -363,7 +377,7 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
     );
     let leak_text = s.leak_text(r.volts);
     rows.push(json!({"name": "許容リップル電流", "value": format!("{ripple_ma} mA rms"), "condition": format!("{rf}・{} ℃", g(r.ripple_temp_c))}));
-    rows.push(json!({"name": "寿命", "value": format!("{} 時間", g(hours)), "condition": format!("{tmax} ℃・定格電圧とリップル電流をかけて")}));
+    rows.push(json!({"name": "寿命", "value": format!("{} 時間", g(hours)), "condition": if s.polymer { format!("{tmax} ℃・定格電圧をかけて") } else { format!("{tmax} ℃・定格電圧とリップル電流をかけて") }}));
     if let Some(leak) = leak {
         rows.push(json!({"name": "漏れ電流", "value": format!("{} µA 以下 ({leak_text})", g(leak)), "condition": s.leak_condition(r.volts)}));
     }
@@ -579,7 +593,7 @@ pub fn bundled_parts() -> &'static [PartDef] {
     PARTS.get_or_init(|| Series::bundled().iter().flat_map(|s| s.rows.iter().filter_map(move |r| make(s, r).ok())).collect())
 }
 
-const BUNDLED: &[&str] = &[include_str!("../elcaps/UHE.elcap.json"), include_str!("../elcaps/ZLJ.elcap.json"), include_str!("../elcaps/UVR.elcap.json"), include_str!("../elcaps/UPW.elcap.json"), include_str!("../elcaps/FK.elcap.json"), include_str!("../elcaps/FR.elcap.json"), include_str!("../elcaps/UPM.elcap.json"), include_str!("../elcaps/UWT.elcap.json"), include_str!("../elcaps/ZLH.elcap.json"), include_str!("../elcaps/YXJ.elcap.json")];
+const BUNDLED: &[&str] = &[include_str!("../elcaps/UHE.elcap.json"), include_str!("../elcaps/ZLJ.elcap.json"), include_str!("../elcaps/UVR.elcap.json"), include_str!("../elcaps/UPW.elcap.json"), include_str!("../elcaps/FK.elcap.json"), include_str!("../elcaps/FR.elcap.json"), include_str!("../elcaps/UPM.elcap.json"), include_str!("../elcaps/UWT.elcap.json"), include_str!("../elcaps/ZLH.elcap.json"), include_str!("../elcaps/YXJ.elcap.json"), include_str!("../elcaps/PCJ.elcap.json"), include_str!("../elcaps/PCV.elcap.json"), include_str!("../elcaps/A759.elcap.json")];
 
 #[cfg(test)]
 mod tests {
@@ -658,6 +672,31 @@ mod tests {
         }
         assert_eq!(s.bundle.len(), 13);
         assert!(s.bundle.iter().all(|b| crate::EXAMPLES.iter().any(|e| e.0 == b)), "every bundled UHE part is in EXAMPLES");
+    }
+
+    /// The polymer series: every row makes a valid part with the table's ESR as it is, and its leakage is the data sheet's
+    /// rule (0.2 CV for Nichicon; 0.15 or 0.2 CV, at least 120 µA, for KEMET).
+    #[test]
+    fn the_polymer_parts_take_the_tables_esr() {
+        for (name, n) in [("PCJ", 71), ("PCV", 96), ("A759", 71)] {
+            let s = Series::named(name).unwrap();
+            assert!(s.polymer && s.rows.len() == n, "{name}: {}", s.rows.len());
+            for r in &s.rows {
+                let cv = r.cap_uf * r.volts;
+                let leak = r.leak_ua.unwrap();
+                assert!([0.15, 0.2].iter().any(|k| (leak - (k * cv).max(s.leak_min_ua)).abs() <= 1.0), "{}: {leak}", r.part);
+                let p = make(&s, r).unwrap();
+                assert!(!p.has_errors(), "{}: {:?}", r.part, p.validate());
+                assert!(p.footprint().unwrap().tight_pads().is_empty(), "{}", r.part);
+                assert_eq!(p.capacitor_family(), Some("高分子"));
+                assert!(p.sim.as_ref().unwrap().text.contains(&format!("Resr 1 n_c {}m\n", sig(r.impedance[0].2 * 1000.0, 4))), "{}", r.part);
+            }
+        }
+        // (330 µF 16 V)
+        let s = Series::named("A759").unwrap();
+        let p = make(&s, s.rows.iter().find(|r| r.part == "A759KS337M1CAAE015").unwrap()).unwrap();
+        assert_eq!(p.ratings.as_ref().unwrap().ripple.as_ref().unwrap().i_rms, 2.56);
+        assert!(p.description.contains("導電性高分子") && p.description.contains("ESR 15 mΩ 以下 (100 kHz・20 ℃)"), "{}", p.description);
     }
 
     /// Rubycon ZLJ: the part number made by the pattern (the "●" rows are the EFU option), the life by length too, the

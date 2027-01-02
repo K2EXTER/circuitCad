@@ -28,6 +28,7 @@ pub const SOURCES: &[Source] = &[
     source("elcap", crate::elcap::bundled_parts, None, false),
     source("tantalum", crate::tantalum::bundled_parts, None, false),
     source("mlcc", crate::mlcc::bundled_parts, None, false),
+    source("leadcap", crate::leadcap::bundled_parts, None, false),
     source("film", crate::film::bundled_parts, None, false),
     source("ptc", crate::ptc::bundled_parts, Some(crate::ptc::families), true),
     source("fuse", crate::fuse::bundled_parts, Some(crate::fuse::families), true),

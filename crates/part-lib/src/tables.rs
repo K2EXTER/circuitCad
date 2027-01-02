@@ -69,7 +69,7 @@ pub fn all() -> Vec<(String, Vec<Check>)> {
     out.extend(crate::fitfam::tables());
     for s in crate::tvs::Series::bundled() {
         for r in &s.rows {
-            for bi in [false, true] {
+            for bi in [false, true].into_iter().filter(|bi| s.has(r, *bi)) {
                 let (vbr, it, vrwm, ir, vc, ipp) = (r.3, r.5 * 1e-3, r.6, r.ir(bi), r.8, r.9);
                 let one = [Limit::Vz { min: vbr, max: Some(r.4), at: it }, Limit::Clamp { max: vc, at: ipp }, Limit::Ir { max: ir, vr: vrwm }];
                 let mut t: Vec<Check> = one.iter().cloned().map(Check::of).collect();

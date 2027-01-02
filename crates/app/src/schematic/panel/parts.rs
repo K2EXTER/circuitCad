@@ -36,6 +36,7 @@ fn family_tip(family: &str) -> &'static str {
 fn cap_tip(family: &str) -> &'static str {
     match family {
         "電解" => "容量が大きく、電源の平滑に使います。極性があり、逆につなぐと壊れます。ESR が大きめです",
+        "高分子" => "電解の中身を導電性高分子にしたもの。ESR がふつうの電解の数分の 1 で、寒くても増えず、リップル電流をたくさん流せます。DC-DC の入力と出力に向きます。極性があり、漏れ電流は電解より多めです",
         "タンタル" => "小さくて容量が大きく、ESR は電解より小さめ。極性があり、耐圧に余裕を見ないと壊れます",
         "フィルム" => "極性なし。ESR・ESL が小さく、温度や電圧で容量が変わりにくいので、フィルタやタイミングに向きます",
         _ => "極性なし。小さくて高い周波数に強い、チップ部品の定番です。電圧がかかると容量が減ります",
@@ -604,7 +605,7 @@ impl LibIndex {
             .into_iter()
             .map(|k| {
                 let names: &[&'static str] = match k {
-                    Kind::Capacitor => &["積層セラミック", "電解", "タンタル", "フィルム"],
+                    Kind::Capacitor => &["積層セラミック", "電解", "高分子", "タンタル", "フィルム"],
                     Kind::Diode => &["整流・スイッチング", "ショットキー", "ツェナー"],
                     _ => &["NPN", "PNP", "MOSFET Nch", "MOSFET Pch"],
                 };
@@ -699,6 +700,8 @@ fn cap_family_ui(ui: &mut egui::Ui, f: &part_lib::capfamily::Family, m: &part_li
     let caps = f.all_caps();
     let sizes = f.all_sizes();
     let film = f.kind == "フィルム";
+    // (a leaded ceramic capacitor: its sizes read like a film capacitor's, "5: 2.5×6×4")
+    let leaded = f.kind == "積層セラミック" && sizes.iter().any(|s| s.contains(": "));
     type Sel = (f64, f64, String, String);
     let mut sel: Sel = ui.data(|d| d.get_temp(id)).filter(|x: &Sel| x.3 == m.name).unwrap_or((m.volts, m.cap_uf, m.size.clone(), m.name.clone()));
     let mut vi = volts.iter().position(|&v| v == sel.0).unwrap_or(0);
@@ -717,21 +720,23 @@ fn cap_family_ui(ui: &mut egui::Ui, f: &part_lib::capfamily::Family, m: &part_li
             let labels: Vec<String> = caps.iter().map(|&c| cap_text(c)).collect();
             let usable: Vec<bool> = caps.iter().map(|&c| f.caps(volts[vi]).contains(&c)).collect();
             crate::widgets::drum(ui, id.with("caps"), &labels, &usable, &mut ci, 84.0)
-                .on_hover_text(if film { i18n::tr("容量。薄い行は、いまの耐圧では作られていない容量") } else { i18n::tr("容量。E6 (1・1.5・2.2・3.3・4.7・6.8) の値です。薄い行は、いまの耐圧では作られていない容量") });
+                .on_hover_text(if film || f.kind == "高分子" { i18n::tr("容量。薄い行は、いまの耐圧では作られていない容量") } else { i18n::tr("容量。E6 (1・1.5・2.2・3.3・4.7・6.8) の値です。薄い行は、いまの耐圧では作られていない容量") });
         });
         if sizes.len() > 1 {
             ui.vertical(|ui| {
-                ui.small(if film { i18n::tr("足の間隔: 大きさ") } else { i18n::tr("大きさ") });
+                ui.small(if film || leaded { i18n::tr("足の間隔: 大きさ") } else { i18n::tr("大きさ") });
                 let made: Vec<&str> = f.cases(volts[vi], caps[ci]).iter().map(|x| x.size.as_str()).collect();
                 let usable: Vec<bool> = sizes.iter().map(|s| made.contains(&s.as_str())).collect();
-                let tip = if f.kind == "積層セラミック" {
+                let tip = if leaded {
+                    i18n::tr("足の間隔と、本体の厚さ × 高さ × 長さ (mm)。「2.5: 2.5×6×4」は間隔 2.5 mm で、ブレッドボードの隣の穴に挿せます。薄い行は、いまの耐圧と容量では作られていない大きさ")
+                } else if f.kind == "積層セラミック" {
                     i18n::tr("ケースの大きさ (インチ (メートル))。同じ耐圧と容量でも、大きいほど直流電圧で容量が減りにくくなります (温度補償用 C0G・CH は減りません)。薄い行は、いまの耐圧と容量では作られていない大きさ")
                 } else if film {
                     i18n::tr("足の間隔と、箱の厚さ × 高さ × 長さ (mm)。「7.5: 3×8×10」は間隔 7.5 mm。同じ耐圧と容量でも、間隔が狭いほど電圧の速い変化 (dV/dt) に強く、大きい箱ほど熱が逃げます。薄い行は、いまの耐圧と容量では作られていない大きさ")
                 } else {
                     i18n::tr("ケースの大きさ。同じ耐圧と容量でも、大きいほど ESR が低くリップル電流を多く流せます。薄い行は、いまの耐圧と容量では作られていない大きさ")
                 };
-                crate::widgets::drum(ui, id.with("sizes"), &sizes, &usable, &mut si, if film { 132.0 } else { 100.0 }).on_hover_text(tip);
+                crate::widgets::drum(ui, id.with("sizes"), &sizes, &usable, &mut si, if film || leaded { 132.0 } else { 100.0 }).on_hover_text(tip);
             });
         }
     });

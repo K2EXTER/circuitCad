@@ -1,6 +1,7 @@
 //! TVS diodes made from the makers' tables: one file per series in `tvss/` (`*.tvs.json`), one row per stand-off voltage,
 //! and each row makes two parts, the unidirectional one ("SMAJ12A") and the bidirectional one ("SMAJ12CA"). Bourns SMAJ
-//! (400 W, SMA) and SMBJ (600 W, SMB): the surge protection of a power input. Like the resettable fuses (`ptc.rs`) the parts
+//! (400 W, SMA), SMBJ (600 W, SMB) and SMCJ (1500 W, SMC), Vishay's leaded P6KE (600 W) and 1.5KE (1500 W): the surge
+//! protection of a power input. Like the resettable fuses (`ptc.rs`) the parts
 //! are made when the library is read and are not files, and each series and direction is one row of the parts list with a
 //! drum of its stand-off voltages (`drumfam`).
 //!
@@ -45,6 +46,9 @@ pub struct Series {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lead: Option<(f64, f64, f64)>,
     pub land_note: String,
+    /// The highest stand-off voltage the bidirectional parts are made for (V) (1.5KE: 185). None: every row's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bi_max: Option<f64>,
     pub rows: Vec<Row>,
 }
 
@@ -68,12 +72,16 @@ impl Row {
     }
 }
 
-const BUNDLED: &[&str] = &[include_str!("../tvss/SMAJ.tvs.json"), include_str!("../tvss/SMBJ.tvs.json"), include_str!("../tvss/P6KE.tvs.json")];
+const BUNDLED: &[&str] = &[include_str!("../tvss/SMAJ.tvs.json"), include_str!("../tvss/SMBJ.tvs.json"), include_str!("../tvss/P6KE.tvs.json"), include_str!("../tvss/SMCJ.tvs.json"), include_str!("../tvss/1.5KE.tvs.json")];
 
 impl Series {
     /// The bundled series (a file that does not read is a bug: the test reads them all).
     pub fn bundled() -> Vec<Series> {
         BUNDLED.iter().filter_map(|t| serde_json::from_str(t).ok()).collect()
+    }
+    /// Is the row made in this direction?
+    pub fn has(&self, r: &Row, bi: bool) -> bool {
+        !bi || self.bi_max.is_none_or(|v| r.vrwm() <= v + 1e-9)
     }
     /// The family of one direction: "SMAJ…A", "SMAJ…CA".
     fn family_name(&self, bi: bool) -> String {
@@ -84,7 +92,7 @@ impl Series {
 /// Every part of the bundled series, both directions (made once).
 pub fn bundled_parts() -> &'static [PartDef] {
     static PARTS: std::sync::OnceLock<Vec<PartDef>> = std::sync::OnceLock::new();
-    PARTS.get_or_init(|| Series::bundled().iter().flat_map(|s| s.rows.iter().flat_map(move |r| [false, true].map(|bi| make(s, r, bi).ok())).flatten()).collect())
+    PARTS.get_or_init(|| Series::bundled().iter().flat_map(|s| s.rows.iter().flat_map(move |r| [false, true].map(|bi| if s.has(r, bi) { make(s, r, bi).ok() } else { None })).flatten()).collect())
 }
 
 /// Like C's "%g" for the numbers of a data sheet ("0.041", "6.2").
@@ -107,6 +115,7 @@ pub fn families() -> Vec<Family> {
                 let (members, default) = crate::drumfam::order(
                     s.rows
                         .iter()
+                        .filter(|r| s.has(r, bi))
                         .map(|r| (Member { name: r.part(bi), key: r.vrwm(), label: format!("{} V (クランプ {} V)", g(r.vrwm()), g(r.8)) }, r.part(bi)))
                         .collect(),
                 );
@@ -264,7 +273,7 @@ mod tests {
         for s in &series {
             for r in &s.rows {
                 assert!(r.3 < r.4 && r.6 < r.3 && r.3 < r.8 && (r.10 == 0.0 || r.8 < r.10 && r.9 < r.11), "{}: the columns are out of order", r.0);
-                for bi in [false, true] {
+                for bi in [false, true].into_iter().filter(|bi| s.has(r, *bi)) {
                     let p = make(s, r, bi).unwrap_or_else(|e| panic!("{e}"));
                     assert!(!p.has_errors(), "{}: {:?}", p.name, p.validate());
                     assert!(p.footprint().unwrap().tight_pads().is_empty(), "{}", p.name);
@@ -276,7 +285,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(n, 2 * (56 + 57 + 43));
+        assert_eq!(n, 2 * (56 + 57 + 43 + 56) + 46 + 38);
         assert_eq!(bundled_parts().len(), n);
         let names: std::collections::HashSet<&str> = bundled_parts().iter().map(|p| p.name.as_str()).collect();
         assert_eq!(names.len(), n, "part numbers are not repeated");

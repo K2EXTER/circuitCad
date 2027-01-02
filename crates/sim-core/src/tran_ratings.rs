@@ -65,6 +65,32 @@ fn is_diode_part(sym: &sch_core::CustomSymbol) -> bool {
     matches!(glyph, "diode" | "zener" | "schottky" | "tvs" | "tvs_bi" | "bridge" | "photodiode" | "led") || (named("A") && named("K"))
 }
 
+/// A surge protector (TVS): above its stand-off voltage it conducts on purpose.
+fn is_tvs_part(sym: &sch_core::CustomSymbol) -> bool {
+    matches!(sym.glyph.as_str(), "tvs" | "tvs_bi")
+}
+
+/// How long the pulse around the highest power lasts, between its half-power points (s): a data sheet's "10/1000 µs" is 1 ms.
+fn half_width(t: &[f64], p: &[f64]) -> f64 {
+    let Some(top) = (0..p.len()).max_by(|&a, &b| p[a].total_cmp(&p[b])) else { return 0.0 };
+    let half = p[top] / 2.0;
+    let from = (0..top).rev().find(|&k| p[k] < half).unwrap_or(0);
+    let to = (top..p.len()).find(|&k| p[k] < half).unwrap_or(p.len() - 1);
+    t[to] - t[from]
+}
+
+/// The peak pulse power of a TVS (W, 10/1000 µs), from its ratings table.
+fn pulse_rating(r: &sch_core::PartRatings) -> Option<f64> {
+    let row = r.rows.iter().find(|q| q.name.contains("ピークパルス電力") && q.condition.contains("10/1000"))?;
+    row.value.trim().strip_suffix('W')?.trim().parse().ok()
+}
+
+/// What a TVS of `rated` W (10/1000 µs) takes in a pulse of this width: the data sheets' curves of peak power against pulse
+/// time fall with the square root of the time (from 1 µs on).
+fn tvs_pulse_power(rated: f64, width: f64) -> f64 {
+    rated * (1e-3 / width.max(1e-6)).sqrt()
+}
+
 /// A power that is still flowing at the end of a run, and where it takes the junction if it goes on.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LastingHeat {
@@ -150,6 +176,20 @@ pub fn check_peaks(sch: &Schematic, c: &Circuit, tr: &TranResult) -> Vec<PeakIss
     for comp in &flat.components {
         let r = comp.refdes.as_str();
         let ratings = comp.custom.as_ref().and_then(|s| s.ratings.as_ref());
+        // a TVS conducting above its stand-off voltage does its work; what can break it is the surge's power
+        let tvs = comp.custom.as_ref().is_some_and(is_tvs_part);
+        if tvs
+            && let Some(rated) = ratings.and_then(pulse_rating)
+            && let Some(p) = crate::tran_power::part_power(c, tr, r)
+        {
+            let width = half_width(&tr.time, &p);
+            let limit = tvs_pulse_power(rated, width);
+            let (peak, t_peak, runs, first) = peak_and_runs(&tr.time, &p, limit);
+            if peak > limit {
+                let message = format!("{r} が一瞬 {} W のサージを受け止めています (幅 約 {} ms)。この幅で受け止められる約 {} W を超えています (定格は 10/1000 µs で {} W)", fmt(peak.round()), fmt(width * 1e3), fmt(limit.round()), fmt(rated));
+                push(r, RatingLevel::Over, message, "サージの電力が TVS の定格を超えると、TVS が壊れます (ふつうは短絡します)。電力の大きい TVS (600 W → 1500 W) にするか、手前に抵抗やヒューズを入れて電流を減らします。短いサージほど大きな電力に耐えるので、データシートの「ピークパルス電力 - パルス幅」の図でも確かめてください。", first, t_peak, runs, None);
+            }
+        }
         // a transistor's or a diode's voltage and current against the data sheet
         if let Some(rt) = ratings {
             let mut names = crate::ratings::main_element_names(r).to_vec();
@@ -166,7 +206,7 @@ pub fn check_peaks(sch: &Schematic, c: &Circuit, tr: &TranResult) -> Vec<PeakIss
                     Element::Diode { a, k, .. } => pair(*k, *a).map(|(vk, va)| (diff(vk, va), "逆電圧", *k)),
                     _ => None,
                 };
-                if let (Some((v, what, node)), Some(vmax)) = (across, rt.v_max.filter(|m| *m > 0.0)) {
+                if let (Some((v, what, node)), Some(vmax)) = (across, rt.v_max.filter(|m| *m > 0.0 && !tvs)) {
                     let (peak, t_peak, runs, first) = peak_and_runs(&tr.time, &v, vmax);
                     if peak > vmax {
                         push(r, RatingLevel::Over, format!("{r} の {what} が一瞬 {} V になり、最大定格 {} V を超えています{}", fmt(peak), fmt(vmax), times(runs)), KICKBACK_HINT, first, t_peak, runs, signal_of(node));
@@ -390,6 +430,19 @@ mod tests {
         let c = crate::from_schematic(s).unwrap();
         let tr = crate::transient(&c, &crate::TranSettings { tstop, tstep: crate::auto_tstep(tstop), uic: false }).unwrap();
         check_peaks(s, &c, &tr)
+    }
+
+    #[test]
+    fn a_tvs_is_judged_by_the_surges_power() {
+        // the same 24 V line surge into 600 W and 1500 W: both clamp above their 26 V stand-off voltage, only the small one is too small
+        let s: Schematic = serde_json::from_str(include_str!("../../../docs/examples/surge_tvs_600w_1500w.schjson")).unwrap();
+        let found = run(&s, 5e-3);
+        assert!(found.iter().all(|i| !i.message.contains("逆電圧")), "{found:#?}");
+        assert!(found.iter().any(|i| i.refdes == "D1" && i.level == RatingLevel::Over && i.message.contains("600 W")), "{found:#?}");
+        assert!(found.iter().all(|i| i.refdes != "D2"), "{found:#?}");
+        // a pulse of 10 µs: ten times the power of 1 ms (Bourns SMBJ, figure 1: 6 kW or so)
+        assert!((tvs_pulse_power(600.0, 10e-6) - 6000.0).abs() < 1.0);
+        assert!((half_width(&[0.0, 1.0, 2.0, 3.0, 4.0], &[0.0, 9.0, 10.0, 6.0, 1.0]) - 4.0).abs() < 1e-9);
     }
 
     #[test]

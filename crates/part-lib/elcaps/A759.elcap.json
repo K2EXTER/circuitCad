@@ -1,0 +1,139 @@
+{
+  "maker": "KEMET",
+  "series": "A759",
+  "feature": "足つき・低 ESR・125 ℃",
+  "polymer": true,
+  "datasheet": "https://content.kemet.com/datasheets/KEM_A4072_A759.pdf",
+  "source": "データシート KEM_A4072_A759.pdf (A759 series、2026-02-25)",
+  "checked": "2027-01-02",
+  "temp": [-55, 125],
+  "tolerance_pct": 20,
+  "leak_k": 0.15,
+  "leak_min_ua": 120,
+  "leak_v_max": 0,
+  "coeff_freqs": [120, 1000, 10000, 100000],
+  "coeffs": [
+    {
+      "cap_max": 100000,
+      "k": [0.05, 0.3, 0.7, 1.0]
+    }
+  ],
+  "life": [
+    {
+      "hours": 2000
+    }
+  ],
+  "leads": [
+    {
+      "d": 5,
+      "pitch": 2.0,
+      "lead": 0.5
+    },
+    {
+      "d": 6.3,
+      "pitch": 2.5,
+      "lead": 0.5
+    },
+    {
+      "d": 8,
+      "pitch": 3.5,
+      "lead": 0.6
+    },
+    {
+      "d": 10,
+      "pitch": 5.0,
+      "lead": 0.6
+    },
+    {
+      "d": 13,
+      "pitch": 5.0,
+      "lead": 0.6
+    },
+    {
+      "d": 18,
+      "pitch": 7.5,
+      "lead": 0.8
+    },
+    {
+      "d": 22,
+      "pitch": 10.0,
+      "lead": 0.8
+    }
+  ],
+  "order_note": "型番の AA はばら売り (まっすぐな足) で、テープや足を曲げた品は文字が違います。リップル電流は 125 ℃ の値で、105 ℃ までならもっと流せます (データシートの表に両方あり)。",
+  "part_prefixes": ["A759"],
+  "bundle": ["A759KS337M1CAAE015", "A759KS477M1AAAE014", "A759EK477M0JAAE016", "A759KS107M1EAAE025", "A759MS337M1EAAE022", "A759KS107M1VAAE031", "A759MS107M1HAAE031"],
+  "rows": [
+    {"part": "A759EK227M0JAAE018", "cap_uf": 220.0, "volts": 6.3, "d_mm": 6.3, "l_mm": 8.0, "impedance": [[20.0, 100000.0, 0.018]], "ripple_a": 1.791, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 207.9, "tan_d": 0.12, "page": 7},
+    {"part": "A759EK477M0JAAE016", "cap_uf": 470.0, "volts": 6.3, "d_mm": 6.3, "l_mm": 8.0, "impedance": [[20.0, 100000.0, 0.016]], "ripple_a": 2.37, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 444.15, "tan_d": 0.12, "page": 7},
+    {"part": "A759KS687M0JAAE014", "cap_uf": 680.0, "volts": 6.3, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.014]], "ripple_a": 2.8, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 642.6, "tan_d": 0.12, "page": 7},
+    {"part": "A759KS108M0JAAE013", "cap_uf": 1000.0, "volts": 6.3, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.013]], "ripple_a": 3.1, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 945.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759MS158M0JAAE013", "cap_uf": 1500.0, "volts": 6.3, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.013]], "ripple_a": 4.1, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 1417.5, "tan_d": 0.12, "page": 7},
+    {"part": "A759MS228M0JAAE013", "cap_uf": 2200.0, "volts": 6.3, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.013]], "ripple_a": 4.5, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 2079.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759EK227M1AAAE018", "cap_uf": 220.0, "volts": 10.0, "d_mm": 6.3, "l_mm": 8.0, "impedance": [[20.0, 100000.0, 0.018]], "ripple_a": 1.1, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 330.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759EK337M1AAAE018", "cap_uf": 330.0, "volts": 10.0, "d_mm": 6.3, "l_mm": 8.0, "impedance": [[20.0, 100000.0, 0.018]], "ripple_a": 1.56, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 495.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759KS477M1AAAE014", "cap_uf": 470.0, "volts": 10.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.014]], "ripple_a": 2.8, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 705.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759KS827M1AAAE013", "cap_uf": 820.0, "volts": 10.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.013]], "ripple_a": 3.0, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 1230.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759MS108M1AAAE012", "cap_uf": 1000.0, "volts": 10.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.012]], "ripple_a": 4.1, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 1500.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759MS158M1AAAE012", "cap_uf": 1500.0, "volts": 10.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.012]], "ripple_a": 4.5, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 2250.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759EK107M1CAAE018", "cap_uf": 100.0, "volts": 16.0, "d_mm": 6.3, "l_mm": 8.0, "impedance": [[20.0, 100000.0, 0.018]], "ripple_a": 1.1, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 240.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759KS227M1CAAE015", "cap_uf": 220.0, "volts": 16.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.015]], "ripple_a": 2.56, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 528.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759KS337M1CAAE015", "cap_uf": 330.0, "volts": 16.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.015]], "ripple_a": 2.56, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 792.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759MS477M1CAAE015", "cap_uf": 470.0, "volts": 16.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.015]], "ripple_a": 3.1, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 1128.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759MS567M1CAAE015", "cap_uf": 560.0, "volts": 16.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.015]], "ripple_a": 3.5, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 1344.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759KS107M1EAAE025", "cap_uf": 100.0, "volts": 25.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.025]], "ripple_a": 1.05, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 375.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759KS157M1EAAE025", "cap_uf": 150.0, "volts": 25.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.025]], "ripple_a": 1.15, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 562.5, "tan_d": 0.12, "page": 7},
+    {"part": "A759MS227M1EAAE022", "cap_uf": 220.0, "volts": 25.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.022]], "ripple_a": 2.1, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 825.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759KS227M1EAAE025", "cap_uf": 220.0, "volts": 25.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.025]], "ripple_a": 1.56, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 825.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759MS337M1EAAE022", "cap_uf": 330.0, "volts": 25.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.022]], "ripple_a": 2.56, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 1237.5, "tan_d": 0.12, "page": 7},
+    {"part": "A759MS477M1EAAE020", "cap_uf": 470.0, "volts": 25.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.02]], "ripple_a": 2.8, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 1762.5, "tan_d": 0.12, "page": 7},
+    {"part": "A759BQ106M1VAAE090", "cap_uf": 10.0, "volts": 35.0, "d_mm": 5.0, "l_mm": 11.0, "impedance": [[20.0, 100000.0, 0.09]], "ripple_a": 0.2, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 120.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759BQ226M1VAAE080", "cap_uf": 22.0, "volts": 35.0, "d_mm": 5.0, "l_mm": 11.0, "impedance": [[20.0, 100000.0, 0.08]], "ripple_a": 0.35, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 120.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759BQ336M1VAAE075", "cap_uf": 33.0, "volts": 35.0, "d_mm": 5.0, "l_mm": 11.0, "impedance": [[20.0, 100000.0, 0.075]], "ripple_a": 0.4, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 173.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759KS107M1VAAE031", "cap_uf": 100.0, "volts": 35.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.031]], "ripple_a": 2.5, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 525.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759MS157M1VAAE030", "cap_uf": 150.0, "volts": 35.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.03]], "ripple_a": 2.7, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 788.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759KR187M1VAAE024", "cap_uf": 180.0, "volts": 35.0, "d_mm": 8.0, "l_mm": 11.5, "impedance": [[20.0, 100000.0, 0.024]], "ripple_a": 2.0, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 1260.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759KR227M1VAAE024", "cap_uf": 220.0, "volts": 35.0, "d_mm": 8.0, "l_mm": 11.5, "impedance": [[20.0, 100000.0, 0.024]], "ripple_a": 2.0, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 1540.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759MU277M1VAAE022", "cap_uf": 270.0, "volts": 35.0, "d_mm": 10.0, "l_mm": 12.5, "impedance": [[20.0, 100000.0, 0.022]], "ripple_a": 2.2, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 1890.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759MU337M1VAAE022", "cap_uf": 330.0, "volts": 35.0, "d_mm": 10.0, "l_mm": 12.5, "impedance": [[20.0, 100000.0, 0.022]], "ripple_a": 2.2, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 2310.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759BQ106M1HAAE105", "cap_uf": 10.0, "volts": 50.0, "d_mm": 5.0, "l_mm": 11.0, "impedance": [[20.0, 100000.0, 0.105]], "ripple_a": 0.22, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 120.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759BQ226M1HAAE075", "cap_uf": 22.0, "volts": 50.0, "d_mm": 5.0, "l_mm": 11.0, "impedance": [[20.0, 100000.0, 0.075]], "ripple_a": 0.31, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 165.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759KS396M1HAAE042", "cap_uf": 39.0, "volts": 50.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.042]], "ripple_a": 0.95, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 293.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759MS686M1HAAE032", "cap_uf": 68.0, "volts": 50.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.032]], "ripple_a": 1.44, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 510.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759MS107M1HAAE031", "cap_uf": 100.0, "volts": 50.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.031]], "ripple_a": 1.65, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 750.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759MX447M1HAAE028", "cap_uf": 440.0, "volts": 50.0, "d_mm": 10.0, "l_mm": 18.0, "impedance": [[20.0, 100000.0, 0.028]], "ripple_a": 3.5, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 3300.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759PY687M1HAAE026", "cap_uf": 680.0, "volts": 50.0, "d_mm": 13.0, "l_mm": 20.0, "impedance": [[20.0, 100000.0, 0.026]], "ripple_a": 3.8, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 5100.0, "tan_d": 0.12, "page": 7},
+    {"part": "A759EA106M1JAAE060", "cap_uf": 10.0, "volts": 63.0, "d_mm": 6.3, "l_mm": 5.0, "impedance": [[20.0, 100000.0, 0.06]], "ripple_a": 0.975, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 126.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759EA126M1JAAE060", "cap_uf": 12.0, "volts": 63.0, "d_mm": 6.3, "l_mm": 5.0, "impedance": [[20.0, 100000.0, 0.06]], "ripple_a": 0.975, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 151.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759EK226M1JAAE054", "cap_uf": 22.0, "volts": 63.0, "d_mm": 6.3, "l_mm": 8.0, "impedance": [[20.0, 100000.0, 0.054]], "ripple_a": 1.175, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 277.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KC226M1JAAE054", "cap_uf": 22.0, "volts": 63.0, "d_mm": 8.0, "l_mm": 6.0, "impedance": [[20.0, 100000.0, 0.054]], "ripple_a": 1.175, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 277.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759EK276M1JAAE054", "cap_uf": 27.0, "volts": 63.0, "d_mm": 6.3, "l_mm": 8.0, "impedance": [[20.0, 100000.0, 0.054]], "ripple_a": 1.175, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 340.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KC276M1JAAE054", "cap_uf": 27.0, "volts": 63.0, "d_mm": 8.0, "l_mm": 6.0, "impedance": [[20.0, 100000.0, 0.054]], "ripple_a": 1.175, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 340.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KK336M1JAAE036", "cap_uf": 33.0, "volts": 63.0, "d_mm": 8.0, "l_mm": 8.0, "impedance": [[20.0, 100000.0, 0.036]], "ripple_a": 1.6, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 416.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KK396M1JAAE036", "cap_uf": 39.0, "volts": 63.0, "d_mm": 8.0, "l_mm": 8.0, "impedance": [[20.0, 100000.0, 0.036]], "ripple_a": 1.6, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 491.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KS476M1JAAE068", "cap_uf": 47.0, "volts": 63.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.068]], "ripple_a": 0.95, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 444.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759MS686M1JAAE047", "cap_uf": 68.0, "volts": 63.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.047]], "ripple_a": 1.15, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 643.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759MS826M1JAAE050", "cap_uf": 82.0, "volts": 63.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.05]], "ripple_a": 1.38, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 775.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759MW157M1JAAE048", "cap_uf": 150.0, "volts": 63.0, "d_mm": 10.0, "l_mm": 16.0, "impedance": [[20.0, 100000.0, 0.048]], "ripple_a": 1.52, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 1418.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759MY227M1JAAE045", "cap_uf": 220.0, "volts": 63.0, "d_mm": 10.0, "l_mm": 20.0, "impedance": [[20.0, 100000.0, 0.045]], "ripple_a": 2.1, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 2079.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759PY337M1JAAE042", "cap_uf": 330.0, "volts": 63.0, "d_mm": 13.0, "l_mm": 20.0, "impedance": [[20.0, 100000.0, 0.042]], "ripple_a": 2.35, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 3119.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KK106M1KAAE075", "cap_uf": 10.0, "volts": 80.0, "d_mm": 8.0, "l_mm": 8.0, "impedance": [[20.0, 100000.0, 0.075]], "ripple_a": 0.55, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 120.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KK186M1KAAE075", "cap_uf": 18.0, "volts": 80.0, "d_mm": 8.0, "l_mm": 8.0, "impedance": [[20.0, 100000.0, 0.075]], "ripple_a": 0.61, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 216.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KS336M1KAAE055", "cap_uf": 33.0, "volts": 80.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.055]], "ripple_a": 1.063, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 396.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KS476M1KAAE045", "cap_uf": 47.0, "volts": 80.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.045]], "ripple_a": 1.25, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 564.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759MS566M1KAAE045", "cap_uf": 56.0, "volts": 80.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.045]], "ripple_a": 1.52, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 672.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759EQ475M2AAAE160", "cap_uf": 4.7, "volts": 100.0, "d_mm": 6.3, "l_mm": 11.0, "impedance": [[20.0, 100000.0, 0.16]], "ripple_a": 0.3, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 120.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KS156M2AAAE052", "cap_uf": 15.0, "volts": 100.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.052]], "ripple_a": 0.68, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 225.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759MS226M2AAAE045", "cap_uf": 22.0, "volts": 100.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.045]], "ripple_a": 0.72, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 330.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KS106M2CAAE110", "cap_uf": 10.0, "volts": 160.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.11]], "ripple_a": 0.55, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 240.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759MS156M2CAAE094", "cap_uf": 15.0, "volts": 160.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.094]], "ripple_a": 0.685, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 360.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759MS186M2CAAE090", "cap_uf": 18.0, "volts": 160.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.09]], "ripple_a": 0.72, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 432.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KK225M2EAAE685", "cap_uf": 2.2, "volts": 250.0, "d_mm": 8.0, "l_mm": 8.0, "impedance": [[20.0, 100000.0, 0.685]], "ripple_a": 0.07, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 120.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KS335M2EAAE512", "cap_uf": 3.3, "volts": 250.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.512]], "ripple_a": 0.175, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 124.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759KS475M2EAAE496", "cap_uf": 4.7, "volts": 250.0, "d_mm": 8.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.496]], "ripple_a": 0.21, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 176.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759MS685M2EAAE482", "cap_uf": 6.8, "volts": 250.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.482]], "ripple_a": 0.25, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 255.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759MS825M2EAAE458", "cap_uf": 8.2, "volts": 250.0, "d_mm": 10.0, "l_mm": 12.0, "impedance": [[20.0, 100000.0, 0.458]], "ripple_a": 0.315, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 308.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759SZ826M2EAAE150", "cap_uf": 82.0, "volts": 250.0, "d_mm": 18.0, "l_mm": 31.0, "impedance": [[20.0, 100000.0, 0.15]], "ripple_a": 1.75, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 3075.0, "tan_d": 0.12, "page": 8},
+    {"part": "A759TC227M2EAAE250", "cap_uf": 220.0, "volts": 250.0, "d_mm": 22.0, "l_mm": 45.0, "impedance": [[20.0, 100000.0, 0.25]], "ripple_a": 1.0, "ripple_freq_hz": 100000.0, "ripple_temp_c": 125.0, "leak_ua": 8250.0, "tan_d": 0.12, "page": 8}
+  ]
+}

@@ -215,6 +215,8 @@ DC の `check_ratings` に出ない、コイルの逆起電力や接点のばた
 - 画面は解析の「壊れたとき」の「汚れの漏れの点検 (ゲートへの漏れ)」(`app/src/schematic/leakage_ui.rs`: 計算する時間とボタン、行ごとに出どころ → 行き先・壊れ始める漏れ (470 kΩ 以上は赤)・壊れる部品。ホバーで漏れの電流と指摘の文)。CLI は `leak TSTOP [TSTEP] [from=] [to=] [uic]`。
 - サンプル `gate_leak.schjson`、テスト `leakage::tests`・`leakage_ui::tests`・CLI `leak_finds_the_weak_gate_of_the_sample`。
 
+- TVS (記号が `tvs`・`tvs_bi`、2027-01-02): VRWM を超えるのが仕事なので「逆電圧」の指摘は出さない。代わりに、部品の電力の山を定格の行「ピークパルス電力 PPK」(10/1000 µs) と比べる。幅 (半分の高さ) が 1 ms と違えば、データシートの図の傾きどおり √(1 ms / 幅) 倍する (1 µs まで)。行の無い ESD アレイは何も言わない。
+
 ## tran_ratings の続く損失 (2026-12-19)
 
 - `lasting_heat(time, p, stages, ambient)`: 終わりの 1 割の平均の損失が 50 mW 以上で、その前半と後半が 2 割以内 (パルスの尾でなく続く損失) なら、段の熱抵抗の和 (θJA) で落ち着く温度。計算の終わりの温度より 10 °C 以上高いときだけ。`check_peaks` は過渡の温度の指摘が出なかったトランジスタにこれで「このまま続けば約 … °C」(最大 −25 °C で注意、最大を超えて `Over`)。半分オンのまま待機して数分で壊れるのを、短い計算でも見逃さない。テスト `a_loss_that_goes_on_past_the_run_is_carried_to_where_it_settles`。

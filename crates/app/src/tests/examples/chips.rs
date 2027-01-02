@@ -701,3 +701,39 @@ fn write_tone_and_charge_pump_examples() {
     s.components[load].sim_only = true;
     save(&s, "minus5v_lt1054.schjson", tran("20m", "2u"));
 }
+
+/// Samples of the series of 2027-01-02: the same 3.3 V buck output with an electrolytic, a conductive polymer and a leaded ceramic
+/// capacitor, and the same surge into a 600 W and a 1500 W TVS.
+/// `cargo test -p app write_polymer_and_surge_examples -- --ignored`
+#[test]
+#[ignore]
+fn write_polymer_and_surge_examples() {
+    let mut s = sch_core::Schematic::default();
+    // the switch and the diode of a 12 V buck at 200 kHz: 27.5 % of 12 V is 3.3 V
+    let sw = v(&mut s, "PULSE(0 12 0 20n 20n 1.355u 5u)", (-60, 0), "SW", "GND");
+    s.components[sw].sim_only = true;
+    for (k, (cap, a, b)) in [("UHE1C331MPD", "1", "2"), ("A759KS337M1CAAE015", "1", "2"), ("RDEC71E226K3K1H03B", "1", "2")].iter().enumerate() {
+        let y = 32 * k as i32;
+        let out = format!("OUT{}", k + 1);
+        two(&mut s, Kind::Inductor, "10u", (-20, y), ("1", "SW"), ("2", &out));
+        chip(&mut s, cap, (20, y), &[(a, &out), (b, "GND")]);
+        let load = r(&mut s, "1.65", (55, y), &out, "GND");
+        s.components[load].sim_only = true;
+    }
+    save(&s, "buck_ripple_capacitors.schjson", tran("6m", "0.2u"));
+
+    // the surge: 10/1000 us, 90 V behind 2 ohm on top of 24 V
+    let mut s = sch_core::Schematic::default();
+    let src = v(&mut s, "EXP(24 95 1m 3u 1.01m 1.44m)", (-60, 0), "SURGE", "GND");
+    s.components[src].sim_only = true;
+    for (k, tvs) in ["SMBJ26A", "SMCJ26A"].iter().enumerate() {
+        let y = 40 * k as i32;
+        let rail = format!("VIN{}", k + 1);
+        let line = r(&mut s, "2", (-20, y), "SURGE", &rail);
+        s.components[line].sim_only = true;
+        chip(&mut s, tvs, (20, y), &[("K", &rail), ("A", "GND")]);
+        let load = r(&mut s, "240", (55, y), &rail, "GND");
+        s.components[load].sim_only = true;
+    }
+    save(&s, "surge_tvs_600w_1500w.schjson", tran("5m", "2u"));
+}

@@ -1,8 +1,8 @@
 //! The bundled capacitor series made from their tables (`elcap::bundled_parts`, `tantalum::bundled_parts`,
-//! `mlcc::bundled_parts`, `film::bundled_parts`): each series (a ceramic one by its temperature characteristic) as a family of part numbers by rated
+//! `mlcc::bundled_parts`, `leadcap::bundled_parts`, `film::bundled_parts`): each series (a ceramic one by its temperature characteristic) as a family of part numbers by rated
 //! voltage, capacitance and case, for the library list to show as one row and pick from.
 
-use crate::{elcap, film, mlcc, tantalum};
+use crate::{elcap, film, leadcap, mlcc, tantalum};
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -21,7 +21,7 @@ pub struct Member {
 pub struct Family {
     pub maker: String,
     pub series: String,
-    /// "電解", "タンタル", "フィルム" or "積層セラミック" (the capacitor families of the parts list).
+    /// "電解", "高分子", "タンタル", "フィルム" or "積層セラミック" (the capacitor families of the parts list).
     pub kind: &'static str,
     /// What the series is ("小形・低インピーダンス").
     pub feature: String,
@@ -84,7 +84,7 @@ pub fn bundled() -> &'static [Family] {
         let mut out = vec![];
         for s in elcap::Series::bundled().into_iter().filter(|s| !s.rows.is_empty()) {
             let members = s.rows.iter().map(|r| Member { name: r.part.to_ascii_uppercase(), volts: r.volts, cap_uf: r.cap_uf, size: format!("φ{} × {}", num(r.d_mm), num(r.l_mm)) }).collect();
-            out.push(family(&s.maker, &s.series, "電解", &s.feature, &s.bundle, members));
+            out.push(family(&s.maker, &s.series, if s.polymer { "高分子" } else { "電解" }, &s.feature, &s.bundle, members));
         }
         for s in tantalum::Series::bundled() {
             let eia: HashMap<&str, &str> = s.cases.iter().map(|c| (c.code.as_str(), c.eia.as_str())).collect();
@@ -101,6 +101,13 @@ pub fn bundled() -> &'static [Family] {
                     let texts: Vec<String> = ds.iter().map(|d| format!("{d}: {}", s.dielectric_text(d))).collect();
                     out.push(family(&s.maker, &format!("{} {names}", s.series), "積層セラミック", &format!("{} ({})", s.feature, texts.join("、")), &s.bundle, members));
                 }
+            }
+        }
+        for s in leadcap::bundled() {
+            for ds in &s.families {
+                let members = s.rows.iter().filter(|r| ds.contains(&r.4)).map(|r| Member { name: r.0.clone(), volts: r.3, cap_uf: r.cap_uf(), size: r.size() }).collect();
+                let texts: Vec<String> = ds.iter().map(|d| format!("{d}: {}", s.dielectric_text(d))).collect();
+                out.push(family(&s.maker, &format!("{} {}", s.series, ds.join("・")), "積層セラミック", &format!("{} ({})", s.feature, texts.join("、")), &s.bundle, members));
             }
         }
         for s in film::bundled() {
@@ -159,11 +166,12 @@ mod tests {
 
     #[test]
     fn every_stored_row_is_a_part_and_a_member() {
-        let parts: Vec<&crate::PartDef> = elcap::bundled_parts().iter().chain(tantalum::bundled_parts()).chain(crate::mlcc::bundled_parts()).chain(film::bundled_parts()).collect();
+        let parts: Vec<&crate::PartDef> = elcap::bundled_parts().iter().chain(tantalum::bundled_parts()).chain(crate::mlcc::bundled_parts()).chain(leadcap::bundled_parts()).chain(film::bundled_parts()).collect();
         let members: usize = bundled().iter().map(|f| f.members.len()).sum();
         let cased = |s: &tantalum::Series| s.rows.iter().filter(|r| s.cases.iter().any(|c| c.code == r.2)).count();
         let rows: usize = elcap::Series::bundled().iter().map(|s| s.rows.len()).sum::<usize>() + tantalum::Series::bundled().iter().map(cased).sum::<usize>()
             + crate::mlcc::Series::bundled().iter().map(|s| s.rows.iter().filter(|r| s.land(r).is_some()).count()).sum::<usize>()
+            + leadcap::bundled().iter().map(|s| s.rows.len()).sum::<usize>()
             + film::bundled().iter().map(|s| s.rows.len()).sum::<usize>();
         assert_eq!(parts.len(), rows, "a stored row could not be made");
         assert_eq!(members, rows, "a part number twice");
@@ -187,7 +195,7 @@ mod tests {
         assert_eq!(t.nearest(50.0, 100.0, "").map(|m| m.cap_uf), Some(22.0), "the largest of 50 V (the X case)");
         for f in bundled() {
             for m in &f.members {
-                assert!(elcap::is_e6(m.cap_uf) || matches!(f.kind, "タンタル" | "フィルム") || elcap::Series::named(&f.series).is_some_and(|s| s.bundle.iter().any(|b| b.eq_ignore_ascii_case(&m.name))), "{} {}", m.name, m.cap_uf);
+                assert!(elcap::is_e6(m.cap_uf) || matches!(f.kind, "タンタル" | "フィルム" | "高分子") || elcap::Series::named(&f.series).is_some_and(|s| s.bundle.iter().any(|b| b.eq_ignore_ascii_case(&m.name))), "{} {}", m.name, m.cap_uf);
             }
         }
     }

@@ -117,7 +117,7 @@ pub const KINDS: &[Kind] = &[
             field("v", "かかる電圧", "V", "12", "コンデンサにかかる最大の電圧"),
             extra("ripple", "リップル電流", "A", "充電と放電で流れる電流 (実効値)。入れると、許容リップル電流が表にある品だけになります"),
         ],
-        picks: &["どれでも", "積層セラミック", "電解", "タンタル", "フィルム"],
+        picks: &["どれでも", "積層セラミック", "電解", "タンタル", "フィルム", "高分子"],
         columns: &["容量", "耐圧", "種類", "許容リップル電流"],
         run: caps,
     },
@@ -543,7 +543,7 @@ fn coils(n: &Need, lib: &[PartDef]) -> Answer {
 
 fn caps(n: &Need, lib: &[PartDef]) -> Answer {
     let (c, v) = (n.asked(0), n.asked(1));
-    let kinds = ["", "積層セラミック", "電解", "タンタル", "フィルム"];
+    let kinds = ["", "積層セラミック", "電解", "タンタル", "フィルム", "高分子"];
     let mut a = Answer::default();
     for d in lib.iter().filter(|d| d.category == "コンデンサ") {
         let (has, volts, what) = match crate::capfamily::member(&d.name) {

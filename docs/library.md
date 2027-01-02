@@ -20,7 +20,7 @@
 | コネクタ・スイッチ・リレー・電池・音・モーター | [library/mechanical.md](library/mechanical.md) |
 | 面実装の売れ筋 (データシートごとのシリーズ) | [library/smd-bestsellers.md](library/smd-bestsellers.md) |
 | 値だけ違う部品のシリーズ (ドラムで値を選ぶもの) | [library/series.md](library/series.md) |
-| コンデンサのシリーズ (積層セラミック・電解・フィルム・タンタル) | [library/capacitors.md](library/capacitors.md) |
+| コンデンサのシリーズ (積層セラミック・電解・高分子・フィルム・タンタル) | [library/capacitors.md](library/capacitors.md) |
 | コイルのシリーズとフェライトビーズ | [library/inductors.md](library/inductors.md) |
 
 ## モデルでできること・できないこと
