@@ -600,6 +600,15 @@ pub fn preflight(board: &Board, fab: Option<&FabPreset>) -> Vec<Check> {
     if smallest < f64::MAX {
         out.push(check(Level::Info, format!("一番小さい穴は直径 {:.2} mm", smallest), "穴が小さいほど加工が難しく、値段が上がることがあります", None));
     }
+    if let Some(spec) = &board.panel {
+        match crate::panel::plan(board, spec) {
+            Err(e) => out.push(check(Level::Error, "面付けのデータを作れません", e, None)),
+            Ok(p) => {
+                out.extend(p.warnings.iter().map(|w| check(Level::Warn, "面付けで見ておく所", w.clone(), None)));
+                out.push(check(Level::Info, format!("面付け: {}", crate::panel::summary(spec, &p)), "「③ 書き出し」の「面付け」で変えられます。発注先の注文の画面では、面付け済み (Panel by Customer など) を選び、パネルの大きさと、1 枚のパネルに入る基板の数を入れます", None));
+            }
+        }
+    }
     if board.holes.is_empty() {
         out.push(check(Level::Info, "取付穴はありません", "ケースにネジ止めするなら、取付穴 (ツール「取付穴」) を付けておきましょう", None));
     }

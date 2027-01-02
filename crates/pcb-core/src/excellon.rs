@@ -43,8 +43,30 @@ fn write_file(function: &str, hits: &[Hit]) -> String {
     s
 }
 
+/// The hits once per offset.
+fn repeated(hits: &[Hit], offsets: &[Point]) -> Vec<Hit> {
+    let add = |p: Point, o: &Point| Point::new(p.x + o.x, p.y + o.y);
+    offsets.iter().flat_map(|o| hits.iter().map(move |(d, p, e)| (*d, add(*p, o), e.map(|e| add(e, o))))).collect()
+}
+
+/// The plated holes of a panel: the board's at every offset.
+pub(crate) fn plated_at(board: &Board, offsets: &[Point]) -> String {
+    write_file("Plated,1,2,PTH", &repeated(&plated_hits(board), offsets))
+}
+
+/// The bare holes of a panel: the board's at every offset, and the panel's own (diameter, place).
+pub(crate) fn non_plated_at(board: &Board, offsets: &[Point], own: &[(f64, Point)]) -> String {
+    let mut hits = repeated(&non_plated_hits(board), offsets);
+    hits.extend(own.iter().map(|(d, p)| (*d, *p, None)));
+    write_file("NonPlated,1,2,NPTH", &hits)
+}
+
 /// Plated holes: through-hole pad drills and vias.
 pub fn plated(board: &Board) -> String {
+    write_file("Plated,1,2,PTH", &plated_hits(board))
+}
+
+fn plated_hits(board: &Board) -> Vec<Hit> {
     let mut hits = vec![];
     for p in &board.pads {
         if let Some(d) = p.drill {
@@ -59,17 +81,20 @@ pub fn plated(board: &Board) -> String {
     for v in &board.vias {
         hits.push((v.drill, v.pos, None));
     }
-    write_file("Plated,1,2,PTH", &hits)
+    hits
 }
 
 pub fn non_plated(board: &Board) -> String {
-    let hits: Vec<Hit> = board
+    write_file("NonPlated,1,2,NPTH", &non_plated_hits(board))
+}
+
+fn non_plated_hits(board: &Board) -> Vec<Hit> {
+    board
         .holes
         .iter()
         .map(|h| {
             let (a, b) = h.ends();
             if h.is_slot() { (h.drill, a, Some(b)) } else { (h.drill, h.pos, None) }
         })
-        .collect();
-    write_file("NonPlated,1,2,NPTH", &hits)
+        .collect()
 }

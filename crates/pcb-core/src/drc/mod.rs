@@ -114,6 +114,7 @@ pub fn check(board: &Board) -> Vec<Violation> {
     }
 
     out.extend(hole_gap_checks(board));
+    out.extend(crate::silkart::copper_text_checks(board));
 
     for z in &board.zones {
         if !z.has_area() {
@@ -151,6 +152,9 @@ pub fn clearance(board: &Board) -> Vec<Violation> {
     let mut near: Vec<(usize, usize)> = vec![];
     near_pairs(&items, board.max_clearance(), |i, j| near.push((i.min(j), i.max(j))));
     near.sort_unstable();
+    // (the letters of a text in copper stand as close as letters do)
+    let letter = |i: usize| i.checked_sub(board.tracks.len()).and_then(|i| board.pads.get(i)).is_some_and(crate::silkart::is_copper_text);
+    near.retain(|&(i, j)| !(letter(i) && letter(j)));
     for side in board.copper_layers() {
         for &(i, j) in &near {
             if !(items[i].on(side) && items[j].on(side)) || grp[i] == grp[j] {

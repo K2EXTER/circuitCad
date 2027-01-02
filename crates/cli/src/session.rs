@@ -34,6 +34,7 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
   simonly REF [off]                     the part is only for the simulation (a test source, a stand-in for the device under test): it is left off the board and the bill of materials
   dnp REF[,REF ...] [off]               not fitted: the pads stay on the board, but the part is not bought, placed or pasted, and the simulation leaves it out (`dnp` alone lists them)
   mpn REF[,REF ...] [NUMBER] [maker=NAME] | mpn REF -   the maker's part number (and the maker) for the bill of materials and the shops' search links; only numbers you have checked
+  field REF[,REF ...] NAME=TEXT ...     a column of your own in the bill of materials (`field R1 棚=A3`); `field R1 NAME=` empties it, `field remove NAME` drops the column, `field` lists
   contact REF [at=1m] [release=6m] [bounces=4] [span=1m] | contact REF off
                                         a push button's or slide switch's contact moves in `tran`: closes at `at`, opens at `release` (0 = stays),
                                         bouncing `bounces` times within `span` each time (chatter); `tran` then lists the moments a part goes past
@@ -279,7 +280,9 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
   board assembly [F.svg]  the order of hand soldering (lowest body first) with the orientation marks (pin 1, cathode K, + of an electrolytic); with a file, the printable assembly sheet (the drawing and a list with a box to tick)
   board printcheck F.svg [side=top|bottom]  the pads and holes at full size on white with a 50 mm scale, to print at 100 % and lay the real parts on (does each footprint fit its part?)
   board paste [shrink=0.05] [cover=65] [thick=0.12] [off=J1,J2] [on=J1]   the solder paste stencil: its numbers, the parts without paste, how many openings, the ones too small for the steel
-  board fab DIR                         Gerber (with the solder paste), drill, BOM, placement and the zip
+  board text add TEXT X Y [kind=qr|barcode|picture] [size=] [rot=] [side=] [invert=1] [copper=1]   letters, a QR code, a bar code (CODE128) or a picture (TEXT = a PNG file) in the silk; copper=1: letters of bare copper; also text set N / remove N / list
+  board panel [cols=2] [rows=2] [cut=vcut|bites] [gap=2] [rails=none|x|y|xy] [rail=5] [fiducials=1] [tooling=2] | off   several boards in one sheet (V-grooves, or tabs with mouse bites), with rails; board fab then writes NAME_panel.* too
+  board fab DIR                         Gerber (with the solder paste), drill, BOM, placement and the zip (and those of the panel)
 ";
 
 /// The keys of a `.schjson` that belong to the app, not to the circuit (`specs`: the spec table, `bench`: measured curves,
@@ -509,6 +512,7 @@ impl Session {
             "simonly" => self.sim_only(args),
             "dnp" => self.dnp(args),
             "mpn" => self.mpn(args),
+            "field" => self.field(args),
             "contact" => self.contact(args),
             "shop" => self.shop(args),
             "footprint" => self.footprint(args),

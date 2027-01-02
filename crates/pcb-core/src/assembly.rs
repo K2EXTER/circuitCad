@@ -72,6 +72,11 @@ pub fn is_mounted(board: &Board, p: &Part) -> bool {
     !is_bare_copper(&p.footprint) && !board.is_unfitted(&p.refdes)
 }
 
+/// The names of the own fields of the parts, in order: a column each.
+pub fn own_columns<'a>(parts: impl Iterator<Item = &'a MakerPart>) -> std::collections::BTreeSet<String> {
+    parts.flat_map(|m| m.fields.keys().cloned()).collect()
+}
+
 /// One row per distinct (value, footprint), designators listed together. The maker and the maker's part number have columns of their
 /// own when a part has one.
 pub fn bom_csv(board: &Board) -> String {
@@ -89,14 +94,20 @@ pub fn bom_csv(board: &Board) -> String {
         (k, r)
     }).collect();
     rows.sort_by_key(|(_, r)| natural_key(&r[0]));
-    let with_mpn = rows.iter().any(|(k, _)| k.3 != MakerPart::default());
+    let with_mpn = rows.iter().any(|(k, _)| k.3.is_named());
+    let own = own_columns(rows.iter().map(|(k, _)| &k.3));
     let mut out = String::from("Comment,Designator,Footprint,LCSC Part #");
-    out.push_str(if with_mpn { ",Manufacturer,MPN\n" } else { "\n" });
+    if with_mpn {
+        out.push_str(",Manufacturer,MPN");
+    }
+    own.iter().for_each(|n| out.push_str(&format!(",{}", csv(n))));
+    out.push('\n');
     for ((value, footprint, lcsc, m), refs) in rows {
         out.push_str(&format!("{},{},{},{}", csv(&value), csv(&refs.join(",")), csv(&footprint), csv(&lcsc)));
         if with_mpn {
             out.push_str(&format!(",{},{}", csv(&m.maker), csv(&m.number)));
         }
+        own.iter().for_each(|n| out.push_str(&format!(",{}", csv(m.fields.get(n).map_or("", String::as_str)))));
         out.push('\n');
     }
     out
@@ -185,6 +196,17 @@ mod tests {
         assert!(lines[1].starts_with("100n") && lines[3].starts_with("10k"));
     }
 
+    /// The own fields are columns after the maker's, for the parts that have one; the quotes keep a comma in its cell.
+    #[test]
+    fn an_own_field_is_a_column_of_both_lists() {
+        let mut b = board();
+        b.part_mpn.insert("R10".into(), MakerPart { fields: [("Shelf".to_string(), "A3, top".to_string())].into(), ..Default::default() });
+        let csv = bom_csv(&b);
+        assert!(csv.starts_with("Comment,Designator,Footprint,LCSC Part #,Shelf\n") && csv.contains("10k,R10,R_0805,,\"A3, top\"\n") && csv.contains("10k,R2,R_0805,,\n"), "{csv}");
+        let buy = crate::shops::purchase_csv(&b, 1, false);
+        assert!(buy.lines().next().unwrap().ends_with(",Shelf") && buy.contains(",\"A3, top\"\n"), "{buy}");
+    }
+
     #[test]
     fn simulation_parameters_are_not_part_of_the_bom_value() {
         assert_eq!(bom_value("100u ESR=0.05"), "100u");
@@ -213,7 +235,7 @@ mod tests {
         }
         assert!(left_out.contains("R2"));
         assert!(!crate::model3d::part_boxes(&b).iter().any(|x| x.refdes == "R2"));
-        b.part_mpn.insert("R10".into(), MakerPart { maker: "YAGEO".into(), number: "RC0805FR-0710KL".into() });
+        b.part_mpn.insert("R10".into(), MakerPart { maker: "YAGEO".into(), number: "RC0805FR-0710KL".into(), ..Default::default() });
         assert!(bom_csv(&b).starts_with("Comment,Designator,Footprint,LCSC Part #,Manufacturer,MPN\n"));
         assert!(bom_csv(&b).contains("10k,R10,R_0805,,YAGEO,RC0805FR-0710KL\n"));
         let l = crate::shops::lines(&b).into_iter().find(|l| l.value == "10k").unwrap();

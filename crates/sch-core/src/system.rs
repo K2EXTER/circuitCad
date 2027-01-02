@@ -483,6 +483,8 @@ pub struct BomRow {
     /// The maker and the maker's part number, as set on the part ("" = none).
     pub maker: String,
     pub mpn: String,
+    /// The columns of the person's own (`Component::fields`).
+    pub fields: BTreeMap<String, String>,
     /// (board, designators) in the project's order.
     pub per_board: Vec<(String, Vec<String>)>,
     pub total: usize,
@@ -493,14 +495,14 @@ pub struct BomRow {
 /// The parts of every board counted together: the real parts (not power symbols, not the simulation-only sources and probes), by part
 /// name, value and footprint. `copies` is how many of each board are built (1 if not given).
 pub fn system_bom(designs: &[(&str, &Schematic)], copies: &[usize]) -> Vec<BomRow> {
-    let mut rows: BTreeMap<[String; 5], BomRow> = BTreeMap::new();
+    let mut rows: BTreeMap<([String; 5], BTreeMap<String, String>), BomRow> = BTreeMap::new();
     for (k, (name, sch)) in designs.iter().enumerate() {
         let n = copies.get(k).copied().unwrap_or(1).max(1);
         let flat = sch.flat();
         for c in flat.placed_parts().filter(|c| !c.kind.is_power_symbol() && !c.sim_only && !c.dnp) {
             let part = c.custom.as_ref().map_or_else(|| c.kind.label(), |s| s.name.clone());
-            let key = [part.clone(), c.value.clone(), c.footprint.clone(), c.maker.clone(), c.mpn.clone()];
-            let row = rows.entry(key).or_insert_with(|| BomRow { part, value: c.value.clone(), footprint: c.footprint.clone(), shops: c.custom.as_ref().map(|s| s.shops.clone()).unwrap_or_default(), maker: c.maker.clone(), mpn: c.mpn.clone(), per_board: vec![], total: 0, note: String::new() });
+            let key = ([part.clone(), c.value.clone(), c.footprint.clone(), c.maker.clone(), c.mpn.clone()], c.filled_fields());
+            let row = rows.entry(key).or_insert_with(|| BomRow { part, value: c.value.clone(), footprint: c.footprint.clone(), shops: c.custom.as_ref().map(|s| s.shops.clone()).unwrap_or_default(), maker: c.maker.clone(), mpn: c.mpn.clone(), fields: c.filled_fields(), per_board: vec![], total: 0, note: String::new() });
             match row.per_board.iter_mut().find(|(b, _)| b == name) {
                 Some((_, r)) => r.push(c.refdes.clone()),
                 None => row.per_board.push((name.to_string(), vec![c.refdes.clone()])),
@@ -517,6 +519,11 @@ pub fn system_bom(designs: &[(&str, &Schematic)], copies: &[usize]) -> Vec<BomRo
     v
 }
 
+/// The names of the own fields the rows have, in order.
+pub fn own_columns(rows: &[BomRow]) -> std::collections::BTreeSet<String> {
+    rows.iter().flat_map(|r| r.fields.keys().cloned()).collect()
+}
+
 /// The parts list as CSV (UTF-8 with a BOM, so that a spreadsheet opens the Japanese right): one column per board with its designators.
 pub fn bom_csv(rows: &[BomRow], boards: &[&str]) -> String {
     let q = |s: &str| if s.contains([',', '"', '\n']) { format!("\"{}\"", s.replace('"', "\"\"")) } else { s.to_string() };
@@ -527,6 +534,8 @@ pub fn bom_csv(rows: &[BomRow], boards: &[&str]) -> String {
     if with_mpn {
         head.extend(["メーカー".to_string(), "メーカーの型番".into()]);
     }
+    let own = own_columns(rows);
+    head.extend(own.iter().map(|n| q(n)));
     head.push("店の型番".into());
     head.push("メモ".into());
     out.push_str(&head.join(","));
@@ -539,6 +548,7 @@ pub fn bom_csv(rows: &[BomRow], boards: &[&str]) -> String {
         if with_mpn {
             cols.extend([q(&r.maker), q(&r.mpn)]);
         }
+        cols.extend(own.iter().map(|n| q(r.fields.get(n).map_or("", String::as_str))));
         cols.push(q(&r.shops.iter().map(|(s, n)| format!("{s}:{n}")).collect::<Vec<_>>().join(" ")));
         cols.push(q(&r.note));
         out.push_str(&cols.join(","));
@@ -555,7 +565,7 @@ mod tests {
     /// A schematic with a 4-pin header J1 whose pins are wired to labels `names` (empty: left open).
     fn board(header: &str, names: &[&str]) -> Schematic {
         let mut s = Schematic::default();
-        let c = Component { refdes: header.into(), kind: Kind::Header(names.len() as u8), value: String::new(), pos: (10, 10), rot: 0, footprint: String::new(), custom: None, sim_only: false, pin_names: vec![], theta: 0.0, tc_ppm: 0.0, cth: 0.0, t_max: 0.0, zth: vec![], theta_jc: 0.0, heatsink: 0.0, sub: None, shops: Default::default(), maker: String::new(), mpn: String::new(), dnp: false, mount: None, adapter: None, two_columns: false, contact: None};
+        let c = Component { refdes: header.into(), kind: Kind::Header(names.len() as u8), value: String::new(), pos: (10, 10), rot: 0, footprint: String::new(), custom: None, sim_only: false, pin_names: vec![], theta: 0.0, tc_ppm: 0.0, cth: 0.0, t_max: 0.0, zth: vec![], theta_jc: 0.0, heatsink: 0.0, sub: None, shops: Default::default(), maker: String::new(), mpn: String::new(), fields: Default::default(), dnp: false, mount: None, adapter: None, two_columns: false, contact: None};
         let pins = c.pins();
         s.components.push(c);
         for ((_, at), n) in pins.iter().zip(names) {

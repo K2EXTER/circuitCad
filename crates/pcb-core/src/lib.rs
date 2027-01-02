@@ -42,6 +42,8 @@ pub mod layerstack;
 pub mod land;
 pub mod irdrop;
 pub mod labels;
+pub mod panel;
+pub mod silkart;
 pub mod silkedit;
 pub mod meander;
 pub mod merge;

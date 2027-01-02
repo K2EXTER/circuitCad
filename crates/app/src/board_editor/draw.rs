@@ -522,6 +522,12 @@ impl BoardEditor {
                     painter.add(egui::Shape::mesh(std::mem::take(&mut mesh)));
                 }
             }
+            for (_, [a, b]) in cache.ink.iter().filter(|(side, _)| self.side_visible(*side)) {
+                mesh.add_colored_rect(Rect::from_two_pos(self.to_screen(rect, *a), self.to_screen(rect, *b)), silk);
+                if mesh.vertices.len() > 60_000 {
+                    painter.add(egui::Shape::mesh(std::mem::take(&mut mesh)));
+                }
+            }
             painter.add(egui::Shape::mesh(mesh));
             if let Some(Item::Label(i) | Item::Text(i)) = self.selected
                 && let Some(t) = self.board.texts.get(i)

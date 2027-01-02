@@ -195,6 +195,8 @@ pub(super) struct SilkCache {
     /// The chains of the silk that belongs to no part, with the hash of what they were made from.
     plain_key: u64,
     pub plain: Vec<Chain>,
+    /// The printed rectangles of the codes and pictures (they belong to no part).
+    pub ink: Vec<(Side, [Point; 2])>,
     /// The chains of each part's silk, with the hash of what they were made from.
     parts: HashMap<String, (u64, Vec<Chain>)>,
 }
@@ -221,15 +223,21 @@ impl SilkCache {
         if !keys.contains_key("") && self.plain_key != 0 {
             self.plain_key = 0;
             self.plain.clear();
+            self.ink.clear();
         }
         if dirty.is_empty() {
             return 0;
+        }
+        if dirty.contains("") {
+            let min = board.rules.min_silk_width;
+            let at = |t: &pcb_core::SilkText, p: Point| Point::new(t.pos.x + p.x, t.pos.y + p.y);
+            self.ink = board.texts.iter().filter(|t| t.art.is_some()).flat_map(|t| t.ink(min).into_iter().map(move |[a, b]| (t.side, [at(t, a), at(t, b)]))).collect();
         }
         let mut tracks: HashMap<&str, Vec<Track>> = dirty.iter().map(|r| (*r, vec![])).collect();
         for l in board.silk.iter().filter(|l| dirty.contains(l.refdes.as_str())) {
             tracks.get_mut(l.refdes.as_str()).unwrap().push(Track { side: l.side, a: l.a, b: l.b, width: l.width });
         }
-        for t in board.texts.iter().filter(|t| dirty.contains(t.refdes.as_str())) {
+        for t in board.texts.iter().filter(|t| !t.copper && dirty.contains(t.refdes.as_str())) {
             // as thick as the drawing of a text has always been
             let width = (t.height * 0.15).max(0.12);
             let dst = tracks.get_mut(t.refdes.as_str()).unwrap();
@@ -259,6 +267,9 @@ fn silk_keys(board: &pcb_core::Board) -> HashMap<String, u64> {
     }
     for t in &board.texts {
         (t.pos.x.to_bits(), t.pos.y.to_bits(), t.height.to_bits(), &t.text, t.rot, t.side).hash(hashers.entry(&t.refdes).or_default());
+        if t.art.is_some() || t.copper {
+            (t.invert, t.copper, format!("{:?}", t.art), board.rules.min_silk_width.to_bits()).hash(hashers.entry(&t.refdes).or_default());
+        }
     }
     hashers.into_iter().map(|(r, h)| (r.to_string(), h.finish() | 1)).collect()
 }
@@ -1174,7 +1185,7 @@ mod tests {
         assert_eq!(c.of_parts().next().unwrap().pts.len(), 4, "three lines are one chain of four points");
         assert_eq!(c.update(&b), 0, "nothing changed");
         // a text is a few chains, not a chain for each stroke
-        b.texts.push(pcb_core::SilkText { side: Side::Top, pos: Point::new(2.0, 2.0), height: 1.0, text: "R12".into(), refdes: "R12".into(), rot: 0 });
+        b.texts.push(pcb_core::SilkText { side: Side::Top, pos: Point::new(2.0, 2.0), height: 1.0, text: "R12".into(), refdes: "R12".into(), rot: 0, art: None, invert: false, copper: false });
         assert_eq!(c.update(&b), 1, "a new text is a change, of one part only");
         let strokes: usize = b.texts[0].strokes().len();
         let n = c.of_parts().count();

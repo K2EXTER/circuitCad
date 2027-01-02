@@ -3,6 +3,7 @@
 //! preset): a smaller value is refused with the reason, so a board never asks for silk the fab cannot make.
 
 use crate::model::*;
+use crate::silkart::{check_art, sync_copper_texts, MAX_ART_HEIGHT};
 
 /// The biggest silk text (mm, the height of the letters): bigger is allowed by the fabs, but is never what was meant.
 pub const MAX_TEXT_HEIGHT: f64 = 10.0;
@@ -51,11 +52,31 @@ pub fn check_width(board: &Board, w: f64) -> Result<(), String> {
     Ok(())
 }
 
+/// A height for a code or a picture: no cell finer than the fab prints, and not beyond [`MAX_ART_HEIGHT`].
+pub fn check_art_height(board: &Board, text: &str, art: &Art, h: f64) -> Result<(), String> {
+    let min = crate::silkart::min_height(text, art, board.rules.min_silk_width);
+    if !h.is_finite() || h + 1e-9 < min {
+        return Err(format!("高さ {h:.1} mm では、マスが発注先の印刷できる細さ ({:.2} mm) より細かくなります。{min:.1} mm 以上にしてください", board.rules.min_silk_width));
+    }
+    if h > MAX_ART_HEIGHT + 1e-9 {
+        return Err(format!("高さ {h:.0} mm は大きすぎます ({MAX_ART_HEIGHT} mm まで)"));
+    }
+    Ok(())
+}
+
+/// Put a code or a picture on the silk, `height` mm high with its clear ring; returns its index in `Board::texts`.
+pub fn add_art(board: &mut Board, text: &str, art: Art, pos: Point, height: f64, side: Side) -> Result<usize, String> {
+    check_art(text, &art)?;
+    check_art_height(board, text, &art, height)?;
+    board.texts.push(SilkText { side: side.outer(), pos, height, text: text.trim().to_string(), refdes: String::new(), rot: 0, art: Some(art), invert: false, copper: false });
+    Ok(board.texts.len() - 1)
+}
+
 /// Put a free text on the silk; returns its index in `Board::texts`.
 pub fn add_text(board: &mut Board, text: &str, pos: Point, height: f64, rot: u8, side: Side) -> Result<usize, String> {
     check_text(text)?;
     check_height(board, height)?;
-    board.texts.push(SilkText { side: side.outer(), pos, height, text: text.trim().to_string(), refdes: String::new(), rot: rot % 4 });
+    board.texts.push(SilkText { side: side.outer(), pos, height, text: text.trim().to_string(), refdes: String::new(), rot: rot % 4, art: None, invert: false, copper: false });
     Ok(board.texts.len() - 1)
 }
 
@@ -67,6 +88,9 @@ pub struct TextChange {
     pub rot: Option<u8>,
     pub side: Option<Side>,
     pub pos: Option<Point>,
+    pub invert: Option<bool>,
+    /// Letters in bare copper instead of silk.
+    pub copper: Option<bool>,
 }
 
 /// Change a free text (see `is_free_text`); nothing changes when a value is refused.
@@ -74,11 +98,29 @@ pub fn set_text(board: &mut Board, i: usize, c: &TextChange) -> Result<(), Strin
     if !is_free_text(board, i) {
         return Err(format!("{i} 番の文字は自由な文字ではありません (部品番号は、部品の文字の設定で変えます)"));
     }
-    if let Some(t) = &c.text {
-        check_text(t)?;
+    let now = &board.texts[i];
+    match &now.art {
+        Some(art) => {
+            let text = c.text.as_deref().unwrap_or(&now.text);
+            check_art(text, art)?;
+            if c.copper == Some(true) {
+                return Err("銅箔にできるのは文字だけです (QR コード・バーコード・画像はシルクに印刷します)".into());
+            }
+            if c.height.is_some() || c.text.is_some() {
+                check_art_height(board, text, art, c.height.unwrap_or(now.height))?;
+            }
+        }
+        None => {
+            if let Some(t) = &c.text {
+                check_text(t)?;
+            }
+            if let Some(h) = c.height {
+                check_height(board, h)?;
+            }
+        }
     }
-    if let Some(h) = c.height {
-        check_height(board, h)?;
+    if c.copper == Some(true) && now.refdes.contains('#') {
+        return Err("ピン名の文字は、シルクだけです".into());
     }
     let t = &mut board.texts[i];
     if let Some(s) = &c.text {
@@ -96,6 +138,9 @@ pub fn set_text(board: &mut Board, i: usize, c: &TextChange) -> Result<(), Strin
     if let Some(p) = c.pos {
         t.pos = p;
     }
+    t.invert = c.invert.unwrap_or(t.invert);
+    t.copper = c.copper.unwrap_or(t.copper);
+    sync_copper_texts(board);
     Ok(())
 }
 
@@ -105,6 +150,7 @@ pub fn remove_text(board: &mut Board, i: usize) -> Result<(), String> {
         return Err(format!("{i} 番の文字は自由な文字ではありません (部品番号は消さずに、隠す設定にします)"));
     }
     board.texts.remove(i);
+    sync_copper_texts(board);
     Ok(())
 }
 

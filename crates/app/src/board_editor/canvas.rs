@@ -8,6 +8,8 @@ impl BoardEditor {
         if !ui.input(|i| i.pointer.any_down()) {
             self.drag_edit = false;
         }
+        // (the pads of letters in copper follow the texts, whatever moved or changed them)
+        pcb_core::silkart::sync_copper_texts(&mut self.board);
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         let rect = resp.rect;
         painter.rect_filled(rect, 0.0, BG);

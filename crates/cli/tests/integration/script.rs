@@ -3696,6 +3696,21 @@ fn a_part_that_is_not_fitted_is_left_out_everywhere_but_on_the_copper() {
     assert!(!ok && a.last().unwrap()["error"].as_str().unwrap().contains("R9"));
 }
 
+/// A column of the person's own: reaches the board's shopping list, only on the parts that have it, and splits the line of equal parts;
+/// a name the lists already have is refused.
+#[test]
+fn an_own_field_reaches_the_lists_of_the_board() {
+    let build = "new\nadd R 1k as=R1\nadd R 1k as=R2\nadd R 1k as=R3\nnet A R1.1 R2.1 R3.1\nnet GND R1.2 R2.2 R3.2\n";
+    let (a, ok) = run(&format!("{build}field R1,R2 棚=A3 \"備考=手はんだ, あとで\"\nboard import\nboard shopping\nfield R2 棚= 備考=\nfield remove 棚\n"));
+    assert!(ok, "{a:?}");
+    let lines = a[a.len() - 3]["lines"].as_array().unwrap().clone();
+    assert_eq!(lines.iter().map(|l| (l["refdes"].clone(), l["fields"]["棚"].as_str())).collect::<Vec<_>>(), [(serde_json::json!(["R1", "R2"]), Some("A3")), (serde_json::json!(["R3"]), None)]);
+    let last = a.last().unwrap();
+    assert_eq!((last["names"].clone(), last["parts"].clone()), (serde_json::json!(["備考"]), serde_json::json!([{"ref": "R1", "fields": {"備考": "手はんだ, あとで"}}])));
+    let (a, ok) = run("new\nadd R 1k as=R1\nfield R1 MPN=X\n");
+    assert!(!ok && a.last().unwrap()["error"].as_str().unwrap().contains("MPN"));
+}
+
 /// A finding that may stay leaves the lists and counts of both checks, with its reason, and comes back on `clear`.
 #[test]
 fn an_accepted_finding_leaves_the_checks_until_it_is_taken_back() {
@@ -3707,4 +3722,21 @@ fn an_accepted_finding_leaves_the_checks_until_it_is_taken_back() {
     assert!(a[8]["list"].as_array().unwrap().iter().any(|c| c["title"].as_str().unwrap().contains("承知した指摘が 1 件")), "{}", a[8]);
     let (a, ok) = run("new\nboard new 20 20\nboard accept ビア\n");
     assert!(!ok && a.last().unwrap()["error"].as_str().unwrap().contains("reason"));
+}
+
+#[test]
+fn a_panel_and_a_code_reach_the_files_of_the_board() {
+    let dir = std::env::temp_dir().join(format!("ccad_panel_{}", std::process::id()));
+    let d = dir.display().to_string().replace('\\', "/");
+    let (a, ok) = run(&format!("board new 40 35\nboard text add \"https://example.com\" 15 17 kind=qr\nboard text add \"V1\" 32 5 size=2 copper=1\nboard text list\nboard panel cols=2 rows=2 cut=bites rails=xy\nboard fab \"{d}\"\nboard panel cut=vcut\nboard panel off\n"));
+    let made: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|f| f.unwrap().file_name().to_string_lossy().into_owned()).collect();
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(ok, "{a:?}");
+    let texts = a[3]["texts"].as_array().unwrap();
+    assert_eq!((texts[0]["kind"].as_str(), texts[1]["copper"].as_bool()), (Some("qr"), Some(true)));
+    assert_eq!((a[4]["boards"].as_u64(), a[4]["bites"].as_u64(), a[4]["width"].as_f64()), (Some(4), Some(160), Some(96.0)));
+    assert!(made.iter().any(|f| f.ends_with("_panel_gerber.zip")) && made.iter().any(|f| f.ends_with("_panel.GKO")), "{made:?}");
+    assert_eq!((a[6]["grooves"].as_u64(), a[7]["panel"].is_null()), (Some(6), true));
+    let (a, ok) = run("board new 40 35\nboard panel cut=saw\n");
+    assert!(!ok && a.last().unwrap()["error"].as_str().unwrap().contains("vcut"));
 }

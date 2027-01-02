@@ -13,7 +13,7 @@ impl BoardEditor {
                 return Some(Item::Via(i));
             }
         }
-        for (i, pd) in self.board.pads.iter().enumerate().filter(|(_, pd)| (pd.drill.is_some() || self.side_visible(pd.side)) && (self.vis.parts || pd.refdes.is_empty())) {
+        for (i, pd) in self.board.pads.iter().enumerate().filter(|(_, pd)| (pd.drill.is_some() || self.side_visible(pd.side)) && !pcb_core::silkart::is_copper_text(pd) && (self.vis.parts || pd.refdes.is_empty())) {
             if pd.covers(p, tol) {
                 if !pd.refdes.is_empty()
                     && let Some(k) = self.board.parts.iter().position(|b| b.refdes == pd.refdes) {
@@ -153,7 +153,7 @@ impl BoardEditor {
                 out.push(Item::Part(i));
             }
         }
-        for (i, pd) in self.board.pads.iter().enumerate().filter(|(_, p)| p.refdes.is_empty() && (p.drill.is_some() || self.side_visible(p.side))) {
+        for (i, pd) in self.board.pads.iter().enumerate().filter(|(_, p)| p.refdes.is_empty() && !pcb_core::silkart::is_copper_text(p) && (p.drill.is_some() || self.side_visible(p.side))) {
             if pad_hit(pd) {
                 out.push(Item::Pad(i));
             }

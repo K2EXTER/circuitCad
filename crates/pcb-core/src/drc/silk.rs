@@ -25,7 +25,22 @@ pub fn silk_checks(board: &Board) -> Vec<Violation> {
             }
         }
     }
-    for t in &board.texts {
+    for t in board.texts.iter().filter(|t| t.art.is_some()) {
+        let need = crate::silkart::min_height(&t.text, t.art.as_ref().unwrap(), board.rules.min_silk_width);
+        if t.height + 1e-9 < need {
+            out.push(v(format!("シルクの「{}」の高さ {:.2}mm では、マスが発注先の印刷できる細さより細かくなります。{:.1}mm 以上にしましょう", t.text, t.height, need), t.pos));
+        }
+        let ink = t.ink(board.rules.min_silk_width);
+        let covered = board.pads.iter().filter(|p| p.drill.is_some() || p.side == t.side).find(|p| {
+            let (lo, hi) = p.bounds();
+            ink.iter().any(|[a, b]| t.pos.x + a.x < hi.x && t.pos.x + b.x > lo.x && t.pos.y + a.y < hi.y && t.pos.y + b.y > lo.y)
+        });
+        if let Some(p) = covered {
+            let name = if p.refdes.is_empty() { "穴やパッド".to_string() } else { format!("{} のパッド", p.refdes) };
+            out.push(v(format!("シルクの「{}」が {name}に重なっています。パッドの上のシルクは製造時に削られ、コードは読めなくなることがあります。空いた所へ動かしましょう", t.text), p.pos));
+        }
+    }
+    for t in board.texts.iter().filter(|t| t.art.is_none()) {
         if t.height + 1e-9 < board.rules.min_silk_text {
             out.push(v(format!("シルクの文字「{}」の高さ {:.2}mm が小さすぎて読めません (発注先の目安は {:.1}mm 以上)", t.text, t.height, board.rules.min_silk_text), t.pos));
         }
@@ -108,6 +123,10 @@ pub fn mask_dam_checks(board: &Board) -> Vec<Violation> {
     for (i, a) in board.pads.iter().enumerate() {
         for b in &board.pads[i + 1..] {
             if !a.net.is_empty() && a.net == b.net {
+                continue;
+            }
+            // the strokes of letters in copper: nothing is soldered there
+            if crate::silkart::is_copper_text(a) && crate::silkart::is_copper_text(b) {
                 continue;
             }
             // two pads of the same part and pin (a pad split in pieces) are one opening

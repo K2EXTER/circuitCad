@@ -311,7 +311,7 @@ fn hiding_the_parts_hides_their_pads_and_designators_but_not_loose_copper() {
     pad.pin = "1".into();
     e.board.pads.push(pad);
     e.board.pads.push(Pad::new(p(20.0, 10.0), PadShape::Rect { w: 1.0, h: 1.0 }, None, Side::Top)); // a loose pad
-    e.board.texts.push(pcb_core::SilkText { side: Side::Top, pos: p(10.0, 12.0), height: 1.0, text: "R1".into(), refdes: "R1".into(), rot: 0 });
+    e.board.texts.push(pcb_core::SilkText { side: Side::Top, pos: p(10.0, 12.0), height: 1.0, text: "R1".into(), refdes: "R1".into(), rot: 0, art: None, invert: false, copper: false });
     assert_eq!(e.hit_test(p(10.0, 10.0)), Some(Item::Part(0)));
     assert!(e.item_shown(Item::Part(0)) && e.item_shown(Item::Label(0)));
     e.vis.parts = false;
@@ -3658,6 +3658,40 @@ fn the_text_tool_puts_a_free_text_that_is_picked_moved_turned_and_deleted() {
     assert!(e.board.texts.is_empty());
     e.undo();
     assert_eq!(e.board.texts.len(), 1);
+}
+
+#[test]
+fn a_code_is_put_like_a_text_and_letters_in_copper_are_picked_as_one_text() {
+    use pcb_core::model::Art;
+    let mut e = BoardEditor::default();
+    e.tool = Tool::Text;
+    e.text_kind = 1;
+    e.click(p(20.0, 20.0));
+    assert_eq!((e.selected, e.board.texts[0].art.clone()), (Some(Item::Text(0)), Some(Art::Qr)));
+    e.tool = Tool::Select;
+    e.selected = None;
+    // anywhere on it, not only at its middle
+    assert_eq!(e.hit_test(p(25.0, 15.0)), Some(Item::Text(0)));
+    let mut cache = ribbon::SilkCache::new(&e.board);
+    let (n, strokes) = (cache.ink.len(), cache.plain.len());
+    assert!(n > 100);
+    e.board.texts[0].invert = true;
+    cache.update(&e.board);
+    assert_ne!(cache.ink.len(), n);
+    // the letters turn into pads that nobody picks one by one
+    e.tool = Tool::Text;
+    e.text_kind = 0;
+    e.click(p(40.0, 5.0));
+    pcb_core::silkedit::set_text(&mut e.board, 1, &pcb_core::silkedit::TextChange { copper: Some(true), ..Default::default() }).unwrap();
+    assert!(!e.board.pads.is_empty());
+    e.tool = Tool::Select;
+    let on = e.board.pads[0].pos;
+    assert_eq!(e.hit_test(on), Some(Item::Text(1)));
+    cache.update(&e.board);
+    assert_eq!(cache.plain.len(), strokes, "letters in copper are not silk");
+    e.delete(Item::Text(1));
+    pcb_core::silkart::sync_copper_texts(&mut e.board);
+    assert!(e.board.pads.is_empty());
 }
 
 #[test]

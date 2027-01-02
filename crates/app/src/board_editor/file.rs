@@ -168,6 +168,14 @@ impl BoardEditor {
         }
         let zip = export::zip_bytes(&self.board).map_err(|e| e.to_string())?;
         std::fs::write(dir.join(format!("{}_gerber.zip", self.board.name)), zip).map_err(|e| e.to_string())?;
+        if let Some(panel) = export::panel_package(&self.board) {
+            let (files, zip_name, zip) = panel?;
+            for (name, data) in files {
+                std::fs::write(dir.join(&name), data).map_err(|e| e.to_string())?;
+                n += 1;
+            }
+            std::fs::write(dir.join(zip_name), zip).map_err(|e| e.to_string())?;
+        }
         Ok(n)
     }
 

@@ -524,6 +524,33 @@ impl Session {
         Ok(obj(json!({"parts": list})))
     }
 
+    /// `field REF[,REF] NAME=TEXT ...` / `field REF NAME=` / `field` / `field remove NAME`: the person's own columns of the bill of materials.
+    pub fn field(&mut self, args: &[String]) -> Res {
+        let usage = "field REF[,REF ...] NAME=TEXT ...   (`field R1 NAME=` empties it, `field remove NAME` takes the column off every part, `field` lists them)";
+        match args.split_first() {
+            None => {}
+            Some((w, rest)) if w == "remove" => {
+                let name = rest.first().ok_or(usage)?;
+                if !self.sch.field_names().contains(name) {
+                    return Err(format!("no field {name}; there are: {}", self.sch.field_names().into_iter().collect::<Vec<_>>().join(", ")));
+                }
+                self.sch.remove_field(name);
+            }
+            Some((names, rest)) => {
+                let at = self.placements(names)?;
+                let set = rest.iter().map(|a| a.split_once('=').ok_or(usage.to_string()).and_then(|(k, v)| Ok((sch_core::check_field_name(k)?, v.trim().to_string())))).collect::<Result<Vec<_>, String>>()?;
+                for (k, v) in &set {
+                    for &i in &at {
+                        let f = &mut self.sch.components[i].fields;
+                        if v.is_empty() { f.remove(k); } else { f.insert(k.clone(), v.clone()); }
+                    }
+                }
+            }
+        }
+        let list: Vec<Value> = self.sch.flat().components.iter().filter(|c| !c.filled_fields().is_empty()).map(|c| json!({"ref": c.refdes, "fields": c.filled_fields()})).collect();
+        Ok(obj(json!({"names": self.sch.field_names(), "parts": list})))
+    }
+
     /// `contact REF [at=1m] [release=6m] [bounces=4] [span=1m]` / `contact REF off`: how a switch's contact moves in a transient run
     /// (`sch_core::contact`). Without keys it shows (or starts from the default of) the motion.
     pub fn contact(&mut self, args: &[String]) -> Res {
@@ -1048,6 +1075,9 @@ thermal link=Q1:RS1:150[,A:B:K/W...]   (a heat resistance between two parts thro
                 }
                 if !c.mpn.is_empty() || !c.maker.is_empty() {
                     part["mpn"] = json!({"maker": c.maker, "number": c.mpn});
+                }
+                if !c.filled_fields().is_empty() {
+                    part["fields"] = json!(c.filled_fields());
                 }
                 part
             })

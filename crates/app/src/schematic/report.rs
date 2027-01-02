@@ -225,6 +225,7 @@ impl SchEditor {
         let rows = sch_core::system::system_bom(&[("", &self.sch)], &[1]);
         let shops = rows.iter().any(|r| !r.shops.is_empty());
         let mpn = rows.iter().any(|r| !r.maker.is_empty() || !r.mpn.is_empty());
+        let own = sch_core::system::own_columns(&rows);
         let cells: Vec<Vec<String>> = rows
             .iter()
             .map(|r| {
@@ -233,6 +234,7 @@ impl SchEditor {
                 if mpn {
                     v.push(escape(format!("{} {}", r.maker, r.mpn).trim()));
                 }
+                v.extend(own.iter().map(|n| escape(r.fields.get(n).map_or("", String::as_str))));
                 if shops {
                     v.push(escape(&r.shops.iter().map(|(s, n)| format!("{s}: {n}")).collect::<Vec<_>>().join(", ")));
                 }
@@ -243,6 +245,7 @@ impl SchEditor {
         if mpn {
             head.push(i18n::tr("メーカー型番"));
         }
+        head.extend(own.iter().map(String::as_str));
         if shops {
             head.push(i18n::tr("店の型番"));
         }

@@ -33,9 +33,23 @@ pub fn fab_files(board: &Board) -> Vec<(String, String)> {
 }
 
 pub fn zip_bytes(board: &Board) -> zip::result::ZipResult<Vec<u8>> {
+    zip_files(fab_files(board))
+}
+
+/// The files of the board's panel (`Board::panel`) and their zip's name and bytes; `None` when it has none.
+#[allow(clippy::type_complexity)]
+pub fn panel_package(board: &Board) -> Option<Result<(Vec<(String, String)>, String, Vec<u8>), String>> {
+    let spec = board.panel.as_ref()?;
+    Some(crate::panel::files(board, spec).and_then(|files| {
+        let zip = zip_files(files.clone()).map_err(|e| e.to_string())?;
+        Ok((files, format!("{}_panel_gerber.zip", board.name), zip))
+    }))
+}
+
+pub fn zip_files(files: Vec<(String, String)>) -> zip::result::ZipResult<Vec<u8>> {
     let mut zw = zip::ZipWriter::new(Cursor::new(Vec::new()));
     let opts = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
-    for (name, data) in fab_files(board) {
+    for (name, data) in files {
         zw.start_file(name, opts)?;
         zw.write_all(data.as_bytes())?;
     }

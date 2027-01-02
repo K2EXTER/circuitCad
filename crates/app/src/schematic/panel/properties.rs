@@ -14,10 +14,12 @@ impl SchEditor {
         let mut place_companions: Option<usize> = None;
         // a part of several units (Q6): what this placement was before the panel, to carry an edit to its other units
         let before = match self.selected {
-            Some(Sel::Comp(i)) => self.sch.components.get(i).filter(|c| c.unit().1 > 1).map(|c| (i, c.refdes.clone(), c.value.clone(), c.footprint.clone(), (c.dnp, c.maker.clone(), c.mpn.clone()))),
+            Some(Sel::Comp(i)) => self.sch.components.get(i).filter(|c| c.unit().1 > 1).map(|c| (i, c.refdes.clone(), c.value.clone(), c.footprint.clone(), (c.dnp, c.maker.clone(), c.mpn.clone(), c.fields.clone()))),
             _ => None,
         };
         let mut next_unit: Option<usize> = None;
+        let mut drop_field: Option<String> = None;
+        let field_names = self.sch.field_names();
         if let Some(Sel::Comp(i)) = self.selected
             && i < self.sch.components.len() {
                 let fresh = self.dc.as_ref().is_some_and(|d| d.signature == self.signature());
@@ -394,8 +396,15 @@ impl SchEditor {
                             }
                         });
                     });
+                    part_group(ui, "fields", "自由な欄", "部品表に、好きな名前の列を足します (棚番号・許容差・代わりの部品・備考など)。1 つの部品に足した欄は、ほかの部品にも出ます。書いた部品が 1 つでもあれば、基板の部品表・購入リスト・設計の報告書に、その名前の列が出ます。シミュレーションには使いません", |ui| {
+                        drop_field = own_fields(ui, i, c, &field_names);
+                    });
                 }
             }
+        if let Some(name) = drop_field {
+            self.sch.remove_field(&name);
+            self.status = i18n::trf!("欄「{name}」を、全部の部品から消しました (Ctrl+Z で戻せます)");
+        }
         if let Some(Sel::Comp(i)) = self.selected
             && i < self.sch.components.len()
         {
@@ -411,7 +420,7 @@ impl SchEditor {
         // an edit of a unit's number, value or footprint: the same in the part's other units
         if let Some((i, refdes, value, footprint, build)) = before
             && let Some(c) = self.sch.components.get(i)
-            && (c.refdes != refdes || c.value != value || c.footprint != footprint || (c.dnp, c.maker.clone(), c.mpn.clone()) != build)
+            && (c.refdes != refdes || c.value != value || c.footprint != footprint || (c.dnp, c.maker.clone(), c.mpn.clone(), c.fields.clone()) != build)
         {
             self.sch.sync_units(i, &refdes);
         }
@@ -692,6 +701,47 @@ fn advice_verdict(c: &Component, ratings: Option<&sch_core::PartRatings>, dc: Op
 
 /// A heading inside the selected part's band, with its explanation behind "(?)": the band folds already, so its topics are
 /// headings, not folds (at most two levels, ui-rules.md).
+/// The boxes of the own fields (`Component::fields`) of part `i`: one for every name used in the schematic, and a row that adds a name.
+/// Returns the name to take off every part.
+fn own_fields(ui: &mut egui::Ui, i: usize, c: &mut sch_core::Component, names: &std::collections::BTreeSet<String>) -> Option<String> {
+    let mut gone = None;
+    egui::Grid::new(("own_fields", i)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+        for name in names {
+            ui.label(name);
+            ui.horizontal(|ui| {
+                let mut v = c.fields.get(name).cloned().unwrap_or_default();
+                let wide = (ui.available_width() - 30.0).max(60.0);
+                if ui.add(egui::TextEdit::singleline(&mut v).desired_width(wide)).on_hover_text(i18n::tr("この部品の、この列に書く文字。空なら、部品表のこの部品の行は空欄になります")).changed() {
+                    c.fields.insert(name.clone(), v);
+                }
+                if ui.small_button("×").on_hover_text(i18n::tr("この欄を、全部の部品から消します (ほかの部品に書いた文字も消えます。Ctrl+Z で戻せます)")).clicked() {
+                    gone = Some(name.clone());
+                }
+            });
+            ui.end_row();
+        }
+    });
+    let id = ui.id().with("new_field");
+    let mut new: String = ui.data_mut(|d| d.get_temp(id)).unwrap_or_default();
+    ui.horizontal(|ui| {
+        let resp = ui.add(egui::TextEdit::singleline(&mut new).hint_text(i18n::tr("例: 棚番号")).desired_width(120.0)).on_hover_text(i18n::tr("足す欄の名前。部品表の列の見出しになります"));
+        let enter = resp.lost_focus() && ui.input(|k| k.key_pressed(egui::Key::Enter));
+        if (ui.button(i18n::tr("欄を足す")).on_hover_text(i18n::tr("この名前の欄を足します。ほかの部品の設定にも、同じ欄が出ます")).clicked() || enter)
+            && let Ok(name) = sch_core::check_field_name(&new)
+        {
+            c.fields.entry(name).or_default();
+            new.clear();
+        }
+    });
+    if !new.trim().is_empty()
+        && let Err(e) = sch_core::check_field_name(&new)
+    {
+        ui.colored_label(crate::theme::error(), i18n::tr_dyn(&e));
+    }
+    ui.data_mut(|d| d.insert_temp(id, new));
+    gone
+}
+
 /// A headed group of the picked part's settings, marked `group#name` for the style sheet. Folded by the sheet (`collapsible`), the
 /// band carries the title and the heading is left out.
 #[track_caller]

@@ -34,22 +34,24 @@ pub fn import_shops(board: &mut Board, shops: &[(String, std::collections::BTree
         .collect();
 }
 
+/// What the schematic says for buying a part: (reference designator, maker, maker's number, own fields).
+pub type Bought = (String, String, String, std::collections::BTreeMap<String, String>);
 type Build = (Vec<String>, std::collections::BTreeMap<String, MakerPart>);
 
-fn build_of(board: &Board, unfitted: &[String], mpn: &[(String, String, String)]) -> Build {
+fn build_of(board: &Board, unfitted: &[String], mpn: &[Bought]) -> Build {
     let here = |r: &String| board.parts.iter().any(|p| &p.refdes == r);
     let unfitted = unfitted.iter().filter(|r| here(r)).cloned().collect::<std::collections::BTreeSet<_>>().into_iter().collect();
-    let mpn = mpn.iter().filter(|(r, ..)| here(r)).map(|(r, maker, number)| (r.clone(), MakerPart { maker: maker.clone(), number: number.clone() })).collect();
+    let mpn = mpn.iter().filter(|(r, ..)| here(r)).map(|(r, maker, number, fields)| (r.clone(), MakerPart { maker: maker.clone(), number: number.clone(), fields: fields.clone() })).collect();
     (unfitted, mpn)
 }
 
 /// Take from the schematic which parts are not fitted, and the makers' part numbers (reference designator, maker, number).
-pub fn import_build(board: &mut Board, unfitted: &[String], mpn: &[(String, String, String)]) {
+pub fn import_build(board: &mut Board, unfitted: &[String], mpn: &[Bought]) {
     (board.unfitted, board.part_mpn) = build_of(board, unfitted, mpn);
 }
 
 /// The parts `import_build` would change: fitted or not, or another maker's number.
-pub fn build_changes(board: &Board, unfitted: &[String], mpn: &[(String, String, String)]) -> Vec<String> {
+pub fn build_changes(board: &Board, unfitted: &[String], mpn: &[Bought]) -> Vec<String> {
     let (left, numbers) = build_of(board, unfitted, mpn);
     board.parts.iter().map(|p| &p.refdes).filter(|r| left.contains(r) != board.is_unfitted(r) || numbers.get(*r) != board.part_mpn.get(*r)).cloned().collect()
 }

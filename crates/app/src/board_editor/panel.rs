@@ -592,6 +592,22 @@ impl BoardEditor {
                 ui.small(i18n::tr("クリックで始点、続けてクリックで線を引きます。右クリックか Esc で終わります"));
             }
             Tool::Text => {
+                let bar = crate::widgets::segment_bar(ui, &[("文字", None), ("QR", None), ("バーコード", None), ("画像", None)], Some(self.text_kind));
+                let tips = [
+                    "英数字の文字 (基板名・版数・注意書き)。置いたあと、シルクの代わりに、むき出しの銅で作ることもできます",
+                    "URL や版の番号を QR コードで印刷します。白いシルクを地にして、暗いマスを抜くので、そのままスマートフォンで読めます",
+                    "英数字を CODE128 のバーコードで印刷します。版やシリアル番号を、バーコードリーダーで読むとき",
+                    "PNG の画像 (ロゴなど) を印刷します。暗い所を印刷し、明るい所と透明な所は印刷しません。クリックするとファイルを選びます",
+                ];
+                for (i, (b, tip)) in bar.iter().zip(tips).enumerate() {
+                    if b.clone().on_hover_text(i18n::tr_dyn(tip)).clicked() {
+                        self.text_kind = i;
+                    }
+                }
+                if self.text_kind > 0 {
+                    ui.small(i18n::tr("クリックした所に置きます。置いたものは選ばれるので、下で中身と大きさを変えます"));
+                    return;
+                }
                 let min = self.board.rules.min_silk_text;
                 ui.add(egui::DragValue::new(&mut self.text_height).speed(0.05).range(min.max(0.3)..=20.0).prefix(i18n::tr("文字の高さ ")).suffix(" mm"))
                     .on_hover_text(i18n::trf!("これから置く文字の高さ。発注先が読める大きさに印刷できる {min:.2} mm より小さくはできません。置いた文字は、選ぶと内容・大きさ・向きを変えられます"));
@@ -962,15 +978,30 @@ impl BoardEditor {
             }
             Item::Text(i) if i < self.board.texts.len() => {
                 let pin = self.board.texts[i].refdes.contains('#');
-                ui.label(if pin { i18n::tr("シルクの文字 (ピン名)") } else { i18n::tr("シルクの文字") });
+                use pcb_core::model::Art;
+                let art = self.board.texts[i].art.clone();
+                ui.label(match (&art, pin) {
+                    (Some(Art::Qr), _) => i18n::tr("QR コード"),
+                    (Some(Art::Barcode), _) => i18n::tr("バーコード (CODE128)"),
+                    (Some(Art::Picture { .. }), _) => i18n::tr("画像"),
+                    (None, true) => i18n::tr("シルクの文字 (ピン名)"),
+                    (None, false) if self.board.texts[i].copper => i18n::tr("銅箔の文字"),
+                    (None, false) => i18n::tr("シルクの文字"),
+                });
                 // what is typed stays in the box while the font cannot print it; the board gets only a text it prints
                 if self.text_edit.as_ref().is_none_or(|e| e.0 != i) {
                     self.text_edit = Some((i, self.board.texts[i].text.clone(), None));
                 }
                 let (_, mut buf, mut err) = self.text_edit.clone().unwrap();
+                let tip = match &art {
+                    Some(Art::Qr) => i18n::tr("QR コードにする文字。URL・版の番号など、213 バイト (英数字で 213 文字、日本語で約 70 文字) まで。長いほどマスが細かくなります"),
+                    Some(Art::Barcode) => i18n::tr("バーコードにする文字。英数字と記号で 40 文字まで (偶数個の数字だけなら、半分の長さになります)"),
+                    Some(Art::Picture { .. }) => i18n::tr("画像の名前 (印刷はされません。一覧や点検の指摘に使います)"),
+                    None => i18n::tr("印刷する文字。英字 (小文字は大文字で印刷)・数字・空白と、. , - + / : # % ( ) などの記号が使えます。日本語は印刷できません"),
+                };
                 let resp = ui
                     .add(egui::TextEdit::singleline(&mut buf).desired_width(160.0).hint_text(i18n::tr("例: MY BOARD V1.0")))
-                    .on_hover_text(i18n::tr("印刷する文字。英字 (小文字は大文字で印刷)・数字・空白と、. , - + / : # % ( ) などの記号が使えます。日本語は印刷できません"));
+                    .on_hover_text(tip);
                 if resp.gained_focus() {
                     self.checkpoint();
                 }
@@ -982,16 +1013,51 @@ impl BoardEditor {
                     ui.colored_label(crate::theme::error(), e);
                 }
                 self.text_edit = Some((i, buf, err));
-                let min = self.board.rules.min_silk_text;
+                let (min, max, name) = match &art {
+                    Some(a) => (pcb_core::silkart::min_height(&self.board.texts[i].text, a, self.board.rules.min_silk_width), pcb_core::silkart::MAX_ART_HEIGHT, i18n::tr("高さ ")),
+                    None => (self.board.rules.min_silk_text, pcb_core::silkedit::MAX_TEXT_HEIGHT, i18n::tr("文字の高さ ")),
+                };
                 let mut h = self.board.texts[i].height;
                 let resp = ui
-                    .add(egui::DragValue::new(&mut h).speed(0.05).range(min..=pcb_core::silkedit::MAX_TEXT_HEIGHT).prefix(i18n::tr("文字の高さ ")).suffix(" mm"))
+                    .add(egui::DragValue::new(&mut h).speed(0.05).range(min..=max).prefix(name).suffix(" mm"))
                     .on_hover_text(i18n::trf!("文字の高さ。発注先が読めるように印刷できる {min:.2} mm より小さくはできません (下限は、発注の窓で選ぶ発注先で変わります)"));
                 if resp.drag_started() || resp.gained_focus() {
                     self.checkpoint();
                 }
                 if resp.changed() {
                     let c = pcb_core::silkedit::TextChange { height: Some(h), ..Default::default() };
+                    if let Err(e) = pcb_core::silkedit::set_text(&mut self.board, i, &c) {
+                        self.status = e;
+                    }
+                }
+                // what a phone has to make out
+                if let Some(cell) = self.board.texts[i].code_cell() {
+                    let (w, h) = self.board.texts[i].size();
+                    let text = i18n::trf!("{w:.1} × {h:.1} mm、いちばん細いマス {cell:.2} mm");
+                    let tip = i18n::tr("まわりの余白も含めた大きさです。マスが 0.4 mm より細かいと、シルクのにじみで読み取りにくくなります (目安)。高さを大きくするか、中の文字を短くします。届いた基板で読めるかは、シルクの仕上がり次第です");
+                    if cell < 0.4 {
+                        ui.colored_label(crate::theme::warn(), text).on_hover_text(tip);
+                    } else {
+                        ui.small(text).on_hover_text(tip);
+                    }
+                }
+                let change = if art.is_some() {
+                    let mut on = self.board.texts[i].invert;
+                    ui.checkbox(&mut on, i18n::tr("白黒を逆にする"))
+                        .on_hover_text(i18n::tr("印刷する所と、しない所を入れ替えます。白い基板に黒いシルクの QR コードやバーコードは、これを付けないと読めません"))
+                        .changed()
+                        .then(|| pcb_core::silkedit::TextChange { invert: Some(on), ..Default::default() })
+                } else if !pin {
+                    let mut on = self.board.texts[i].copper;
+                    ui.checkbox(&mut on, i18n::tr("銅箔で作る"))
+                        .on_hover_text(i18n::tr("シルクの代わりに、むき出しの銅 (仕上げで金色か銀色) で文字を作ります。上のレジストは自動であけます。ベタは文字をよけ、ほかの配線と間隔が足りないと DRC に出ます。どのネットにもつながりません"))
+                        .changed()
+                        .then(|| pcb_core::silkedit::TextChange { copper: Some(on), ..Default::default() })
+                } else {
+                    None
+                };
+                if let Some(c) = change {
+                    self.checkpoint();
                     if let Err(e) = pcb_core::silkedit::set_text(&mut self.board, i, &c) {
                         self.status = e;
                     }

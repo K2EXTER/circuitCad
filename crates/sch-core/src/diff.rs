@@ -23,6 +23,8 @@ pub enum What {
     Model,
     /// Left off now (true), or fitted again.
     Unfitted(bool),
+    /// The own fields ("name=text, ...").
+    Fields { from: String, to: String },
     /// The maker or the maker's part number.
     Mpn { from: String, to: String },
     /// Something else of the part: its heat data, whether it is only for the simulation, the shops' numbers.
@@ -77,6 +79,7 @@ impl Change {
             What::Unfitted(true) => format!("{r} を「実装しない」にした"),
             What::Unfitted(false) => format!("{r} を実装することにした"),
             What::Mpn { from, to } => format!("{r} のメーカーの型番 {} → {}", or_none(from), or_none(to)),
+            What::Fields { from, to } => format!("{r} の自由な欄 {} → {}", or_none(from), or_none(to)),
             What::Settings => format!("{r} の設定 (熱・店の番号など) が変わった"),
             What::Moved => format!("{r} を動かした"),
             What::Pin { pin, from, to } => format!("{r} の {pin} ピンのつながり: {from} → {to}"),
@@ -177,12 +180,16 @@ pub fn diff(old: &Schematic, new: &Schematic) -> Vec<Change> {
         if mpn(a) != mpn(b) {
             add(What::Mpn { from: mpn(a), to: mpn(b) });
         }
+        if a.filled_fields() != b.filled_fields() {
+            let show = |c: &Component| c.filled_fields().iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(", ");
+            add(What::Fields { from: show(a), to: show(b) });
+        }
         // the rest: the part as it was, with what is looked at above and its place taken from the newer one
         let mut rest = a.clone();
         (rest.refdes, rest.value, rest.footprint) = (b.refdes.clone(), b.value.clone(), b.footprint.clone());
         (rest.kind, rest.custom, rest.pin_names, rest.sub) = (b.kind, b.custom.clone(), b.pin_names.clone(), b.sub.clone());
         (rest.pos, rest.rot) = (b.pos, b.rot);
-        (rest.dnp, rest.maker, rest.mpn) = (b.dnp, b.maker.clone(), b.mpn.clone());
+        (rest.dnp, rest.maker, rest.mpn, rest.fields) = (b.dnp, b.maker.clone(), b.mpn.clone(), b.fields.clone());
         if serde_json::to_value(&rest).ok() != serde_json::to_value(b).ok() {
             add(What::Settings);
         }

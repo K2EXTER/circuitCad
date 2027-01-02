@@ -38,7 +38,7 @@ impl Session {
                 }
                 {
                 let (need, spare) = (l.qty * boards.max(1), if spare_on { l.spare(boards) } else { 0 });
-                json!({"value": l.value, "footprint": l.footprint, "refdes": l.refdes, "qty": need, "spare": spare, "buy": need + spare, "maker": l.mpn.maker, "mpn": l.mpn.number, "shops": shops})
+                json!({"value": l.value, "footprint": l.footprint, "refdes": l.refdes, "qty": need, "spare": spare, "buy": need + spare, "maker": l.mpn.maker, "mpn": l.mpn.number, "fields": l.mpn.fields, "shops": shops})
             }
             })
             .collect();
@@ -259,6 +259,56 @@ impl Session {
         Ok(obj(json!({"shrink_mm": board.rules.paste_shrink, "cover_percent": board.rules.paste_cover, "thick_mm": board.rules.stencil_thickness, "no_paste": board.no_paste, "unfitted": board.unfitted, "openings": {"top": count(pcb_core::Side::Top), "bottom": count(pcb_core::Side::Bottom)}, "too_small": small})))
     }
 
+    /// `board panel [cols=] [rows=] [cut=vcut|bites] [gap=] [rails=none|x|y|xy] [rail=] [fiducials=] [tooling=]`: several boards in one
+    /// sheet for the order; `board fab` then writes the panel's files too. Without words the panel as it is; `off` takes it away.
+    pub(super) fn board_panel(&mut self, rest: &[String]) -> Res {
+        use super::silk::{flag, num_of};
+        use pcb_core::panel::{self, Cut};
+        let usage = "board panel [cols=2] [rows=2] [cut=vcut|bites] [gap=2] [rails=none|x|y|xy] [rail=5] [fiducials=1] [tooling=2] | board panel off";
+        let (pos, kv) = options(rest);
+        let board = self.board_mut()?;
+        match pos.first().map(String::as_str) {
+            Some("off") => {
+                board.panel = None;
+                return Ok(obj(json!({"panel": null})));
+            }
+            Some(w) => return Err(format!("{w}?   {usage}")),
+            None if kv.is_empty() && board.panel.is_none() => return Ok(obj(json!({"panel": null, "usage": usage}))),
+            None => {}
+        }
+        let mut s = board.panel.clone().unwrap_or_default();
+        for (k, v) in &kv {
+            let v = v.as_str();
+            let count = || v.parse::<usize>().map_err(|_| format!("{k}={v}: a whole number is needed"));
+            let mm = || num_of(Some(v)).map(|x| x.unwrap_or_default());
+            match k.as_str() {
+                "cols" => s.cols = count()?,
+                "rows" => s.rows = count()?,
+                "cut" => s.cut = match v {
+                    "vcut" => Cut::VCut,
+                    "bites" => Cut::Bites,
+                    _ => return Err(format!("cut={v}: vcut / bites")),
+                },
+                "gap" => s.gap = mm()?,
+                "rail" => s.rail = mm()?,
+                "tooling" => s.tooling = mm()?,
+                "fiducials" => s.fiducials = flag(Some(v))?.unwrap_or(true),
+                "rails" => (s.rails_x, s.rails_y) = match v {
+                    "none" => (false, false),
+                    "x" => (true, false),
+                    "y" => (false, true),
+                    "xy" => (true, true),
+                    _ => return Err(format!("rails={v}: none / x (left and right) / y (bottom and top) / xy")),
+                },
+                _ => return Err(format!("{k}?   {usage}")),
+            }
+        }
+        let p = panel::plan(board, &s)?;
+        let out = json!({"summary": panel::summary(&s, &p), "boards": p.offsets.len(), "width": p.size.0, "height": p.size.1, "grooves": p.grooves.len(), "bites": p.bites.len(), "tooling_holes": p.tooling.len(), "fiducials": p.fiducials.len(), "warnings": p.warnings, "panel": s});
+        board.panel = Some(s);
+        Ok(obj(out))
+    }
+
     pub(super) fn board_fab(&mut self, rest: &[String]) -> Res {
         let dir = std::path::Path::new(rest.first().ok_or("board fab DIR")?);
         let board = self.board_mut()?;
@@ -272,6 +322,13 @@ impl Session {
         let zip_name = format!("{}_gerber.zip", board.name);
         std::fs::write(dir.join(&zip_name), zip).map_err(|e| e.to_string())?;
         files.push(zip_name);
+        if let Some(panel) = pcb_core::export::panel_package(board) {
+            let (texts, zip_name, zip) = panel?;
+            for (name, data) in texts.into_iter().map(|(n, t)| (n, t.into_bytes())).chain([(zip_name, zip)]) {
+                std::fs::write(dir.join(&name), data).map_err(|e| e.to_string())?;
+                files.push(name);
+            }
+        }
         Ok(obj(json!({"dir": dir.display().to_string(), "files": files})))
     }
 }

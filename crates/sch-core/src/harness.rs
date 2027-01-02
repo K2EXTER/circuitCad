@@ -276,7 +276,7 @@ pub fn harness_bom(hs: &[Harness]) -> Vec<BomRow> {
         }
     }
     rows.into_iter()
-        .map(|((part, value), (total, mm))| BomRow {
+        .map(|((part, value), (total, mm))| BomRow { fields: Default::default(),
             part,
             value,
             footprint: String::new(),

@@ -103,7 +103,7 @@ pub struct Line {
     pub refdes: Vec<String>,
     /// Pieces for one board.
     pub qty: usize,
-    /// The maker and the maker's part number (empty when the schematic has none).
+    /// The maker, the maker's part number and the own fields (empty when the schematic has none).
     pub mpn: MakerPart,
     /// One entry per shop of `SHOPS`, in the same order.
     pub sources: Vec<Source>,
@@ -169,8 +169,13 @@ pub fn purchase_csv(board: &Board, boards: usize, spare: bool) -> String {
         out.push_str(&format!(",{0} Part #,{0} Link", s.id));
     }
     let lines = lines(board);
-    let with_mpn = lines.iter().any(|l| l.mpn != MakerPart::default());
-    out.push_str(if with_mpn { ",Manufacturer,MPN\n" } else { "\n" });
+    let with_mpn = lines.iter().any(|l| l.mpn.is_named());
+    let own = crate::assembly::own_columns(lines.iter().map(|l| &l.mpn));
+    if with_mpn {
+        out.push_str(",Manufacturer,MPN");
+    }
+    own.iter().for_each(|n| out.push_str(&format!(",{}", csv(n))));
+    out.push('\n');
     for l in lines {
         let (need, extra) = (l.qty * boards, if spare { l.spare(boards) } else { 0 });
         out.push_str(&format!("{},{},{},{},{},{}", csv(&l.value), csv(&l.footprint), csv(&l.refdes.join(" ")), need, extra, need + extra));
@@ -180,6 +185,7 @@ pub fn purchase_csv(board: &Board, boards: usize, spare: bool) -> String {
         if with_mpn {
             out.push_str(&format!(",{},{}", csv(&l.mpn.maker), csv(&l.mpn.number)));
         }
+        own.iter().for_each(|n| out.push_str(&format!(",{}", csv(l.mpn.fields.get(n).map_or("", String::as_str)))));
         out.push('\n');
     }
     out

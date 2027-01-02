@@ -153,7 +153,7 @@ impl Board {
 
         // designator above the part, centred (plus the offset the user gave it)
         let off = self.label_offsets.get(&part.refdes).copied().unwrap_or_default();
-        let mut label = SilkText { side: part.side, pos: Point::default(), height: label_height, text: part.refdes.clone(), refdes: part.refdes.clone(), rot: label_rot };
+        let mut label = SilkText { side: part.side, pos: Point::default(), height: label_height, text: part.refdes.clone(), refdes: part.refdes.clone(), rot: label_rot, art: None, invert: false, copper: false };
         let half_h = label.size().1 / 2.0;
         label.pos = Point::new((x0 + x1) / 2.0 + off.x, y1 + m + 0.2 + half_h + off.y);
         if !self.hidden_labels.contains(&part.refdes) {

@@ -384,11 +384,34 @@ pub struct SilkText {
     /// Quarter turns, counted the way a part's `rot` is (0 reads left to right).
     #[serde(default)]
     pub rot: u8,
+    /// A code made of the text, or a picture (`silkart`); `None`: letters.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub art: Option<Art>,
+    /// Print what a code or a picture leaves open, and leave the rest open (a code on a board with black silk).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub invert: bool,
+    /// Letters in bare copper instead of silk (`silkart::sync_copper_texts` keeps the pads that draw them).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub copper: bool,
+}
+
+/// What a silk text is besides letters.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Art {
+    Qr,
+    /// Code 128.
+    Barcode,
+    /// Cells from the top left, row by row, as run lengths: the first is not printed, the next is, and so on. (The text is the file's name.)
+    Picture { cols: usize, rows: usize, runs: String },
 }
 
 impl SilkText {
     /// Width and height of the box round the text as it stands (swapped on a quarter turn).
     pub fn size(&self) -> (f64, f64) {
+        if let Some((w, h)) = self.art_size() {
+            return if self.rot % 2 == 1 { (h, w) } else { (w, h) };
+        }
         let w = crate::strokefont::text_width(&self.text, self.height);
         if self.rot % 2 == 1 { (self.height, w) } else { (w, self.height) }
     }
@@ -401,6 +424,9 @@ impl SilkText {
 
     /// The strokes of the text, turned and (on the bottom) mirrored, relative to `pos`.
     pub fn strokes(&self) -> Vec<[Point; 2]> {
+        if self.art.is_some() {
+            return vec![];
+        }
         let rot = |p: Point| crate::parts::rotate(p, self.rot);
         crate::strokefont::text_strokes(&self.text, self.height, self.side == Side::Bottom).into_iter().map(|[a, b]| [rot(a), rot(b)]).collect()
     }
@@ -829,13 +855,21 @@ impl Default for Rules {
     }
 }
 
-/// Who makes a part, and the maker's own number for it.
+/// Who makes a part, the maker's own number for it, and the columns of the person's own in the bill of materials.
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct MakerPart {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub maker: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub number: String,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub fields: std::collections::BTreeMap<String, String>,
+}
+
+impl MakerPart {
+    pub fn is_named(&self) -> bool {
+        !self.maker.is_empty() || !self.number.is_empty()
+    }
 }
 
 /// A polygon of finished copper (see [`Board::pour_cuts`]) and its net.
@@ -971,6 +1005,9 @@ pub struct Board {
     /// Keep-out areas: no tracks / vias / pours / parts inside (`keepout.rs`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub keepouts: Vec<crate::keepout::Keepout>,
+    /// Several boards in one sheet for the order (`panel.rs`); the board here stays one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub panel: Option<crate::panel::PanelSpec>,
     /// The finish's copper polygons (teardrops, fillets, filled notches: `smooth::finished` puts them on the board it makes),
     /// which the pours of other nets keep their clearance from. Not saved: worked out again from the tracks.
     #[serde(skip)]
@@ -1157,6 +1194,7 @@ impl Board {
             part_sheets: Default::default(),
             pin_map: Default::default(),
             label_offsets: Default::default(),
+            panel: None,
             hidden_labels: vec![],
             socketed: vec![],
             dimensions: vec![],

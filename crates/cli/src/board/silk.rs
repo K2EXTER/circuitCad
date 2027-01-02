@@ -25,13 +25,29 @@ fn rot_of(v: Option<&str>) -> Result<Option<u8>, String> {
     .transpose()
 }
 
-fn num_of(v: Option<&str>) -> Result<Option<f64>, String> {
+pub(super) fn num_of(v: Option<&str>) -> Result<Option<f64>, String> {
     v.map(|x| x.trim().parse::<f64>().map_err(|_| format!("{x} is not a number"))).transpose()
+}
+
+pub(super) fn flag(v: Option<&str>) -> Result<Option<bool>, String> {
+    v.map(|v| match v {
+        "1" => Ok(true),
+        "0" => Ok(false),
+        o => Err(format!("{o}: 1 か 0")),
+    })
+    .transpose()
+}
+
+/// A PNG as what the silk prints of it: dark parts are printed, light and see-through ones are not.
+fn read_picture(path: &str) -> Result<pcb_core::model::Art, String> {
+    let img = image::open(path).map_err(|e| format!("{path}: {e} (a PNG file)"))?.to_luma_alpha8();
+    let luma: Vec<u8> = img.pixels().map(|p| 255 - ((255 - p.0[0] as u32) * p.0[1] as u32 / 255) as u8).collect();
+    pcb_core::silkart::picture(img.width() as usize, img.height() as usize, &luma)
 }
 
 impl Session {
     pub(super) fn board_text(&mut self, rest: &[String]) -> Res {
-        // board text add "TEXT" X Y [size=1.0] [rot=0..3] [side=top|bottom] / text set N [text="..."] [size=] [rot=] [side=] [x= y=] /
+        // board text add "TEXT" X Y [size=1.0] [rot=0..3] [side=top|bottom] [kind=qr|barcode|picture] [invert=1] [copper=1] / text set N [text="..."] [size=] [rot=] [side=] [x= y=] /
         // text remove N / text list: free texts on the silk (a board name, a version, a note). The sizes stay within the fab's limits
         // (`board rules`); the font prints letters, digits and some symbols. `list` gives every text with its index (`part` is set for a
         // designator, `pin` for a pin name of `board pinlabels`; those two are not free texts)
@@ -47,9 +63,33 @@ impl Session {
                 let text = words.get(1).ok_or("board text add \"TEXT\" X Y [size=1.0] [rot=0] [side=top]")?;
                 let x = num_of(words.get(2).map(String::as_str))?.ok_or("board text add \"TEXT\" X Y: the place (mm)")?;
                 let y = num_of(words.get(3).map(String::as_str))?.ok_or("board text add \"TEXT\" X Y: the place (mm)")?;
-                let h = size.unwrap_or(1.0f64.max(board.rules.min_silk_text));
-                let i = silkedit::add_text(board, text, Point::new(x, y), h, rot.unwrap_or(0), side.unwrap_or(Side::Top))?;
-                Ok(obj(json!({"index": i, "text": board.texts[i].text, "size": h})))
+                let art = match opt(&kv, "kind") {
+                    None | Some("text") => None,
+                    Some("qr") => Some((pcb_core::model::Art::Qr, 15.0)),
+                    Some("barcode") => Some((pcb_core::model::Art::Barcode, 8.0)),
+                    Some("picture") => Some((read_picture(text)?, 10.0)),
+                    Some(o) => return Err(format!("kind={o}: text / qr / barcode / picture (TEXT is then the PNG file)")),
+                };
+                let (at, side) = (Point::new(x, y), side.unwrap_or(Side::Top));
+                let (i, h) = match art {
+                    None => {
+                        let h = size.unwrap_or(1.0f64.max(board.rules.min_silk_text));
+                        (silkedit::add_text(board, text, at, h, rot.unwrap_or(0), side)?, h)
+                    }
+                    Some((art, usual)) => {
+                        let h = size.unwrap_or(pcb_core::silkart::min_height(text, &art, board.rules.min_silk_width).max(usual));
+                        let i = silkedit::add_art(board, text, art, at, h, side)?;
+                        board.texts[i].rot = rot.unwrap_or(0);
+                        (i, h)
+                    }
+                };
+                let flags = silkedit::TextChange { invert: flag(opt(&kv, "invert"))?, copper: flag(opt(&kv, "copper"))?, ..Default::default() };
+                if let Err(e) = silkedit::set_text(board, i, &flags) {
+                    silkedit::remove_text(board, i)?;
+                    return Err(e);
+                }
+                let (w, tall) = board.texts[i].size();
+                Ok(obj(json!({"index": i, "text": board.texts[i].text, "size": h, "width": w, "height": tall, "cell_mm": board.texts[i].code_cell()})))
             }
             "set" => {
                 let i = index(words.get(1))?;
@@ -60,7 +100,7 @@ impl Session {
                         Some(Point::new(x.unwrap_or(at.x), y.unwrap_or(at.y)))
                     }
                 };
-                let c = silkedit::TextChange { text: opt(&kv, "text").map(str::to_string), height: size, rot, side, pos };
+                let c = silkedit::TextChange { text: opt(&kv, "text").map(str::to_string), height: size, rot, side, pos, invert: flag(opt(&kv, "invert"))?, copper: flag(opt(&kv, "copper"))? };
                 silkedit::set_text(board, i, &c)?;
                 let t = &board.texts[i];
                 Ok(obj(json!({"index": i, "text": t.text, "size": t.height, "rot": t.rot, "x": t.pos.x, "y": t.pos.y})))
@@ -77,6 +117,12 @@ impl Session {
                     .enumerate()
                     .map(|(i, t)| {
                         let mut v = json!({"index": i, "text": t.text, "x": t.pos.x, "y": t.pos.y, "size": t.height, "rot": t.rot, "side": if t.side == Side::Bottom { "bottom" } else { "top" }});
+                        if let Some(a) = &t.art {
+                            v["kind"] = json!(match a { pcb_core::model::Art::Qr => "qr", pcb_core::model::Art::Barcode => "barcode", pcb_core::model::Art::Picture { .. } => "picture" });
+                        }
+                        if t.copper {
+                            v["copper"] = json!(true);
+                        }
                         if let Some(p) = t.refdes.strip_suffix("#pin") {
                             v["pin"] = json!(p);
                         } else if !t.refdes.is_empty() {

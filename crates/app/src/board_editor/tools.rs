@@ -347,6 +347,7 @@ impl BoardEditor {
                 }
             },
             Tool::Measure => self.measure_click(p),
+            Tool::Text if self.text_kind > 0 => self.put_art(p),
             Tool::Text => {
                 self.checkpoint();
                 let height = self.text_height.max(self.board.rules.min_silk_text);
@@ -417,4 +418,46 @@ impl BoardEditor {
             PadShape::Rect { w: self.smd_w, h: self.smd_h }
         }
     }
+}
+
+impl BoardEditor {
+    /// The text tool with a code or a picture chosen: put it down at `p` (a picture asks for its file) and pick it.
+    fn put_art(&mut self, p: Point) {
+        use pcb_core::model::Art;
+        let min = self.board.rules.min_silk_width;
+        let (text, art, height) = match self.text_kind {
+            1 => ("https://example.com".to_string(), Art::Qr, 15.0),
+            2 => ("V1.0".to_string(), Art::Barcode, 8.0),
+            _ => {
+                let Some(path) = rfd::FileDialog::new().add_filter("PNG", &["png"]).pick_file() else { return };
+                match read_picture(&path) {
+                    Ok(art) => (path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), art, 10.0),
+                    Err(e) => {
+                        self.status = e;
+                        return;
+                    }
+                }
+            }
+        };
+        self.checkpoint();
+        let height = pcb_core::silkart::min_height(&text, &art, min).max(height);
+        match pcb_core::silkedit::add_art(&mut self.board, &text, art, p, height, self.side) {
+            Ok(i) => {
+                self.selected = Some(Item::Text(i));
+                self.multi.clear();
+                self.status = i18n::tr("置きました。選択パネルで中身・大きさ・向きを変えられます (ドラッグで動かせます。R で回転、Delete で消します)").into();
+            }
+            Err(e) => {
+                self.undo.pop();
+                self.status = e;
+            }
+        }
+    }
+}
+
+/// A PNG as what the silk prints of it: dark parts are printed, light and see-through ones are not.
+pub(super) fn read_picture(path: &std::path::Path) -> Result<pcb_core::model::Art, String> {
+    let img = image::open(path).map_err(|e| i18n::trf!("画像を読めませんでした: {e}。PNG の画像を選んでください"))?.to_luma_alpha8();
+    let luma: Vec<u8> = img.pixels().map(|p| 255 - ((255 - p.0[0] as u32) * p.0[1] as u32 / 255) as u8).collect();
+    pcb_core::silkart::picture(img.width() as usize, img.height() as usize, &luma)
 }

@@ -99,6 +99,7 @@ impl Session {
             "dxf" => self.board_dxf(rest),
             "step" => self.board_step(rest),
             "solidcraft" => self.board_solidcraft(rest),
+            "panel" => self.board_panel(rest),
             "fab" => self.board_fab(rest),
             other => Err(format!("unknown board command '{other}'")),
         }

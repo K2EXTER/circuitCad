@@ -280,7 +280,12 @@ pub fn render(board: &Board, opts: &PictureOpts) -> Picture {
     if !opts.side.is_inner() {
         let lines: Vec<[Point; 2]> = board.silk.iter().filter(|l| l.side == opts.side).map(|l| [l.a, l.b]).collect();
         cv.lines(&lines, 0.15, SILK, 0.8);
-        for t in board.texts.iter().filter(|t| t.side == opts.side) {
+        for t in board.texts.iter().filter(|t| t.side == opts.side && !t.copper) {
+            let ink: Vec<Prim> = t.ink(board.rules.min_silk_width).into_iter().map(|[a, b]| {
+                let at = |x: f64, y: f64| Point::new(t.pos.x + x, t.pos.y + y);
+                Prim::Region { pts: vec![at(a.x, a.y), at(b.x, a.y), at(b.x, b.y), at(a.x, b.y)], clear: false }
+            }).collect();
+            cv.paint(&ink, SILK, 0.8);
             let segs: Vec<[Point; 2]> = t.strokes().into_iter().map(|[a, b]| [Point::new(t.pos.x + a.x, t.pos.y + a.y), Point::new(t.pos.x + b.x, t.pos.y + b.y)]).collect();
             cv.lines(&segs, (t.height / 8.0).max(0.1), SILK, 0.8);
         }

@@ -304,6 +304,10 @@ pub struct Component {
     pub maker: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub mpn: String,
+    /// Columns of the person's own in the bill of materials (a shelf number, a tolerance, a remark): name -> text. An empty text keeps the
+    /// box on the part's settings and prints nothing. `check_field_name` says which names can be used.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub fields: std::collections::BTreeMap<String, String>,
     /// Not fitted ("DNP"): its place is on the board, but nothing is bought, pasted or soldered there. The simulation leaves it out
     /// as well, so that it runs the board as it is built.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -331,11 +335,53 @@ impl Schematic {
         self.flat().components.iter().filter(|c| c.dnp).map(|c| c.refdes.clone()).collect()
     }
 
-    /// The maker and the maker's part number of the parts that have one: (reference designator, maker, number).
-    pub fn maker_numbers(&self) -> Vec<(String, String, String)> {
-        let set = |c: &&Component| !c.maker.trim().is_empty() || !c.mpn.trim().is_empty();
-        self.flat().components.iter().filter(set).map(|c| (c.refdes.clone(), c.maker.trim().to_string(), c.mpn.trim().to_string())).collect()
+    /// What is written on the parts for buying them, of those that have any: (reference designator, maker, maker's number, own fields).
+    pub fn maker_numbers(&self) -> Vec<Bought> {
+        let all = self.flat().components.iter().map(|c| (c.refdes.clone(), c.maker.trim().to_string(), c.mpn.trim().to_string(), c.filled_fields())).collect::<Vec<_>>();
+        all.into_iter().filter(|(_, maker, mpn, fields)| !maker.is_empty() || !mpn.is_empty() || !fields.is_empty()).collect()
     }
+
+    /// The names of the own fields used on any sheet, in order: every part offers a box for each.
+    pub fn field_names(&self) -> std::collections::BTreeSet<String> {
+        self.components.iter().chain(self.sheets.iter().flat_map(|s| &s.components)).flat_map(|c| c.fields.keys().cloned()).collect()
+    }
+
+    /// Takes the own field `name` off every part of every sheet.
+    pub fn remove_field(&mut self, name: &str) {
+        for c in self.components.iter_mut().chain(self.sheets.iter_mut().flat_map(|s| &mut s.components)) {
+            c.fields.remove(name);
+        }
+    }
+}
+
+/// (reference designator, maker, maker's number, own fields) of a part, for the board's bill of materials.
+pub type Bought = (String, String, String, std::collections::BTreeMap<String, String>);
+
+impl Component {
+    /// The own fields that say something.
+    pub fn filled_fields(&self) -> std::collections::BTreeMap<String, String> {
+        self.fields.iter().map(|(k, v)| (k.clone(), v.trim().to_string())).filter(|(_, v)| !v.is_empty()).collect()
+    }
+}
+
+/// The name of an own field as it is kept, or why it cannot be one: a column the lists already have would be read twice (an assembly
+/// service finds its columns by name).
+pub fn check_field_name(name: &str) -> Result<String, String> {
+    const TAKEN: &[&str] = &[
+        "comment", "value", "designator", "footprint", "lcsc part #", "manufacturer", "mpn", "qty", "spare", "buy", "akizuki part #", "akizuki link", "digikey part #", "digikey link", "lcsc link",
+        "部品", "値", "フットプリント", "合計", "メーカー", "メーカーの型番", "店の型番", "メモ",
+    ];
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("欄の名前が空です。「棚番号」「許容差」のような名前を入れてください".into());
+    }
+    if name.chars().count() > 40 || name.chars().any(char::is_control) {
+        return Err("欄の名前は、改行なしの 40 文字までにしてください".into());
+    }
+    if TAKEN.contains(&name.to_lowercase().as_str()) {
+        return Err(format!("「{name}」は部品表にもうある列の名前です。別の名前にしてください"));
+    }
+    Ok(name.to_string())
 }
 
 impl Component {
@@ -749,7 +795,7 @@ impl Schematic {
             theta_jc: 0.0,
             heatsink: 0.0,
             sub: None,
-            shops: Default::default(), maker: String::new(), mpn: String::new(), dnp: false,
+            shops: Default::default(), maker: String::new(), mpn: String::new(), fields: Default::default(), dnp: false,
             mount: None,
             adapter: None,
             two_columns: false,
@@ -801,7 +847,7 @@ impl Schematic {
             c.refdes = src.refdes.clone();
             c.value = src.value.clone();
             c.footprint = src.footprint.clone();
-            (c.maker, c.mpn, c.dnp) = (src.maker.clone(), src.mpn.clone(), src.dnp);
+            (c.maker, c.mpn, c.dnp, c.fields) = (src.maker.clone(), src.mpn.clone(), src.dnp, src.fields.clone());
             let mut s = sym.clone();
             s.unit = unit;
             c.custom = Some(s);
@@ -873,7 +919,7 @@ impl Schematic {
             theta_jc: 0.0,
             heatsink: 0.0,
             sub: None,
-            shops: Default::default(), maker: String::new(), mpn: String::new(), dnp: false,
+            shops: Default::default(), maker: String::new(), mpn: String::new(), fields: Default::default(), dnp: false,
             mount: None,
             adapter: None,
             two_columns: false,

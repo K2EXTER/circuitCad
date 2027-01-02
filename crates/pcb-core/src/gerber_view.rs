@@ -372,6 +372,8 @@ pub struct Preview {
     paste: [Option<Vec<u8>>; 2],
     board: Vec<u8>,
     holes: Vec<u8>,
+    /// The V-grooves of a panel: the lines of the outline layer from outside the board to outside it.
+    grooves: Vec<u8>,
     /// `(diameter, count, plated)` for the drill summary.
     pub drills: Vec<(f64, usize, bool)>,
     pub size_mm: (f64, f64),
@@ -384,16 +386,37 @@ fn find<'a>(files: &'a [(String, String)], ext: &str) -> Result<&'a str, String>
     files.iter().find(|(n, _)| n.to_ascii_uppercase().ends_with(ext)).map(|(_, t)| t.as_str()).ok_or_else(|| format!("{ext} のファイルがありません"))
 }
 
+/// The closed rings drawn on the outline layer, the biggest (the edge of the board) first, then the openings in it. Lines that
+/// close nothing (the grooves of a panel, the letters beside them) are left out, unless there is nothing else.
+fn rings(outline: &[Prim]) -> Vec<Vec<Point>> {
+    let mut rings: Vec<Vec<Point>> = vec![];
+    let mut open: Vec<Point> = vec![];
+    for p in outline {
+        let Prim::Line { a, b, .. } = p else { continue };
+        if open.last().is_none_or(|e| e.dist(*a) > 1e-6) {
+            open = vec![*a];
+        }
+        if open.len() >= 3 && open[0].dist(*b) < 1e-6 {
+            rings.push(std::mem::take(&mut open));
+        } else {
+            open.push(*b);
+        }
+    }
+    let area = |r: &[Point]| crate::geom::signed_area(r).abs();
+    rings.retain(|r| area(r) > 0.5);
+    rings.sort_by(|a, b| area(b).total_cmp(&area(a)));
+    if rings.is_empty() {
+        rings.push(outline.iter().filter_map(|p| if let Prim::Line { a, .. } = p { Some(*a) } else { None }).collect());
+    }
+    rings
+}
+
 impl Preview {
     /// `files` are `(name, contents)` as produced by `export::fab_files`.
     pub fn from_files(files: &[(String, String)], max_side: usize) -> Result<Preview, String> {
         let outline = parse_gerber(find(files, ".GKO")?)?;
-        let mut pts: Vec<Point> = vec![];
-        for p in &outline {
-            if let Prim::Line { a, .. } = p {
-                pts.push(*a);
-            }
-        }
+        let rings = rings(&outline);
+        let pts: Vec<Point> = rings.iter().flatten().copied().collect();
         if pts.len() < 3 {
             return Err("外形のファイルから基板の形を読めません".into());
         }
@@ -404,7 +427,11 @@ impl Preview {
         }
         let frame = Frame::around(lo, hi, max_side);
         let fine = Frame { px: frame.px * SUPERSAMPLE as f64, w: frame.w * SUPERSAMPLE, h: frame.h * SUPERSAMPLE, ..frame };
-        let board = rasterize(&[Prim::Region { pts, clear: false }], &fine);
+        let board = rasterize(&rings.into_iter().enumerate().map(|(i, pts)| Prim::Region { pts, clear: i > 0 }).collect::<Vec<_>>(), &fine);
+        let out = |p: &Point| p.x < lo.x - 0.5 || p.y < lo.y - 0.5 || p.x > hi.x + 0.5 || p.y > hi.y + 0.5;
+        let level = |a: &Point, b: &Point| (a.x == b.x && (a.y < lo.y) != (b.y < lo.y)) || (a.y == b.y && (a.x < lo.x) != (b.x < lo.x));
+        let grooves: Vec<Prim> = outline.iter().filter_map(|p| if let Prim::Line { a, b, .. } = p { (out(a) && out(b) && level(a, b)).then_some(Prim::Line { a: *a, b: *b, width: 0.3, clear: false }) } else { None }).collect();
+        let grooves = rasterize(&grooves, &fine);
         let layer = |ext: &str| -> Result<Vec<u8>, String> { Ok(rasterize(&parse_gerber(find(files, ext)?)?, &fine)) };
 
         let mut hits = parse_excellon_slots(find(files, "-PTH.DRL")?)?.into_iter().map(|(d, p, e)| (d, p, e, true)).collect::<Vec<_>>();
@@ -440,6 +467,7 @@ impl Preview {
             paste: [layer(".GTP").ok(), layer(".GBP").ok()],
             board,
             holes,
+            grooves,
             drills,
             size_mm: (hi.x - lo.x, hi.y - lo.y),
         })
@@ -478,6 +506,9 @@ impl Preview {
                         }
                         if show_paste && self.paste[side].as_ref().is_some_and(|p| p[src] != 0) {
                             c = [176, 182, 190];
+                        }
+                        if self.grooves[src] != 0 {
+                            c = [224, 120, 48];
                         }
                         if self.holes[src] != 0 {
                             c = [22, 22, 22];

@@ -35,6 +35,8 @@ pub enum What {
     Footprint { from: String, to: String },
     /// Left off now (true), or fitted again.
     Unfitted(bool),
+    /// The own fields ("name=text, ...").
+    Fields { from: String, to: String },
     /// The maker or the maker's part number.
     Mpn { from: String, to: String },
     /// The same footprint by name, with other pads.
@@ -113,6 +115,7 @@ impl Change {
             What::Unfitted(true) => format!("{r} を「実装しない」にした"),
             What::Unfitted(false) => format!("{r} を実装することにした"),
             What::Mpn { from, to } => format!("{r} のメーカーの型番 {} → {}", or_none(from), or_none(to)),
+            What::Fields { from, to } => format!("{r} の自由な欄 {} → {}", or_none(from), or_none(to)),
             What::Pads => format!("{r} のパッドの形が変わった (フットプリントの名前は同じ)"),
             What::Moved { by, turned, flipped } => {
                 let mut v = vec![];
@@ -217,6 +220,10 @@ pub fn diff(old: &Board, new: &Board) -> Vec<Change> {
         let mpn = |b: &Board| b.part_mpn.get(&q.refdes).map(|m| format!("{} {}", m.maker, m.number).trim().to_string()).unwrap_or_default();
         if mpn(old) != mpn(new) {
             add(What::Mpn { from: mpn(old), to: mpn(new) });
+        }
+        let own = |b: &Board| b.part_mpn.get(&q.refdes).map(|m| m.fields.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(", ")).unwrap_or_default();
+        if own(old) != own(new) {
+            add(What::Fields { from: own(old), to: own(new) });
         }
         let (by, turned, flipped) = (p.pos.dist(q.pos), (q.rot as i32 - p.rot as i32).rem_euclid(4) * 90, p.side != q.side);
         if by > SAME || turned != 0 || flipped {
@@ -332,7 +339,7 @@ fn pours(old: &Board, new: &Board) -> Vec<Change> {
 
 /// The texts and lines of the silkscreen that are of no part, in `a` and not in `b`.
 fn silk(a: &Board, b: &Board) -> Vec<Mark> {
-    let text = |t: &SilkText, u: &SilkText| t.side == u.side && near(t.pos, u.pos) && t.text == u.text && t.rot == u.rot && (t.height - u.height).abs() <= SAME;
+    let text = |t: &SilkText, u: &SilkText| t.side == u.side && near(t.pos, u.pos) && t.text == u.text && (t.rot, &t.art, t.invert, t.copper) == (u.rot, &u.art, u.invert, u.copper) && (t.height - u.height).abs() <= SAME;
     let line = |s: &SilkLine, u: &SilkLine| s.side == u.side && ((near(s.a, u.a) && near(s.b, u.b)) || (near(s.a, u.b) && near(s.b, u.a))) && (s.width - u.width).abs() <= SAME;
     let texts = a.texts.iter().filter(|t| t.refdes.is_empty() && !b.texts.iter().any(|u| text(t, u))).map(|t| Mark::Ring { at: t.pos, diameter: t.size().0.max(t.size().1) });
     let lines = a.silk.iter().filter(|s| s.refdes.is_empty() && !b.silk.iter().any(|u| line(s, u))).map(|s| Mark::Track { side: s.side, a: s.a, b: s.b, width: s.width });

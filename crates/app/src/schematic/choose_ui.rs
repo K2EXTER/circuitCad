@@ -101,7 +101,7 @@ impl ChooseUi {
                             ui.set_width(146.0);
                             ui.horizontal(|ui| {
                                 ui.strong(i18n::tr_dyn(f.title));
-                                if !picked.is_empty() && ui.small_button("✕").on_hover_text(i18n::tr("この列で選んだ値を外します")).clicked() {
+                                if !picked.is_empty() && ui.small_button("×").on_hover_text(i18n::tr("この列で選んだ値を外します")).clicked() {
                                     picked.clear();
                                     changed = true;
                                 }

@@ -282,13 +282,55 @@ pub fn silk(board: &Board, side: Side) -> String {
     for l in board.silk.iter().filter(|l| l.side == side) {
         g.line(l.a, l.b, l.width);
     }
-    for t in board.texts.iter().filter(|t| t.side == side) {
+    for t in board.texts.iter().filter(|t| t.side == side && !t.copper) {
+        for [a, b] in t.ink(board.rules.min_silk_width) {
+            let at = |x: f64, y: f64| Point::new(t.pos.x + x, t.pos.y + y);
+            g.region(&[at(a.x, a.y), at(b.x, a.y), at(b.x, b.y), at(a.x, b.y)]);
+        }
         let w = t.stroke_width(board.rules.min_silk_width);
         for [a, b] in t.strokes() {
             g.line(Point::new(t.pos.x + a.x, t.pos.y + a.y), Point::new(t.pos.x + b.x, t.pos.y + b.y), w);
         }
     }
     g.finish("pcb-core")
+}
+
+/// A finished layer written once per offset, every coordinate moved by it, and then round `extra` dots (place, diameter).
+pub(crate) fn repeated(layer: &str, offsets: &[Point], extra: &[(Point, f64)]) -> String {
+    let (head, body) = layer.split_once("\nG01*\n").unwrap_or((layer, ""));
+    let body = body.trim_end().strip_suffix("M02*").unwrap_or(body);
+    let mut out = format!("{head}\n");
+    let free = head.lines().filter_map(|l| l.strip_prefix("%ADD")?.split(|c: char| !c.is_ascii_digit()).next()?.parse::<usize>().ok()).max().unwrap_or(9) + 1;
+    let mut sizes: Vec<i64> = extra.iter().map(|e| nm(e.1)).collect();
+    sizes.sort_unstable();
+    sizes.dedup();
+    for (i, d) in sizes.iter().enumerate() {
+        let _ = writeln!(out, "%ADD{}C,{}*%", free + i, fmt_len(*d));
+    }
+    out.push_str("G01*\n");
+    let moved = |l: &str, o: Point| -> Option<String> {
+        let (x, rest) = l.strip_prefix('X')?.split_once('Y')?;
+        let (y, op) = rest.split_once('D')?;
+        Some(format!("X{}Y{}D{op}", x.parse::<i64>().ok()? + nm(o.x), y.parse::<i64>().ok()? + nm(o.y)))
+    };
+    for o in offsets {
+        out.push_str("%LPD*%\n");
+        for l in body.lines() {
+            out.push_str(moved(l, *o).as_deref().unwrap_or(l));
+            out.push('\n');
+        }
+    }
+    if !extra.is_empty() {
+        out.push_str("%LPD*%\n");
+    }
+    for (i, d) in sizes.iter().enumerate() {
+        let _ = writeln!(out, "D{}*", free + i);
+        for (p, _) in extra.iter().filter(|e| nm(e.1) == *d) {
+            let _ = writeln!(out, "{}D03*", GerberLayer::xy(*p));
+        }
+    }
+    out.push_str("M02*\n");
+    out
 }
 
 pub fn outline(board: &Board) -> String {

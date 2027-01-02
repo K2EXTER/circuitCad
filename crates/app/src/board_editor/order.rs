@@ -41,11 +41,15 @@ pub(super) struct OrderState {
     pub(super) spare: bool,
     /// The picture starts with the solder paste shown (`--order-paste`).
     pub(super) show_paste: bool,
+    /// The picture shows the whole panel (when the board has one), not one board.
+    pub(super) whole_panel: bool,
+    /// The panel worked out for the board as it was at this revision.
+    pub(super) panel_plan: Option<(u64, pcb_core::panel::PanelSpec, Result<pcb_core::panel::Plan, String>)>,
 }
 
 impl Default for OrderState {
     fn default() -> Self {
-        Self { open: false, tab: OrderTab::Check, shown: None, checked_rev: 0, looked: false, fab_id: "standard".into(), checks: vec![], ran: false, preview: None, exported_to: None, sync: None, boards: 1, spare: true, show_paste: false }
+        Self { open: false, tab: OrderTab::Check, shown: None, checked_rev: 0, looked: false, fab_id: "standard".into(), checks: vec![], ran: false, preview: None, exported_to: None, sync: None, boards: 1, spare: true, show_paste: false, whole_panel: true, panel_plan: None }
     }
 }
 
@@ -140,7 +144,10 @@ impl BoardEditor {
     }
 
     pub(super) fn build_preview(&mut self, ctx: &egui::Context) -> Result<(), String> {
-        let files = export::fab_files(&self.board);
+        let files = match &self.board.panel {
+            Some(s) if self.order.whole_panel => pcb_core::panel::files(&self.board, s)?,
+            _ => export::fab_files(&self.board),
+        };
         let pv = Preview::from_files(&files, 1100)?;
         let img = egui::ColorImage::from_rgba_unmultiplied([pv.frame.w, pv.frame.h], &pv.render(false, true, true).iter().flatten().copied().collect::<Vec<u8>>());
         let texture = ctx.load_texture("order_preview", img, egui::TextureOptions::LINEAR);
@@ -156,6 +163,86 @@ impl BoardEditor {
         let rgba: Vec<u8> = pv.render_with(view.bottom, view.mask, view.silk, view.paste).iter().flatten().copied().collect();
         let img = egui::ColorImage::from_rgba_unmultiplied(view.size_px, &rgba);
         view.texture = ctx.load_texture("order_preview", img, egui::TextureOptions::LINEAR);
+    }
+
+    /// Several boards in one sheet: how many, how they are parted, the rails, and what it comes to.
+    fn panel_settings(&mut self, ui: &mut egui::Ui) {
+        use pcb_core::panel::{self, Cut, PanelSpec};
+        ui.horizontal(|ui| {
+            crate::widgets::section_heading(ui, i18n::tr("面付け (何枚も並べて 1 枚で作る)"));
+            crate::icons::help(ui, "小さな基板を何枚も並べた 1 枚 (パネル) のデータを作ります。部品の実装を機械に頼むときや、小さすぎて 1 枚では作れないときに使います。自分ではんだ付けする数枚なら、要りません。\n・V カット: 表と裏から溝を入れて、手で折って割ります。四角い基板だけ。すき間なく並びます\n・マウスバイト: 基板の間を削り、小さな穴の並んだ橋でつなぎます。丸い基板や、角を丸めた基板もできます。割ったあと、橋の跡をやすりで落とします\n部品表 (BOM) と部品の位置 (CPL) は 1 枚分のままです。実装も頼むときは、面付けのときの渡し方を発注先で確かめてください");
+        });
+        let before = self.board.panel.clone();
+        let mut spec = before.clone();
+        ui.horizontal(|ui| {
+            let now = spec.as_ref().map_or(0, |s| if s.cut == Cut::VCut { 1 } else { 2 });
+            let bar = crate::widgets::segment_bar(ui, &[("しない", None), ("V カット", None), ("マウスバイト", None)], Some(now));
+            let tips = ["基板 1 枚のデータだけを作ります", "まっすぐな溝で割れるように、すき間なく並べます (四角い基板だけ)", "基板の間を削り、穴の並んだ橋でつなぎます (どんな形でも)"];
+            for (i, (b, tip)) in bar.iter().zip(tips).enumerate() {
+                if b.clone().on_hover_text(i18n::tr(tip)).clicked() {
+                    spec = (i > 0).then(|| PanelSpec { cut: if i == 1 { Cut::VCut } else { Cut::Bites }, ..spec.clone().unwrap_or_default() });
+                }
+            }
+        });
+        if let Some(s) = spec.as_mut() {
+            egui::Grid::new("panel_grid").num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+                ui.label(i18n::tr("並べる数"));
+                ui.horizontal(|ui| {
+                    ui.add(egui::DragValue::new(&mut s.cols).speed(0.05).range(1..=panel::MAX_COPIES).prefix(i18n::tr("横 "))).on_hover_text(i18n::tr("横に並べる枚数です (縦と掛けて 20 枚まで)"));
+                    ui.add(egui::DragValue::new(&mut s.rows).speed(0.05).range(1..=panel::MAX_COPIES).prefix(i18n::tr("縦 "))).on_hover_text(i18n::tr("縦に並べる枚数です (横と掛けて 20 枚まで)"));
+                });
+                ui.end_row();
+                if s.cut == Cut::Bites {
+                    ui.label(i18n::tr("基板の間"));
+                    ui.add(egui::DragValue::new(&mut s.gap).speed(0.02).range(panel::GAP.0..=panel::GAP.1).suffix(" mm")).on_hover_text(i18n::tr("削る刃が通る幅です。1.6 か 2 mm がふつうです。端からはみ出す部品があるときは広げます"));
+                    ui.end_row();
+                }
+                ui.label(i18n::tr("捨て板"));
+                ui.horizontal(|ui| {
+                    ui.checkbox(&mut s.rails_y, i18n::tr("上下")).on_hover_text(i18n::tr("パネルの上と下に、あとで割って捨てる板を付けます。実装の機械がつかむ所です"));
+                    ui.checkbox(&mut s.rails_x, i18n::tr("左右")).on_hover_text(i18n::tr("パネルの左と右にも、あとで割って捨てる板を付けます"));
+                    if s.rails_x || s.rails_y {
+                        ui.add(egui::DragValue::new(&mut s.rail).speed(0.05).range(panel::RAIL.0..=panel::RAIL.1).prefix(i18n::tr("幅 ")).suffix(" mm")).on_hover_text(i18n::tr("捨て板の幅です。5 mm がふつうです (発注先の決まりを確かめてください)"));
+                    }
+                });
+                ui.end_row();
+                if s.rails_x || s.rails_y {
+                    ui.label(i18n::tr("捨て板の印と穴"));
+                    ui.horizontal(|ui| {
+                        ui.checkbox(&mut s.fiducials, i18n::tr("フィデューシャル")).on_hover_text(i18n::tr("実装の機械がカメラで見る、丸い銅の印を 3 つ付けます (表と裏)"));
+                        let mut on = s.tooling > 0.0;
+                        if ui.checkbox(&mut on, i18n::tr("位置決めの穴")).on_hover_text(i18n::tr("機械のピンに通す穴を、四隅に 4 つあけます")).changed() {
+                            s.tooling = if on { PanelSpec::default().tooling } else { 0.0 };
+                        }
+                        if on {
+                            ui.add(egui::DragValue::new(&mut s.tooling).speed(0.01).range(panel::TOOLING.0..=panel::TOOLING.1).suffix(" mm")).on_hover_text(i18n::tr("穴の直径です。2 mm は仮の値なので、発注先の決まりを確かめてください"));
+                        }
+                    });
+                    ui.end_row();
+                }
+            });
+        }
+        if spec != before {
+            self.checkpoint_once();
+            self.board.panel = spec;
+            self.order.looked = false;
+        }
+        let Some(s) = self.board.panel.clone() else { return };
+        if self.order.panel_plan.as_ref().is_none_or(|(rev, of, _)| *rev != self.rev || *of != s) {
+            self.order.panel_plan = Some((self.rev, s.clone(), panel::plan(&self.board, &s)));
+        }
+        match &self.order.panel_plan {
+            Some((_, _, Ok(p))) => {
+                ui.label(panel::summary(&s, p));
+                for w in &p.warnings {
+                    ui.colored_label(crate::theme::warn(), format!("▲ {}", i18n::tr_dyn(w)));
+                }
+            }
+            Some((_, _, Err(e))) => {
+                ui.colored_label(crate::theme::error(), format!("✖ {}", i18n::tr_dyn(e)));
+            }
+            None => {}
+        }
     }
 
     /// The numbers of the solder paste stencil, under the button that writes the files.
@@ -208,12 +295,16 @@ impl BoardEditor {
             return;
         }
         egui::ScrollArea::horizontal().id_salt("shopping_scroll").show(ui, |ui| egui::Grid::new("shopping_grid").striped(true).show(ui, |ui| {
-            let with_mpn = lines.iter().any(|l| !l.mpn.number.is_empty() || !l.mpn.maker.is_empty());
+            let with_mpn = lines.iter().any(|l| l.mpn.is_named());
+            let own = pcb_core::assembly::own_columns(lines.iter().map(|l| &l.mpn));
             for h in ["値", "形", "買う数", "メーカー型番", "店", "番号"] {
                 if with_mpn || h != "メーカー型番" {
                     ui.strong(i18n::tr(h));
                 }
             }
+            own.iter().for_each(|n| {
+                ui.strong(n).on_hover_text(i18n::tr("回路図の部品の設定の「自由な欄」で足した列"));
+            });
             ui.end_row();
             for l in &lines {
                 let (need, extra) = (l.qty * boards, if spare { l.spare(boards) } else { 0 });
@@ -236,6 +327,9 @@ impl BoardEditor {
                     }
                 });
                 ui.small(l.refdes.join(" ")).on_hover_text(i18n::tr("この部品が使う場所 (部品番号)"));
+                own.iter().for_each(|n| {
+                    ui.label(l.mpn.fields.get(n).map_or("", String::as_str));
+                });
                 ui.end_row();
             }
         }));
@@ -418,6 +512,9 @@ impl BoardEditor {
                         if ui.button(if self.order.preview.is_some() { i18n::tr("プレビューを更新") } else { i18n::tr("プレビューを作る") }).on_hover_text(i18n::tr("書き出すファイルを読み戻して、出来上がりの絵を作り直します")).clicked() {
                             make_preview = true;
                         }
+                        if self.board.panel.is_some() && ui.checkbox(&mut self.order.whole_panel, i18n::tr("面付けした全体")).on_hover_text(i18n::tr("何枚も並べたパネル全体の絵にします。外すと、基板 1 枚の絵です")).changed() {
+                            make_preview = true;
+                        }
                         crate::icons::help(ui, "書き出すファイルを読み戻して、基板の絵にします。発注先に届くのはこの形です。配線や穴が想定どおりか確認しましょう");
                     });
                     if let Some(pv) = self.order.preview.as_mut() {
@@ -436,6 +533,9 @@ impl BoardEditor {
                             ui.add(egui::Image::new(egui::load::SizedTexture::new(pv.texture.id(), size)));
                         });
                         ui.small(i18n::trf!("基板 {:.1} × {:.1} mm。金色 = むき出しの銅 (はんだが付く所)、緑 = マスクをかぶった配線、黒 = 穴、白 = シルク", pv.size_mm.0, pv.size_mm.1));
+                        if self.order.whole_panel && self.board.panel.as_ref().is_some_and(|s| s.cut == pcb_core::panel::Cut::VCut) {
+                            ui.small(i18n::tr("橙の線 = V カットの溝 (外形のファイルに、線と V-CUT の文字で書きます)"));
+                        }
                         if pv.paste {
                             ui.small(i18n::tr("灰色 = はんだペーストを塗る所。大きな放熱パッドは小さな窓に分かれ、「実装しない」部品には塗りません"));
                         }
@@ -469,9 +569,13 @@ impl BoardEditor {
                         });
                         crate::icons::help(ui, "ガーバーは、基板の工場に渡す設計図のデータです (銅の層・シルク・外形・穴が、層ごとのファイルになります)。まとめて zip にします");
                     });
+                    self.panel_settings(ui);
                     self.stencil_settings(ui);
                     if let Some(dir) = &self.order.exported_to {
                         ui.colored_label(crate::theme::ok(), i18n::trf!("書き出しました: {}", dir.display()));
+                        if self.board.panel.is_some() {
+                            ui.colored_label(crate::theme::ok(), i18n::trf!("面付けで注文するときに渡すのは「{}_panel_gerber.zip」です。1 枚ずつのときは、次のファイルです", self.board.name));
+                        }
                         ui.colored_label(crate::theme::ok(), i18n::trf!("発注先に渡すのは「{}_gerber.zip」の1つです (部品の実装も頼むときは、BOM と CPL の csv も)", self.board.name));
                         egui::CollapsingHeader::new(i18n::tr("ファイルの中身")).show(ui, |ui| {
                             for (suffix, what) in FILE_KINDS {
