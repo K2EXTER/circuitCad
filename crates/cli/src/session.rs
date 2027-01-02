@@ -139,7 +139,7 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
                                         worst case: the smallest and largest value of one result with every part at an end of its tolerance (%)
   breadboard                            the schematic on a solderless breadboard: the hole of each lead (a1..j30, rails 上+ 上− 下− 下+), the jumpers,
                                         the supplies off the board, and what the holes join that the schematic does not (problems)
-  proto perf|strip [cols=N] [rows=N] [holes=1] [back=1] [svg=FILE.svg] [face=parts|copper]
+  proto perf|strip [board=akizuki-c] [cols=N] [rows=N] [holes=1] [back=1] [svg=FILE.svg] [face=parts|copper]
                                         the schematic on a perfboard or a stripboard as the app lays it out: each part's holes and
                                         way on, the wires on top, the bare wires (or cuts), what to get, the check and the rules,
                                         the drawing to print (holes=1: mounting holes in the corners kept free)
@@ -285,7 +285,7 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
 /// The keys of a `.schjson` that belong to the app, not to the circuit (`specs`: the spec table, `bench`: measured curves,
 /// `tolerances`: the variation analysis's part tolerances, `analysis`: the transient / AC settings, and the prototype tab's: the battery
 /// settings, the layouts moved by hand, the board's size and mounting holes (`proto` reads these two), the sketches).
-const EXTRA_KEYS: [&str; 12] = ["specs", "bench", "tolerances", "analysis", "battery", "breadboard", "stripboard", "strip_size", "strip_mount_holes", "sketches", "sketch_real", "sketch_blocks"];
+const EXTRA_KEYS: [&str; 13] = ["specs", "bench", "tolerances", "analysis", "battery", "breadboard", "stripboard", "strip_size", "strip_stock", "strip_mount_holes", "sketches", "sketch_real", "sketch_blocks"];
 
 pub struct Session {
     pub sch: Schematic,

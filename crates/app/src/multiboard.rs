@@ -147,9 +147,8 @@ impl App {
             if links.is_empty() {
                 continue;
             }
-            let holes = |v: f32| (v / 2.54).floor().max(1.0) as u16;
             let s = &d.settings;
-            let opt = sch_core::stripboard::StripOptions { cols: s.strip_size.map(|x| holes(x.0)), rows: s.strip_size.map(|x| holes(x.1)), mount_holes: s.strip_mount_holes, ..Default::default() };
+            let opt = sch_core::stripboard::StripOptions::for_board(s.strip_size, s.strip_stock, s.strip_mount_holes);
             let layout = s.stripboard.clone().filter(|l| l.perf);
             self.breadboard.mates.push(crate::breadboard::MateBoard { name: name.clone(), links, sch: d.schematic.clone(), layout, opt, found: None });
         }

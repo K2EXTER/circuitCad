@@ -6,8 +6,8 @@ use super::*;
 use sch_core::mount::{shopping, Mount};
 use sch_core::perfboard::{links_along_pins, lock_first, perf_layout_around, perf_layout_with, perf_route_left, without_wires, LockWhy};
 use sch_core::strip_print::{perf_wires, strip_print_svg, Face};
-use sch_core::strip_edit::{bare_near, cut_toggled, picked_moved, picked_turned, parts_touching_box, link_end_moved, part_moved, part_turned, parts_aligned, parts_in_box, sections_followed, synced, wires_in_boxes_removed, with_bare, with_link, with_wire, without_bare, without_link, StripAlign};
-use sch_core::stripboard::{hole_name, net_at, strip_check, strip_layout_with, strip_rules, strip_unjoined, At, StripLayout, StripOptions};
+use sch_core::strip_edit::{bare_near, cut_toggled, picked_moved, picked_turned, parts_touching_box, lead_moved, lead_span_mm, leads_bend, link_end_moved, part_moved, part_turned, parts_aligned, parts_in_box, sections_followed, synced, wires_in_boxes_removed, with_bare, with_link, with_wire, without_bare, without_link, StripAlign};
+use sch_core::stripboard::{hole_name, net_at, strip_check, strip_layout_with, strip_rules, strip_unjoined, At, Stock, StripLayout, StripOptions};
 
 /// What the person builds on.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -49,6 +49,8 @@ pub enum StripTool {
 pub(super) enum StripDrag {
     Part { refdes: String, from: At },
     LinkEnd { k: usize, end: usize },
+    /// Lead `k` of the picked two-lead part, bent to another hole by the ring on it.
+    Lead { refdes: String, k: usize },
     /// The parts picked together (`StripState.chosen`), from the hole the press was on.
     Block { from: At },
     /// A box being drawn from this hole to `now`: the left button picks what it encloses, the right (`touching`) what it touches.
@@ -121,6 +123,8 @@ pub struct StripState {
     pub hidden: StripHidden,
     /// Open the "表示" box on the next frame (the start argument `--proto-hide`).
     pub open_layers: bool,
+    /// The board's size group opened at the next frame (for a screenshot).
+    pub open_size: bool,
     /// The meter's probes and the scope's (holes of the layout shown).
     red: Option<At>,
     black: Option<At>,
@@ -301,7 +305,7 @@ impl BreadboardView {
     /// schematic since), or the last automatic one for this kind of board (the old schematic's: not to be edited), or none.
     pub(super) fn strip_shown(&mut self, sch: &SchEditor) -> StripLayout {
         let key = (sch.rev, sch.sch.components.len());
-        let opt = strip_options(sch.strip_size, sch.strip_chips_back, sch.strip_mount_holes);
+        let opt = self.strip_options(sch);
         // a perfboard has a layout of its own (no strips); a layout saved for the other kind of board is not shown on this one
         let perf = self.kind == BoardKind::Perfboard;
         let want = (key.0, key.1, opt, perf);
@@ -410,7 +414,8 @@ impl BreadboardView {
     pub(super) fn strip_route(&mut self, sch: &SchEditor, l: &StripLayout) {
         let before = strip_unjoined(&sch.sch, l).iter().map(|x| x.0.clone()).collect::<std::collections::BTreeSet<_>>().len();
         let (tx, rx) = std::sync::mpsc::channel();
-        let (s, from) = (sch.sch.clone(), l.clone());
+        // (the holes kept free are those of the board picked now, not of the one the layout was made for)
+        let (s, from) = (sch.sch.clone(), StripLayout { keepout: self.strip_options(sch).keepout(), ..l.clone() });
         std::thread::spawn(move || {
             let _ = tx.send(perf_route_left(&s, &from));
         });
@@ -422,7 +427,7 @@ impl BreadboardView {
     pub(super) fn strip_relayout(&mut self, sch: &SchEditor, l: &StripLayout) {
         self.strip.around_for = AroundFor::Relayout;
         let (tx, rx) = std::sync::mpsc::channel();
-        let (s, from, opt) = (sch.sch.clone(), l.clone(), strip_options(sch.strip_size, sch.strip_chips_back, sch.strip_mount_holes));
+        let (s, from, opt) = (sch.sch.clone(), l.clone(), self.strip_options(sch));
         std::thread::spawn(move || {
             let _ = tx.send(perf_layout_around(&s, opt, &from));
         });
@@ -600,6 +605,12 @@ impl BreadboardView {
     /// The board's size: a few common ones, or typed; and whether the layout fits it.
     fn strip_size_ui(&mut self, ui: &mut egui::Ui, sch: &mut SchEditor, l: &StripLayout) {
         const SIZES: [(f32, f32); 5] = [(72.0, 47.0), (95.0, 72.0), (115.0, 95.0), (150.0, 100.0), (160.0, 100.0)];
+        let perf = self.kind == BoardKind::Perfboard;
+        let stock = sch.strip_stock.filter(|_| perf);
+        let stock_label = |s: Stock| {
+            let ((w, h), (c, r)) = (s.mm(), s.holes());
+            format!("{}  {w} × {h} mm ({c} × {r} {})", i18n::tr_dyn(s.name()), i18n::tr("穴"))
+        };
         let label = |s: Option<(f32, f32)>| match s {
             None => i18n::tr("決めない").to_string(),
             Some((w, h)) => format!("{w:.0} × {h:.0} mm"),
@@ -608,27 +619,43 @@ impl BreadboardView {
             ui.label(i18n::tr("基板の大きさ")).on_hover_text(i18n::tr(
                 "使う基板の横 × 縦 (mm) を選ぶと、IC を横の幅に収まるだけ並べ、はみ出す分は下の段に折り返します。決めないときは IC を横一列に並べます。横長の基板は横に長く置いた向きで選びます",
             ));
-            let before = sch.strip_size;
-            egui::ComboBox::from_id_salt("strip_size").selected_text(label(sch.strip_size)).show_ui(ui, |ui| {
-                ui.selectable_value(&mut sch.strip_size, None, label(None));
+            let before = (sch.strip_size, stock);
+            egui::ComboBox::from_id_salt("strip_size").selected_text(stock.map_or_else(|| label(sch.strip_size), |s| i18n::tr_dyn(s.name()).to_string())).show_ui(ui, |ui| {
+                let mut pick = |ui: &mut egui::Ui, size: Option<(f32, f32)>, s: Option<Stock>, text: String| {
+                    if ui.selectable_label(stock == s && (s.is_some() || sch.strip_size == size), text).clicked() {
+                        (sch.strip_size, sch.strip_stock) = (size, s);
+                    }
+                };
+                pick(ui, None, None, label(None));
+                for s in Stock::ALL.into_iter().filter(|_| perf) {
+                    pick(ui, Some(s.mm()), Some(s), stock_label(s));
+                }
                 for s in SIZES {
-                    ui.selectable_value(&mut sch.strip_size, Some(s), label(Some(s)));
+                    pick(ui, Some(s), None, label(Some(s)));
                 }
             });
-            if let Some((w, h)) = &mut sch.strip_size {
+            // (a board sold as it is has its size; any other is typed)
+            if stock.is_none() && let Some((w, h)) = &mut sch.strip_size {
                 ui.add(egui::DragValue::new(w).range(20.0..=400.0).suffix(" mm")).on_hover_text(i18n::tr("横 (mm)"));
                 ui.label("×");
                 ui.add(egui::DragValue::new(h).range(20.0..=400.0).suffix(" mm")).on_hover_text(i18n::tr("縦 (mm)"));
             }
-            if sch.strip_size != before && sch.stripboard.is_some() {
+            if (sch.strip_size, sch.strip_stock.filter(|_| perf)) != before && sch.stripboard.is_some() {
                 sch.status = i18n::tr("手で動かした並べ方はそのままです。新しい大きさで並べるには「自動で並べ直す」(ユニバーサル基板は「自動配置」) を押します").to_string();
             }
         });
+        let stock = sch.strip_stock.filter(|_| perf);
         {
             let before = sch.strip_mount_holes;
-            ui.checkbox(&mut sch.strip_mount_holes, i18n::tr("四隅に取り付け穴 (M3)")).on_hover_text(i18n::tr(
+            if stock.is_some() {
+                ui.checkbox(&mut sch.strip_mount_holes, i18n::tr("スペーサーの場所をあける")).on_hover_text(i18n::tr(
+                    "この基板の取り付け穴に付けるスペーサーやねじの頭 (直径 6 mm) がかかる穴に、部品・線を置かないで並べます。取り付け穴のために穴が無い所は、印を付けなくてもよけます",
+                ));
+            } else {
+                ui.checkbox(&mut sch.strip_mount_holes, i18n::tr("四隅に取り付け穴 (M3)")).on_hover_text(i18n::tr(
                 "基板の四隅にスペーサーの取り付け穴 (M3) をあけるとき、隅の 3 × 3 穴 (穴とスペーサーの場所) に部品・線を置かないで並べます。右の隅は基板の横、下の隅は縦を決めたときだけ分かるので、大きさも選んでください。禁止の所は灰色の丸で出ます",
-            ));
+                ));
+            }
             if sch.strip_mount_holes != before && sch.stripboard.is_some() {
                 sch.status = i18n::tr("手で動かした並べ方はそのままです。取り付け穴をよけて並べるには「自動で並べ直す」(ユニバーサル基板は「自動配置」) を押します").to_string();
             }
@@ -643,15 +670,19 @@ impl BreadboardView {
             }
         }
         // what sits on the mounting holes' corners (the layout as it is: moved by hand, or laid out before the holes were asked for)
-        let keep = strip_options(sch.strip_size, false, sch.strip_mount_holes).keepout();
+        let keep = self.strip_options(sch).keepout();
         let on_holes = StripLayout { keepout: keep, ..l.clone() }.in_keepout();
         if !on_holes.is_empty() {
             let what: Vec<String> = on_holes.iter().map(|(a, w)| format!("{w} ({})", hole_name(*a))).take(6).collect();
-            ui.colored_label(crate::theme::warn(), i18n::trf!("取り付け穴の隅に {} か所: {}", on_holes.len(), what.join("、"))).on_hover_text(i18n::tr("隅の 3 × 3 穴は、取り付け穴とスペーサーの場所です。「自動で並べ直す」でよけるか、手で動かしてください"));
+            if stock.is_some() {
+                ui.colored_label(crate::theme::warn(), i18n::trf!("穴が無い所・取り付け穴のそばに {} か所: {}", on_holes.len(), what.join("、"))).on_hover_text(i18n::tr("選んだ基板では、そこに穴が無いか、スペーサーがかかります。「自動配置」でよけるか、手で動かしてください"));
+            } else {
+                ui.colored_label(crate::theme::warn(), i18n::trf!("取り付け穴の隅に {} か所: {}", on_holes.len(), what.join("、"))).on_hover_text(i18n::tr("隅の 3 × 3 穴は、取り付け穴とスペーサーの場所です。「自動で並べ直す」でよけるか、手で動かしてください"));
+            }
         }
-        if let Some((w, h)) = sch.strip_size {
-            let (cols, rows) = holes_of(w, h);
-            let (over_c, over_r) = (l.cols.saturating_sub(cols), l.rows.saturating_sub(rows));
+        if let StripOptions { cols: Some(cols), rows: Some(rows), .. } = self.strip_options(sch) {
+            let need = l.extent();
+            let (over_c, over_r) = (need.0.saturating_sub(cols), need.1.saturating_sub(rows));
             if over_c == 0 && over_r == 0 {
                 ui.colored_label(crate::theme::ok(), i18n::trf!("✔ {} × {} 穴の基板に収まります", cols, rows));
             } else {
@@ -659,6 +690,9 @@ impl BreadboardView {
                     crate::theme::warn(),
                     i18n::trf!("{} × {} 穴の基板に収まりません: 横が {} 穴・縦が {} 穴 ({:.0} × {:.0} mm) はみ出します", cols, rows, over_c, over_r, over_c as f32 * 2.54, over_r as f32 * 2.54),
                 );
+            }
+            if stock.is_none() {
+                ui.weak(i18n::tr("穴の数は目安です (?)")).on_hover_text(i18n::tr("基板の端の 2.5 mm を空けて数えた数です。端の余白は基板の品で違うので、買う前に穴の数を確かめてください。秋月の A〜D タイプは、一覧から選ぶと実物の穴の数になります (ユニバーサル基板)"));
             }
         }
     }
@@ -1003,7 +1037,13 @@ impl BreadboardView {
         }
         crate::widgets::group_gap(ui);
         // the size in the title, so it reads with the group folded
-        let size = i18n::trf!("基板の大きさ  {} × {} 穴 ({:.0} × {:.0} mm)", l.cols, l.rows, l.cols as f32 * 2.54, l.rows as f32 * 2.54);
+        let size = match sch.strip_stock.filter(|_| self.kind == BoardKind::Perfboard) {
+            Some(s) => i18n::trf!("基板  {} ({} × {} 穴を使用)", i18n::tr_dyn(s.name()), l.extent().0, l.extent().1),
+            None => i18n::trf!("基板の大きさ  {} × {} 穴 ({:.0} × {:.0} mm)", l.cols, l.rows, l.cols as f32 * 2.54, l.rows as f32 * 2.54),
+        };
+        if std::mem::take(&mut self.strip.open_size) {
+            ui.data_mut(|d| d.insert_temp(egui::Id::new(("proto_fold", "strip_size")), true));
+        }
         Self::fold(ui, "strip_size", size, false, |ui| {
             self.strip_size_ui(ui, sch, &l);
             if ui
@@ -1011,7 +1051,8 @@ impl BreadboardView {
                 .on_hover_text(i18n::tr("穴の格子に部品・線・切る穴を実寸で描いた図を、表 (部品の面) と裏 (銅の面。左右が逆) の 2 つの SVG に保存します。ブラウザで開いて 100 % (実寸) で印刷すると、図の穴が基板の穴に重なります。右下の 10 mm の線で大きさを確かめられます"))
                 .clicked()
             {
-                self.save_strip_print(sch, &l);
+                let whole = l.clone().on_stock(sch.strip_stock.filter(|_| self.kind == BoardKind::Perfboard));
+                self.save_strip_print(sch, &whole);
             }
         });
         // a proposal just made is shown (the group opens for it)
@@ -1166,12 +1207,16 @@ impl BreadboardView {
         }
         // a margin on the left for the strips' names and the supplies off the board
         let left = 9.0;
-        let w = left + l.cols as f32 + 1.0;
-        let h = l.rows as f32 + 1.5;
+        // (a board sold as it is is shown whole, its free part too)
+        let whole = self.whole_board(sch, l.clone());
+        let w = left + whole.cols as f32 + 1.0;
+        // (its edge may be further out than the sheet drawn round other boards)
+        let top = sch.strip_stock.filter(|_| self.kind == BoardKind::Perfboard).map_or(0.0, |s| s.margin().1);
+        let h = whole.rows as f32 + 1.5 + 2.0 * top;
         let pitch = ((rect.width() - 40.0) / w).min((rect.height() - 56.0) / h).clamp(5.0, 30.0);
         // (the copper side has the margin at the right: the board's left edge is there now)
         let back = self.strip.back;
-        let origin = Pos2::new(rect.left() + (rect.width() - w * pitch) / 2.0 + if back { 1.0 } else { left } * pitch, rect.top() + 46.0 + pitch);
+        let origin = Pos2::new(rect.left() + (rect.width() - w * pitch) / 2.0 + if back { 1.0 } else { left } * pitch, rect.top() + 46.0 + pitch * (1.0 + top));
         // the view: zoomed and moved from the fitted picture (not while a part is being dragged: the board stays put under it)
         if self.strip.drag.is_none() {
             let right_pans = self.strip.back || self.strip.tool != StripTool::Move;
@@ -1188,11 +1233,12 @@ impl BreadboardView {
         let legend = match self.strip.tool {
             StripTool::Move if back => i18n::tr("裏 (はんだの面) から見た絵です。左右が逆で、表の左の端がここでは右の端です。穴にカーソルを置くと、つながる穴と線が光ります。裏のチップは端をドラッグして動かせます。表の部品と表の線は表で直します (F)").to_string(),
             _ if back => format!("{} {}", i18n::tr("裏 (はんだの面、左右が逆):"), i18n::tr(self.strip_legend())),
+            _ if self.lead_grips() && self.picked.as_ref().is_some_and(|r| l.parts.iter().any(|p| &p.refdes == r && leads_bend(p))) => i18n::tr("足の丸をドラッグ: 足を伸ばす・縮める / 胴をドラッグ: 動かす / R で 90° 回す / L で固定 / 何も無い所をクリック: 選択を外す").to_string(),
             _ => i18n::tr(self.strip_legend()).to_string(),
         };
         crate::canvas_theme::legend(&painter, rect, &legend);
         if self.strip.back {
-            self.strip_back(sch, &l, &response, &painter, origin, pitch, stale);
+            self.strip_back(sch, &whole, &response, &painter, origin, pitch, stale);
             self.view().buttons(ui, rect);
             return;
         }
@@ -1205,8 +1251,17 @@ impl BreadboardView {
         if !stale && !held {
             self.strip_interact(ui, &response, sch, &mut l, origin, pitch);
         }
+        let l = self.whole_board(sch, l);
         let board = Rect::from_min_max(to((0, 0)) - Vec2::splat(pitch * 0.8), to((l.rows - 1, l.cols - 1)) + Vec2::splat(pitch * 0.8));
-        painter.rect_filled(board, 3.0, BOARD);
+        let stock = sch.strip_stock.filter(|_| self.kind == BoardKind::Perfboard);
+        // (past the real board's edge, when the layout does not fit it, only a faint sheet)
+        if stock.is_none_or(|s| (l.cols, l.rows) != s.holes()) {
+            painter.rect_filled(board, 3.0, if stock.is_some() { BOARD.gamma_multiply(0.35) } else { BOARD });
+        }
+        let no_hole = stock.map(Stock::missing).unwrap_or_default();
+        if let Some(s) = stock {
+            stock_board(&painter, s, &|r, c| origin + Vec2::new(c, r) * pitch, pitch);
+        }
         let font = egui::FontId::monospace((pitch * 0.55).clamp(8.0, 13.0));
         let strip = self.kind == BoardKind::Stripboard;
         if strip {
@@ -1215,7 +1270,7 @@ impl BreadboardView {
             }
         }
         for r in 0..l.rows {
-            for c in 0..l.cols {
+            for c in (0..l.cols).filter(|c| !no_hole.contains(&(r, *c))) {
                 painter.circle_filled(to((r, c)), pitch * 0.13, Color32::from_gray(70));
             }
         }
@@ -1246,7 +1301,7 @@ impl BreadboardView {
         painter.text(to((r as u16, 0)) - Vec2::new(pitch * 1.0, 0.0), egui::Align2::RIGHT_CENTER, net, font.clone(), named);
         }
         for c in (0..l.cols).step_by(5) {
-            painter.text(to((0, c)) - Vec2::new(0.0, pitch * 1.0), egui::Align2::CENTER_BOTTOM, format!("{}", c + 1), font.clone(), Color32::from_gray(150));
+            painter.text(to((0, c)) - Vec2::new(0.0, pitch * stock.map_or(1.0, |s| s.margin().1 + 0.2)), egui::Align2::CENTER_BOTTOM, format!("{}", c + 1), font.clone(), Color32::from_gray(150));
         }
         // the parts
         for p in l.parts.iter().filter(|_| !self.strip.hidden.parts) {
@@ -1392,6 +1447,12 @@ impl BreadboardView {
         if let Some(p) = self.picked.as_ref().and_then(|r| l.parts.iter().find(|p| &p.refdes == r)) {
             let pts: Vec<Pos2> = p.leads.iter().map(|(_, a)| to(*a)).collect();
             painter.rect_stroke(Rect::from_points(&pts).expand(pitch * 0.6), 3.0, Stroke::new(2.0, PICK), egui::StrokeKind::Outside);
+            // rings on the leads that bend: dragged, one lead goes to another hole
+            if self.lead_grips() && leads_bend(p) {
+                for at in pts {
+                    painter.circle(at, pitch * 0.26, Color32::WHITE, Stroke::new(2.0, PICK));
+                }
+            }
         }
         if let Some(k) = self.strip.picked_link.and_then(|k| l.links.get(k)) {
             painter.line_segment([to(k.a), to(k.b)], Stroke::new(pitch * 0.34, PICK.gamma_multiply(0.6)));
@@ -1485,10 +1546,10 @@ impl BreadboardView {
             }
         }
         // the mounting holes' corners: kept free (a grey disc on each hole, the hole itself in the middle of its 3 × 3)
-        let keep = strip_options(sch.strip_size, false, sch.strip_mount_holes).keepout();
-        for a in &keep {
+        let keep = self.strip_options(sch).keepout();
+        for a in keep.iter().filter(|a| !no_hole.contains(a)) {
             painter.circle_filled(to(*a), pitch * 0.48, Color32::from_rgba_unmultiplied(150, 150, 150, 70));
-            if keep.contains(&(a.0.wrapping_sub(1), a.1)) && keep.contains(&(a.0 + 1, a.1)) && keep.contains(&(a.0, a.1.wrapping_sub(1))) && keep.contains(&(a.0, a.1 + 1)) {
+            if stock.is_none() && keep.contains(&(a.0.wrapping_sub(1), a.1)) && keep.contains(&(a.0 + 1, a.1)) && keep.contains(&(a.0, a.1.wrapping_sub(1))) && keep.contains(&(a.0, a.1 + 1)) {
                 painter.circle_stroke(to(*a), pitch * 1.2, Stroke::new(1.5, Color32::from_gray(170)));
             }
         }
@@ -1507,6 +1568,25 @@ impl BreadboardView {
 }
 
 impl BreadboardView {
+    /// The layout's options for the board picked (a board sold as it is counts on the perfboard only).
+    fn strip_options(&self, sch: &SchEditor) -> StripOptions {
+        let stock = sch.strip_stock.filter(|_| self.kind == BoardKind::Perfboard);
+        StripOptions { chips_back: sch.strip_chips_back, ..StripOptions::for_board(sch.strip_size, stock, sch.strip_mount_holes) }
+    }
+
+    /// `l` on the whole of the board picked when it is one sold as it is (to draw it; the layout kept ends past its last part).
+    fn whole_board(&self, sch: &SchEditor, l: StripLayout) -> StripLayout {
+        match sch.strip_stock.filter(|_| self.kind == BoardKind::Perfboard) {
+            None => l,
+            stock => l.on_stock(stock),
+        }
+    }
+
+    /// Whether the picked part's leads can be dragged one at a time now: the move tool, from the parts' side, one part picked.
+    fn lead_grips(&self) -> bool {
+        self.strip.tool == StripTool::Move && !self.strip.back && self.strip.chosen.is_empty()
+    }
+
     /// The running circuit's panel of a stripboard or perfboard (the time, the speed, the knobs, the parts burnt; the switch is
     /// `power_button`): the circuit is the board's own (`strip_board_nets`), so a cut left out or a wire in the wrong hole runs as built.
     pub(super) fn strip_power_ui(&mut self, ui: &mut egui::Ui, sch: &SchEditor, l: &StripLayout, matches: bool) {
@@ -1669,7 +1749,14 @@ impl BreadboardView {
         let strip = self.kind == BoardKind::Stripboard;
         let font = egui::FontId::monospace((pitch * 0.55).clamp(8.0, 13.0));
         let board = Rect::from_two_pos(to((0, 0)), to((l.rows.saturating_sub(1), last))).expand(pitch * 0.8);
-        painter.rect_filled(board, 3.0, BOARD);
+        let stock = sch.strip_stock.filter(|_| !strip);
+        if stock.is_none_or(|s| (l.cols, l.rows) != s.holes()) {
+            painter.rect_filled(board, 3.0, if stock.is_some() { BOARD.gamma_multiply(0.35) } else { BOARD });
+        }
+        let no_hole = stock.map(Stock::missing).unwrap_or_default();
+        if let Some(s) = stock {
+            stock_board(painter, s, &|r, c| origin + Vec2::new(last as f32 - c, r) * pitch, pitch);
+        }
         // the copper: the strips and their cuts, or a perfboard's pads round every hole and its bare wires
         if strip {
             for (r, a, b) in l.pieces() {
@@ -1677,7 +1764,7 @@ impl BreadboardView {
             }
         }
         for r in 0..l.rows {
-            for c in 0..l.cols {
+            for c in (0..l.cols).filter(|c| !no_hole.contains(&(r, *c))) {
                 if !strip {
                     painter.circle_filled(to((r, c)), pitch * 0.3, COPPER.gamma_multiply(0.55));
                 }
@@ -1702,7 +1789,7 @@ impl BreadboardView {
             painter.text(to((r as u16, 0)) + Vec2::new(pitch * 1.0, 0.0), egui::Align2::LEFT_CENTER, net, font.clone(), named);
         }
         for c in (0..l.cols).step_by(5) {
-            painter.text(to((0, c)) - Vec2::new(0.0, pitch * 1.0), egui::Align2::CENTER_BOTTOM, format!("{}", c + 1), font.clone(), Color32::from_gray(150));
+            painter.text(to((0, c)) - Vec2::new(0.0, pitch * stock.map_or(1.0, |s| s.margin().1 + 0.2)), egui::Align2::CENTER_BOTTOM, format!("{}", c + 1), font.clone(), Color32::from_gray(150));
         }
         // the parts above, faint: a frame round a chip's pins (a line between a two-lead part's), the name in the middle
         let faint = Color32::from_black_alpha(120);
@@ -1882,7 +1969,7 @@ impl BreadboardView {
             }
             if response.drag_stopped() || !response.ctx.input(|i| i.pointer.any_down()) {
                 self.strip.drag = None;
-                if let Some(m) = moved.filter(|m| m != l) {
+                if let Some(m) = moved.filter(|m| m.parts != l.parts) {
                     edit = Some(if perf { sections_followed(&sch.sch, l, m) } else { m });
                     sch.status = i18n::trf!("裏のチップ {} を動かしました (元に戻すで戻せます)", refdes);
                 }
@@ -2049,8 +2136,11 @@ impl BreadboardView {
         {
             self.strip.frozen = Some((origin, pitch));
             let under = if right || shift { None } else { part_at(l, p) };
+            let lead = if self.lead_grips() { self.picked.as_ref().and_then(|r| l.parts.iter().find(|x| &x.refdes == r && leads_bend(x))).and_then(|x| (0..2).find(|k| to(x.leads[*k].1).distance(p) < pitch * 0.32).map(|k| (x.refdes.clone(), k))) } else { None };
             self.strip.drag = Some(if right || shift {
                 StripDrag::Select { from: h, now: h, touching: right }
+            } else if let Some((refdes, k)) = lead {
+                StripDrag::Lead { refdes, k }
             } else if let Some((k, end)) = link_end_at(l, p) {
                 self.strip.picked_link = Some(k);
                 StripDrag::LinkEnd { k, end }
@@ -2103,6 +2193,19 @@ impl BreadboardView {
                     None
                 }
                 StripDrag::LinkEnd { k, end } => Some(link_end_moved(&sch.sch, l, *k, *end, h)),
+                StripDrag::Lead { refdes, k } => match lead_moved(l, refdes, *k, h) {
+                    Ok(m) => {
+                        if let Some(p) = m.parts.iter().find(|p| &p.refdes == refdes) {
+                            let (a, b) = (p.leads[0].1, p.leads[1].1);
+                            sch.status = i18n::trf!("{} の足: {} と {} ({:.1} mm)", refdes, hole_name(a), hole_name(b), lead_span_mm(a, b));
+                        }
+                        Some(m)
+                    }
+                    Err(e) => {
+                        sch.status = i18n::tr_dyn(e).to_string();
+                        None
+                    }
+                },
                 StripDrag::Part { refdes, from } => {
                     let (dr, dc) = delta(*from);
                     part_moved(l, refdes, dr, dc)
@@ -2326,14 +2429,14 @@ fn box_moved(a: At, b: At, from: At, now: At) -> (At, At) {
     (top, (b.0 - a.0 + top.0, b.1 - a.1 + top.1))
 }
 
-/// The holes across and down a board of `w` × `h` mm (2.54 mm apart).
-fn holes_of(w: f32, h: f32) -> (u16, u16) {
-    ((w / 2.54).floor().max(1.0) as u16, (h / 2.54).floor().max(1.0) as u16)
-}
-
-/// The layout's options for a board of this size (None: one row of chips).
-fn strip_options(size: Option<(f32, f32)>, chips_back: bool, mount_holes: bool) -> StripOptions {
-    StripOptions { cols: size.map(|(w, h)| holes_of(w, h).0), rows: size.map(|(w, h)| holes_of(w, h).1), chips_back, mount_holes }
+/// A board sold as it is: its real edge and its mounting holes (`at`: where a row and a column, whole or not, are on the screen).
+fn stock_board(painter: &egui::Painter, s: Stock, at: &dyn Fn(f32, f32) -> Pos2, pitch: f32) {
+    let ((mx, my), (cols, rows)) = (s.margin(), s.holes());
+    let edge = Rect::from_two_pos(at(-my, -mx), at((rows - 1) as f32 + my, (cols - 1) as f32 + mx));
+    painter.rect(edge, 2.0, BOARD, Stroke::new(1.5, Color32::from_gray(150)), egui::StrokeKind::Inside);
+    for (r, c) in s.mounts() {
+        painter.circle(at(r, c), pitch * 1.6 / 2.54, crate::canvas_theme::col(crate::canvas_theme::Role::Bg), Stroke::new(1.0, Color32::from_gray(150)));
+    }
 }
 
 /// The colour of the wire the eraser would take away.

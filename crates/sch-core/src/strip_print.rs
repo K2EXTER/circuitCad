@@ -191,7 +191,7 @@ fn draw(l: &StripLayout, face: Face, perf: bool, title: &str, list: &[ListRow]) 
     // the holes
     open_layer(&mut s, "holes", "穴");
     for r in 0..l.rows {
-        for c in 0..l.cols {
+        for c in (0..l.cols).filter(|c| !l.keepout.contains(&(r, *c))) {
             let (x, y) = xy((r, c));
             let _ = writeln!(s, r##"<circle cx="{x:.2}" cy="{y:.2}" r="0.45" fill="#777"/>"##);
         }

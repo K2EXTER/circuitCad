@@ -307,7 +307,7 @@ pub fn build_sheet_svg(title: &str, s: &sch_core::Schematic, l: &StripLayout, st
     let flat = s.flat();
     let value = |r: &str| flat.components.iter().find(|c| c.refdes == r).map(|c| c.value.clone()).unwrap_or_default();
     // the drawing of the parts' side, scaled to the page's width (never larger than its real size)
-    let drawing = sch_core::strip_print::strip_svg(l, sch_core::strip_print::Face::Parts, l.perf, title);
+    let drawing = sch_core::strip_print::strip_svg(&l.clone().on_stock(None), sch_core::strip_print::Face::Parts, l.perf, title);
     let open_end = drawing.find('>').unwrap_or(0);
     let view = drawing[..open_end].split("viewBox=\"").nth(1).and_then(|v| v.split('"').next()).unwrap_or("0 0 100 100").to_string();
     let dims: Vec<f64> = view.split_whitespace().filter_map(|x| x.parse().ok()).collect();

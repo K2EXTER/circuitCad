@@ -27,6 +27,7 @@ mod lay;
 mod mate;
 mod search;
 mod sections;
+mod stock;
 #[cfg(test)]
 mod tests;
 
@@ -34,6 +35,7 @@ pub use check::{bypass_spans, group_spreads, strip_check, strip_rules, strip_unj
 pub use forks::strip_fork;
 pub use mate::{mate_check, mate_parts, Mate, MateLink};
 pub use search::strip_layout_with;
+pub use stock::{holes_along, Stock};
 use ends::{all_ends, between, end_at, other_end, set_end, share_rows, End};
 use bypass::keep_bypass;
 use forks::{copper_ways, forks, keep_forks};
@@ -300,6 +302,14 @@ impl StripLayout {
         v
     }
 
+    /// How many columns and rows a board must have for what is on it: up to the last hole in use, without the free row and column the
+    /// layouts leave past it.
+    pub fn extent(&self) -> (u16, u16) {
+        let spans = self.perf_spans();
+        let wires = self.bare.iter().chain(spans.iter()).flat_map(|(a, b)| [*a, *b]);
+        self.used().into_iter().map(|(a, _)| a).chain(self.cuts.iter().copied()).chain(wires).fold((0, 0), |m, a| (m.0.max(a.1 + 1), m.1.max(a.0 + 1)))
+    }
+
     /// Every hole used (a lead, a link's end, an off-board wire's end) and by what.
     pub fn used(&self) -> Vec<(At, String)> {
         let mut v: Vec<(At, String)> = self.parts.iter().flat_map(|p| p.leads.iter().map(move |(pin, at)| (*at, format!("{}.{pin}", p.refdes)))).collect();
@@ -460,6 +470,10 @@ pub struct StripOptions {
     /// need `rows`, the right ones `cols`.
     #[serde(default)]
     pub mount_holes: bool,
+    /// A perfboard sold as it is: the places of its grid with no hole are kept free, and with `mount_holes` those under the spacers on
+    /// its own mounting holes (`cols` and `rows` are its; `StripOptions::for_board`).
+    #[serde(default)]
+    pub stock: Option<Stock>,
 }
 
 /// How many holes from each corner the mounting hole and its spacer take (an M3 hole on the second hole in from both edges, about
@@ -467,8 +481,12 @@ pub struct StripOptions {
 pub const MOUNT_HOLE_HOLES: u16 = 3;
 
 impl StripOptions {
-    /// The holes kept free for the mounting holes in the corners (none without `mount_holes`).
+    /// The holes kept free for the mounting holes in the corners (none without `mount_holes`), and the places of a board sold as it is
+    /// (`stock`) that have no hole.
     pub fn keepout(&self) -> BTreeSet<At> {
+        if let Some(s) = self.stock {
+            return s.keepout(self.mount_holes);
+        }
         let mut out = BTreeSet::new();
         if !self.mount_holes {
             return out;

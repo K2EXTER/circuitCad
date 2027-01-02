@@ -318,6 +318,8 @@ pub struct SchEditor {
     pub(crate) stripboard: Option<sch_core::stripboard::StripLayout>,
     /// The stripboard / perfboard's size chosen, width × height in mm (saved with the sheet); None = as big as the layout takes.
     pub(crate) strip_size: Option<(f32, f32)>,
+    /// The perfboard is one sold as it is (`strip_size` is its size); None = a size typed, or none.
+    pub(crate) strip_stock: Option<sch_core::stripboard::Stock>,
     /// Mounting holes in the corners of the stripboard / perfboard: the layout keeps them free (L11).
     pub(crate) strip_mount_holes: bool,
     /// A perfboard's 0805 / 1206 chips go on the copper side (`StripOptions::chips_back`).
@@ -916,6 +918,7 @@ impl Default for SchEditor {
             breadboard: None,
             stripboard: None,
             strip_size: None,
+            strip_stock: None,
             strip_mount_holes: false,
             strip_chips_back: false,
             ground_from: None,

@@ -93,6 +93,10 @@ fn proto_tab(app: &mut App, a: &Args) {
     if let Some((from, to)) = a.val("--proto-sel").and_then(|s| s.split_once(':')) {
         bb.strip_pick_box(from, to);
     }
+    // `--proto-pick R1`: that part picked (the rings on its leads)
+    if let Some(r) = a.val("--proto-pick") {
+        bb.picked = Some(r.to_string());
+    }
     // `--proto-back`: the stripboard or perfboard seen from below (the copper side)
     bb.strip.back = a.has("--proto-back");
     // `--proto-hide parts,top,tinned,bare,under`: those layers of the stripboard or perfboard hidden (the "表示" row)
@@ -127,6 +131,12 @@ fn proto_tab(app: &mut App, a: &Args) {
     // `--proto-size 100x75`: the stripboard's size in mm (the chips wrap to its width)
     if let Some((w, h)) = a.val("--proto-size").and_then(|s| s.split_once('x')).and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?))) {
         app.sch.strip_size = Some((w, h));
+    }
+    // `--proto-board akizuki-c`: a perfboard sold as it is
+    if let Some(s) = a.val("--proto-board").and_then(sch_core::stripboard::Stock::from_key) {
+        app.sch.strip_size = Some(s.mm());
+        app.sch.strip_stock = Some(s);
+        bb.strip.open_size = true;
     }
     // `--proto-mate`: the connectors checked against the boards plugged into this one (a project of several boards)
     bb.mate_on_start = a.has("--proto-mate");

@@ -183,6 +183,36 @@ pub fn part_moved(l: &StripLayout, refdes: &str, dr: i32, dc: i32) -> Option<Str
     Some(grown(out))
 }
 
+/// The longest a two-lead part may reach across the board, mm: a 1/4 W resistor's leads are about 28 mm a side, and some of that goes
+/// through the board.
+pub const LEAD_REACH_MM: f32 = 50.0;
+
+/// Whether the leads of `p` can be bent to other holes one at a time: a two-lead part, not a chip on the copper side.
+pub fn leads_bend(p: &StripPart) -> bool {
+    p.look == crate::breadboard::Look::TwoLead && p.leads.len() == 2 && !matches!(p.mount, crate::mount::Mount::Back { .. })
+}
+
+/// Lead `k` of the two-lead part `refdes` bent to the hole `to`, the other lead where it was (the wires stay, as for `part_moved`). An
+/// error that says why not: a part whose leads do not bend, a hole with another lead in it, too far apart.
+pub fn lead_moved(l: &StripLayout, refdes: &str, k: usize, to: At) -> Result<StripLayout, &'static str> {
+    let mut out = l.clone();
+    let p = out.parts.iter_mut().find(|p| p.refdes == refdes).filter(|p| leads_bend(p) && k < 2).ok_or("この部品の足は 1 本ずつ動かせません")?;
+    let other = p.leads[1 - k].1;
+    if other == to || l.parts.iter().filter(|q| q.refdes != refdes).any(|q| q.leads.iter().any(|x| x.1 == to)) {
+        return Err("その穴には別の足が入っています。空いている穴まで動かしてください");
+    }
+    if lead_span_mm(other, to) > LEAD_REACH_MM {
+        return Err("足が届きません (50 mm まで)。部品を近づけるか、線でつないでください");
+    }
+    p.leads[k].1 = to;
+    Ok(grown(out))
+}
+
+/// How far apart two holes are, mm.
+pub fn lead_span_mm(a: At, b: At) -> f32 {
+    (a.0 as f32 - b.0 as f32).hypot(a.1 as f32 - b.1 as f32) * 2.54
+}
+
 /// Everything within the rows and columns from `a` to `b` (both corners in): the parts whose leads are all inside, the link ends,
 /// the cuts and the wires from off the board, moved `dr` rows and `dc` columns. A link with one end outside stretches. None when
 /// something would leave the board at the top or the left.
@@ -1084,6 +1114,24 @@ mod tests {
 
     /// A box turned half a turn: the whole board of every sample stays joined as drawn (the strips stay along the rows), turned twice
     /// it is as it was, and an empty box changes nothing. A box that cuts through a part leaves it where it was.
+    #[test]
+    fn one_lead_bends_to_another_hole() {
+        let l = crate::perfboard::perf_layout_with(&blinker(), StripOptions::default());
+        let p = l.parts.iter().find(|p| leads_bend(p)).expect("a two-lead part").clone();
+        let far = (l.rows + 2, p.leads[0].1 .1);
+        let m = lead_moved(&l, &p.refdes, 1, far).unwrap();
+        let q = m.parts.iter().find(|q| q.refdes == p.refdes).unwrap();
+        assert_eq!((q.leads[0].1, q.leads[1].1), (p.leads[0].1, far), "the other lead stays");
+        assert!(m.rows > far.0, "the board reaches the lead");
+        assert_eq!(lead_moved(&m, &p.refdes, 1, p.leads[1].1).unwrap(), grown(l.clone()), "and back");
+        // not onto its other lead or another part's, not out of reach, not a chip's pin
+        let chip = l.parts.iter().find(|p| p.leads.len() == 8).unwrap();
+        assert!(lead_moved(&l, &p.refdes, 1, p.leads[0].1).is_err());
+        assert!(lead_moved(&l, &p.refdes, 1, chip.leads[0].1).is_err());
+        assert!(lead_moved(&l, &p.refdes, 1, (p.leads[0].1 .0 + 20, p.leads[0].1 .1)).is_err());
+        assert!(lead_moved(&l, &chip.refdes, 1, far).is_err());
+    }
+
     #[test]
     fn a_box_turns_half_a_turn() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");

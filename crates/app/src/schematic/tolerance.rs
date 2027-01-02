@@ -35,6 +35,8 @@ pub struct SheetSettings {
     pub stripboard: Option<sch_core::stripboard::StripLayout>,
     /// The stripboard / perfboard's size, width × height in mm (None: as big as the layout takes).
     pub strip_size: Option<(f32, f32)>,
+    /// The perfboard sold as it is that was picked (`strip_size` is its size).
+    pub strip_stock: Option<sch_core::stripboard::Stock>,
     /// Mounting holes in the four corners of the stripboard / perfboard (`StripOptions::mount_holes`).
     pub strip_mount_holes: bool,
     /// The Arduino sketch of each microcontroller board on the sheet (refdes → its text), run beside the circuit (B6 ⑤).
@@ -66,6 +68,7 @@ impl Default for SheetSettings {
             breadboard: None,
             stripboard: None,
             strip_size: None,
+            strip_stock: None,
             strip_mount_holes: false,
             sketches: Default::default(),
             sketch_real: Default::default(),
@@ -119,6 +122,9 @@ pub fn with_settings(sheet: &mut serde_json::Value, t: &SheetSettings) {
     if let Some((w, h)) = t.strip_size {
         obj.insert("strip_size".into(), serde_json::json!([w, h]));
     }
+    if let Some(s) = t.strip_stock {
+        obj.insert("strip_stock".into(), serde_json::json!(s));
+    }
     if t.strip_mount_holes {
         obj.insert("strip_mount_holes".into(), serde_json::json!(true));
     }
@@ -161,6 +167,7 @@ pub fn take_settings(sheet: &mut serde_json::Value) -> SheetSettings {
     t.breadboard = obj.remove("breadboard").and_then(|v| serde_json::from_value(v).ok());
     t.stripboard = obj.remove("stripboard").and_then(|v| serde_json::from_value(v).ok());
     t.strip_size = obj.remove("strip_size").and_then(|v| serde_json::from_value(v).ok());
+    t.strip_stock = obj.remove("strip_stock").and_then(|v| serde_json::from_value(v).ok());
     t.strip_mount_holes = obj.remove("strip_mount_holes").and_then(|v| v.as_bool()).unwrap_or(false);
     t.sketches = obj.remove("sketches").and_then(|v| serde_json::from_value(v).ok()).unwrap_or_default();
     t.sketch_real = obj.remove("sketch_real").and_then(|v| serde_json::from_value(v).ok()).unwrap_or_default();
@@ -196,6 +203,7 @@ impl SchEditor {
             breadboard: self.breadboard.clone(),
             stripboard: self.stripboard.clone(),
             strip_size: self.strip_size,
+            strip_stock: self.strip_stock,
             strip_mount_holes: self.strip_mount_holes,
             sketches: self.sketches.clone(),
             sketch_real: self.sketch_real.clone(),
@@ -223,6 +231,7 @@ impl SchEditor {
         self.breadboard = t.breadboard.clone();
         self.stripboard = t.stripboard.clone();
         self.strip_size = t.strip_size;
+        self.strip_stock = t.strip_stock;
         self.strip_mount_holes = t.strip_mount_holes;
         self.sketches = t.sketches.clone();
         self.sketch_real = t.sketch_real.clone();

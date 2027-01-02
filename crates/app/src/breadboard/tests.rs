@@ -594,6 +594,49 @@ fn a_part_dragged_on_the_stripboard_stays_and_is_checked() {
     assert_eq!(app.breadboard.strip_shown(&app.sch), auto);
 }
 
+/// On the perfboard, a click on a resistor puts rings on its leads, and one dragged takes that lead to another hole while the other
+/// stays; a board sold as it is (Akizuki's type C) is kept with the sheet, and the automatic layout puts nothing where it has no hole.
+#[test]
+fn a_lead_is_bent_by_its_ring_on_a_board_sold() {
+    use sch_core::stripboard::Stock;
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let mut app = App::default();
+    app.sch.load_path(root.join("ne555_blinker.schjson"));
+    app.mode = Mode::Proto;
+    app.breadboard.kind = BoardKind::Perfboard;
+    app.sch.strip_size = Some(Stock::C.mm());
+    app.sch.strip_stock = Some(Stock::C);
+    let ctx = egui::Context::default();
+    let mut f = eframe::Frame::_new_kittest();
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 900.0));
+    let mut run = |app: &mut App, events: Vec<egui::Event>| {
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| eframe::App::ui(app, ui, &mut f));
+        out.textures_delta.clear();
+    };
+    run(&mut app, vec![]);
+    let auto = app.breadboard.strip_shown(&app.sch);
+    assert!(auto.keepout == Stock::C.missing() && auto.in_keepout().is_empty(), "{:?}", auto.in_keepout());
+    let need = auto.extent();
+    assert!(need.0 <= 27 && need.1 <= 17, "{need:?}");
+    let (origin, pitch) = app.breadboard.strip.drawn.expect("the board was drawn");
+    let hole = |a: sch_core::stripboard::At| origin + Vec2::new(a.1 as f32, a.0 as f32) * pitch;
+    let part = auto.parts.iter().find(|p| p.refdes.starts_with('R') && sch_core::strip_edit::leads_bend(p)).expect("a resistor").clone();
+    let (a, b) = (part.leads[0].1, part.leads[1].1);
+    let button = |pos: Pos2, pressed: bool| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    app.breadboard.picked = Some(part.refdes.clone());
+    let free = (need.1 + 1, b.1);
+    run(&mut app, vec![egui::Event::PointerMoved(hole(b))]);
+    run(&mut app, vec![button(hole(b), true)]);
+    run(&mut app, vec![egui::Event::PointerMoved(hole(free))]);
+    run(&mut app, vec![button(hole(free), false)]);
+    let saved = app.sch.stripboard.clone().expect("the layout is kept");
+    let bent = saved.parts.iter().find(|p| p.refdes == part.refdes).unwrap();
+    assert_eq!((bent.leads[0].1, bent.leads[1].1), (a, free));
+    let mut v = serde_json::json!({});
+    crate::schematic::with_settings(&mut v, &crate::schematic::SheetSettings { strip_stock: Some(Stock::C), ..Default::default() });
+    assert_eq!(crate::schematic::take_settings(&mut v).strip_stock, Some(Stock::C), "saved with the sheet");
+}
+
 /// A chip on the copper side of the perfboard is moved there, seen from below: dragged by one of its ends two holes to the right
 /// of the picture, it goes two holes to the left on the board (the picture is the board turned over), and stays on the copper side.
 #[test]
