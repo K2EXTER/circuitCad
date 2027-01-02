@@ -34,7 +34,7 @@ mod tests;
 pub use check::{bypass_spans, group_spreads, strip_check, strip_rules, strip_unjoined, BypassSpan, RuleCheck};
 pub use forks::strip_fork;
 pub use mate::{mate_check, mate_parts, Mate, MateLink};
-pub use search::strip_layout_with;
+pub use search::{strip_layout_in, strip_layout_with};
 pub use stock::{holes_along, Stock};
 use ends::{all_ends, between, end_at, other_end, set_end, share_rows, End};
 use bypass::keep_bypass;

@@ -245,6 +245,10 @@ pub(crate) struct Circuit {
     pub(crate) apart: Vec<(String, String, f64)>,
     /// Pairs of chips whose places along the board a stripboard's layout swaps (to keep two chips apart: `stripboard::strip_lay`).
     pub(crate) swaps: Vec<(String, String)>,
+    /// The room each part's body takes over the board (`rooms`): two parts are not put where they run into each other.
+    pub(crate) rooms: crate::rooms::Rooms,
+    /// The two-lead parts a stripboard's layout does not stand in the place of a chip pin's wire (their bodies ran into another's there).
+    pub(crate) no_via: BTreeSet<String>,
 }
 
 /// The pairs of parts in the requirements table's "離す" rules, each part of `a` with each of `b`.
@@ -334,7 +338,7 @@ pub(crate) fn read(s: &Schematic) -> Circuit {
             ground = Some(n.name.clone());
         }
     }
-    Circuit { on, off, supplies, ground, mounts, facing: BTreeSet::new(), flipped: BTreeSet::new(), stack: 1, apart: apart_pairs(s), swaps: vec![] }
+    Circuit { on, off, supplies, ground, mounts, facing: BTreeSet::new(), flipped: BTreeSet::new(), stack: 1, apart: apart_pairs(s), swaps: vec![], rooms: Default::default(), no_via: BTreeSet::new() }
 }
 
 /// Places the parts of `s` on a breadboard.

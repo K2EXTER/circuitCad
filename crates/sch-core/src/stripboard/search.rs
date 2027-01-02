@@ -10,7 +10,12 @@ use super::*;
 /// new row past the board's width (`StripOptions::cols`). A two-lead part stands across two strips of a band, in a column free there.
 /// The strips of one net in different bands are joined by wires at the left, beside the wires of the supplies off the board.
 pub fn strip_layout_with(s: &Schematic, opt: StripOptions) -> StripLayout {
-    let full = read(s);
+    strip_layout_in(s, opt, &Default::default())
+}
+
+/// The same with the room each part's body takes known (`rooms`): a two-lead part is put where its body runs into no other.
+pub fn strip_layout_in(s: &Schematic, opt: StripOptions, rooms: &crate::rooms::Rooms) -> StripLayout {
+    let full = crate::breadboard::Circuit { rooms: rooms.clone(), ..read(s) };
     // a chip the person put on the copper side (`MountChoice::Lands`) whose two strips are not side by side stands on top as the
     // leaded part
     let on_top_where_not_side_by_side = |mut l: StripLayout| {
@@ -152,7 +157,8 @@ fn strip_lay(s: &Schematic, c: &crate::breadboard::Circuit, opt: StripOptions) -
     let score = |l: &StripLayout| {
         let len: u32 = l.links.iter().map(|k| k.a.0.abs_diff(k.b.0) as u32 + k.a.1.abs_diff(k.b.1) as u32).sum();
         let failed = strip_rules(s, l).iter().filter(|r| !r.ok).count();
-        (strip_check(s, l).len(), failed, l.rows as usize * l.cols as usize + 10 * l.links.len(), len)
+        // (a part run into another counts as a check failed)
+        (strip_check(s, l).len(), failed + c.rooms.crowded(&l.parts).len(), l.rows as usize * l.cols as usize + 10 * l.links.len(), len)
     };
     // and the same with the short chips stacked in the same columns (`Circuit::stack`: two at most, or any number), the best
     let dips: Vec<String> = c.on.iter().filter(|(r, look, _)| *look == Look::Dip || c.mounts.get(r).is_some_and(|m| m.width().is_some())).map(|p| p.0.clone()).collect();
@@ -255,7 +261,38 @@ fn strip_lay_fit(s: &Schematic, c: &crate::breadboard::Circuit, opt: StripOption
     l
 }
 
+/// The board laid out for `c`, and again with the two-lead parts that run into another where they stand in the place of a chip pin's
+/// wire put across two strips instead (`Circuit::no_via`), while that leaves fewer of them.
 fn strip_lay_once(s: &Schematic, c: &crate::breadboard::Circuit, opt: StripOptions) -> StripLayout {
+    let mut c = c.clone();
+    let mut best = strip_lay_as(s, &c, opt);
+    let mut crowded = c.rooms.crowded(&best.parts);
+    for _ in 0..8 {
+        let freed = c.no_via.len();
+        for (i, j) in &crowded {
+            let two = |k: usize| best.parts[k].look == Look::TwoLead;
+            let names = [*j, *i].map(|k| (two(k), best.parts[k].refdes.clone()));
+            // (one of the two is enough)
+            if names.iter().all(|(two, r)| !two || !c.no_via.contains(r))
+                && let Some((_, r)) = names.into_iter().find(|n| n.0)
+            {
+                c.no_via.insert(r);
+            }
+        }
+        if c.no_via.len() == freed {
+            break;
+        }
+        let l = strip_lay_as(s, &c, opt);
+        let now = c.rooms.crowded(&l.parts);
+        if now.len() >= crowded.len() {
+            break;
+        }
+        (best, crowded) = (l, now);
+    }
+    best
+}
+
+fn strip_lay_as(s: &Schematic, c: &crate::breadboard::Circuit, opt: StripOptions) -> StripLayout {
     let c = c.clone();
     let secs = sections(s, &c);
     let mut l = if secs.len() < 2 { lay_within(&c, opt, &BTreeSet::new()) } else { lay_sections(&c, opt, &secs) };

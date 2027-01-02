@@ -4,49 +4,13 @@
 //! stripe on its minus side, an inductor's green body.
 
 use eframe::egui::{self, Color32, Pos2, Rect, Shape, Stroke, Vec2};
+pub(super) use part_lib::hand_board::{electrolytic, ends};
 use sch_core::{Component, Kind};
 
-/// The lead going to the cathode (a diode's or LED's K) or the minus (an electrolytic's −), else the second: (first, second).
-pub(super) fn ends<P: Copy>(leads: &[(String, P)]) -> Option<(P, P)> {
-    let minus = |pin: &str| matches!(pin.to_ascii_uppercase().as_str(), "K" | "-" | "−" | "C");
-    let (a, b) = (leads.first()?, leads.get(1)?);
-    Some(if minus(&a.0) && !minus(&b.0) { (b.1, a.1) } else { (a.1, b.1) })
-}
-
-/// An LED's colour from its value or model (red, green, blue, yellow, orange, white; red when it does not say).
-pub(super) fn led_colour(c: Option<&Component>) -> Color32 {
-    let text = c.map(|c| format!("{} {} {}", c.value, c.footprint, c.custom.as_ref().map_or("", |s| s.name.as_str()))).unwrap_or_default().to_lowercase();
-    // Kingbright's part numbers hold the colour as a code: WP7113SGD, APT1608QBC-D
-    let code = c.and_then(|c| c.custom.as_ref()).map(|s| s.name.as_str()).and_then(|n| n.strip_prefix("WP7113").or_else(|| n.strip_prefix("APT1608")).or_else(|| n.strip_prefix("APT2012")));
-    let text = match code {
-        Some(k) if ["SG", "CG", "ZG"].iter().any(|w| k.starts_with(w)) => "green".into(),
-        Some(k) if k.starts_with("QB") => "blue".into(),
-        Some(k) if k.starts_with("SY") => "yellow".into(),
-        Some(k) if k.starts_with("SE") => "orange".into(),
-        Some(k) if k.starts_with("QW") => "white".into(),
-        _ => text,
-    };
-    let has = |words: &[&str]| words.iter().any(|w| text.contains(w));
-    if has(&["green", "grn", "緑"]) {
-        Color32::from_rgb(60, 200, 80)
-    } else if has(&["blue", "blu", "青"]) {
-        Color32::from_rgb(60, 110, 240)
-    } else if has(&["yellow", "yel", "黄"]) {
-        Color32::from_rgb(245, 215, 40)
-    } else if has(&["orange", "橙"]) {
-        Color32::from_rgb(250, 140, 30)
-    } else if has(&["white", "wht", "白"]) {
-        Color32::from_rgb(235, 235, 225)
-    } else {
-        Color32::from_rgb(225, 45, 45)
-    }
-}
-
-/// An electrolytic capacitor (a polarised footprint, or 10 µF and up), not a ceramic one.
-pub(super) fn electrolytic(c: Option<&Component>) -> bool {
-    let Some(c) = c else { return false };
-    let fp = c.footprint.to_ascii_uppercase();
-    fp.starts_with("CP") || fp.contains("ELEC") || fp.contains("POLAR") || sim_core::parse_value(&c.value).is_some_and(|v| v >= 9.9e-6)
+/// An LED's colour (`hand_board::led_rgb`).
+fn led_colour(c: Option<&Component>) -> Color32 {
+    let [r, g, b] = part_lib::hand_board::led_rgb(c);
+    Color32::from_rgb(r, g, b)
 }
 
 /// A rectangle along the line from its centre `c`: `half_len` along `u`, `half_th` across.

@@ -573,7 +573,7 @@ fn two_boards_connectors_are_matched_hole_by_hole() {
     let fixed = mate_parts(&row, &sub, &links, 2).unwrap();
     assert_eq!(fixed[0].leads.iter().map(|x| x.1).collect::<Vec<_>>(), [(1, 2), (1, 3), (1, 4), (1, 5)]);
     let from = StripLayout { perf: true, parts: fixed, locked: ["P1".to_string()].into(), ..Default::default() };
-    let l = crate::perfboard::perf_layout_around(&sub, StripOptions::default(), &from);
+    let l = crate::perfboard::perf_layout_around(&sub, StripOptions::default(), &from, &Default::default());
     assert!(strip_check(&sub, &l).is_empty(), "{:?}", strip_check(&sub, &l));
     assert!(mate_check(&row, &l, &links).ok(), "{:?}", mate_check(&row, &l, &links));
 }

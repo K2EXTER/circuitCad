@@ -30,6 +30,8 @@ pub mod stripboard;
 pub mod perfboard;
 pub mod section_plan;
 pub mod mount;
+pub mod rooms;
+pub mod value;
 pub mod strip_edit;
 pub mod strip_print;
 pub mod build_order;

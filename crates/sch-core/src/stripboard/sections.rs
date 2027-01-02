@@ -33,6 +33,8 @@ pub(super) fn lay_sections(c: &crate::breadboard::Circuit, opt: StripOptions, se
             stack: c.stack,
             apart: c.apart.clone(),
             swaps: c.swaps.clone(),
+            rooms: c.rooms.clone(),
+            no_via: c.no_via.clone(),
         };
         let external: BTreeSet<String> = nets_in[i].iter().filter(|n| shared(n, i)).cloned().collect();
         subs.push(lay_within(&sub, opt, &external));

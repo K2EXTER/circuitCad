@@ -290,7 +290,7 @@ impl<'a> Ctx<'a> {
                 Carry::Alone
             } else if m.twos.is_empty() {
                 Carry::Pins
-            } else if m.pins.len() == 1 && m.twos.len() == 1 && other_net_of(c, m.twos[0], n).is_some() && !on_back(m.twos[0]) {
+            } else if m.pins.len() == 1 && m.twos.len() == 1 && other_net_of(c, m.twos[0], n).is_some() && !on_back(m.twos[0]) && !c.no_via.contains(&c.on[m.twos[0]].0) {
                 Carry::Via(m.twos[0])
             } else {
                 Carry::Home
@@ -767,6 +767,8 @@ impl Board {
         let (l, taken, over) = (&mut self.l, &mut self.taken, &mut self.over);
         let mut bodies: BTreeSet<At> = BTreeSet::new();
         let mut loose: Vec<usize> = vec![];
+        // the parts standing in a pin's wire's place: their places are given, the others keep clear of their bodies
+        let standing: Vec<StripPart> = placed.iter().map(|(k, leads)| StripPart { refdes: c.on[*k].0.clone(), look: c.on[*k].1, leads: leads.clone(), mount: x.mount_of(&c.on[*k].0) }).collect();
         for (k, (refdes, look, pins)) in c.on.iter().enumerate().filter(|p| p.1 .1 == Look::TwoLead) {
             let mut mount = x.mount_of(refdes);
             if let Some(leads) = placed.remove(&k) {
@@ -779,6 +781,11 @@ impl Board {
             };
             let strip_row = &rows.strip_row[band];
             let prow: Vec<Option<u16>> = pins.iter().map(|(_, n)| strip_row.get(n).copied()).collect();
+            let clear = |a: At, b: At| {
+                let mount = if x.on_back(k) { Mount::Leaded } else { x.mount_of(refdes) };
+                let leads = vec![(pins[0].0.clone(), a), (pins[1].0.clone(), b)];
+                c.rooms.fits(&StripPart { refdes: refdes.clone(), look: *look, leads, mount }, l.parts.iter().chain(&standing))
+            };
             let fits = |cols: &[u16], r0: u16, r1: u16| -> bool {
                 cols.iter().all(|&cc| {
                     (r0.min(r1)..=r0.max(r1)).all(|r| {
@@ -826,7 +833,7 @@ impl Board {
                     if x.on_back(k) {
                         mount = crate::mount::Mount::Leaded;
                     }
-                    let cc = from(&|cc| fits(&[cc], *a, *b), &|cc| vec![(*a, cc), (*b, cc)]);
+                    let cc = from(&|cc| fits(&[cc], *a, *b) && clear((*a, cc), (*b, cc)), &|cc| vec![(*a, cc), (*b, cc)]);
                     for r in *a.min(b)..=*a.max(b) {
                         bodies.insert((r, cc));
                     }
@@ -838,7 +845,7 @@ impl Board {
                     if x.on_back(k) {
                         mount = crate::mount::Mount::Leaded;
                     }
-                    let cc = from(&|cc| fits(&[cc, cc + 1, cc + 2], *a, *a), &|cc| vec![(*a, cc), (*a, cc + 2)]);
+                    let cc = from(&|cc| fits(&[cc, cc + 1, cc + 2], *a, *a) && clear((*a, cc), (*a, cc + 2)), &|cc| vec![(*a, cc), (*a, cc + 2)]);
                     for x in cc..=cc + 2 {
                         bodies.insert((*a, x));
                     }

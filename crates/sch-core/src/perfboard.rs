@@ -14,6 +14,7 @@
 
 use crate::breadboard::{is_ground_name, read, Circuit, Look};
 use crate::stripboard::{At, Link, StripLayout, StripOptions, StripPart};
+use crate::rooms::Rooms;
 use crate::Schematic;
 use std::cmp::Reverse;
 
@@ -56,7 +57,12 @@ const LONG_ROW: usize = 6;
 /// else about square) with room between for the wires, each two-lead part where its leads are nearest the leads of their nets, then
 /// every net wired.
 pub fn perf_layout_with(s: &Schematic, opt: StripOptions) -> StripLayout {
-    perf_layout_keeping(s, opt, vec![], BTreeMap::new())
+    perf_layout_in(s, opt, &Rooms::default())
+}
+
+/// The same with the room each part's body takes known (`rooms`): no two parts where they run into each other.
+pub fn perf_layout_in(s: &Schematic, opt: StripOptions, rooms: &Rooms) -> StripLayout {
+    perf_layout_keeping(s, opt, vec![], BTreeMap::new(), rooms)
 }
 
 /// Lays the schematic out on a perfboard round the parts `from` has locked (`StripLayout::locked`): those stay in their holes as they
@@ -64,7 +70,7 @@ pub fn perf_layout_with(s: &Schematic, opt: StripOptions) -> StripLayout {
 /// every net is wired again. A locked part no longer on the schematic, or with other pins now, is placed afresh. The sections' boxes
 /// the person put by hand (`StripLayout::pinned`) keep their top-left hole and width (the parts inside placed afresh), the other boxes
 /// packed round them; a box pinned for a section no longer in the table is let go.
-pub fn perf_layout_around(s: &Schematic, opt: StripOptions, from: &StripLayout) -> StripLayout {
+pub fn perf_layout_around(s: &Schematic, opt: StripOptions, from: &StripLayout, rooms: &Rooms) -> StripLayout {
     let c = read(s);
     let keep: Vec<StripPart> = from
         .parts
@@ -83,14 +89,33 @@ pub fn perf_layout_around(s: &Schematic, opt: StripOptions, from: &StripLayout) 
         .collect();
     let boxes: BTreeMap<String, (At, u16)> =
         from.sections.iter().filter(|(n, _, _)| from.pinned.contains(n)).map(|(n, a, b)| (n.clone(), (*a, b.1.saturating_sub(a.1) + 1))).collect();
-    let mut l = perf_layout_keeping(s, opt, keep.clone(), boxes);
+    let mut l = perf_layout_keeping(s, opt, keep.clone(), boxes, rooms);
     l.locked = keep.into_iter().map(|p| p.refdes).collect();
     l.pinned = from.pinned.iter().filter(|n| l.sections.iter().any(|x| &x.0 == *n)).cloned().collect();
     l
 }
 
-fn perf_layout_keeping(s: &Schematic, opt: StripOptions, keep: Vec<StripPart>, boxes: BTreeMap<String, (At, u16)>) -> StripLayout {
-    let c = read(s);
+/// The layout made as if every part were as big as its holes, and made with the parts' bodies kept apart (side by side on two
+/// threads): the better of the two when no bodies meet in the first (most boards), else the second.
+fn perf_layout_keeping(s: &Schematic, opt: StripOptions, keep: Vec<StripPart>, boxes: BTreeMap<String, (At, u16)>, rooms: &Rooms) -> StripLayout {
+    let plain = || perf_layout_trying(s, opt, keep.clone(), boxes.clone(), &Rooms::default());
+    if !rooms.known() {
+        return plain();
+    }
+    let (a, b) = std::thread::scope(|t| {
+        let a = t.spawn(plain);
+        let b = perf_layout_trying(s, opt, keep.clone(), boxes.clone(), rooms);
+        (a.join(), b)
+    });
+    let of = |l: &StripLayout| rank(s, l, crate::stripboard::strip_unjoined(s, l).len());
+    match a {
+        Ok(a) if rooms.crowded(&a.parts).is_empty() && of(&a) <= of(&b) => a,
+        _ => b,
+    }
+}
+
+fn perf_layout_trying(s: &Schematic, opt: StripOptions, keep: Vec<StripPart>, boxes: BTreeMap<String, (At, u16)>, rooms: &Rooms) -> StripLayout {
+    let c = Circuit { rooms: rooms.clone(), ..read(s) };
     // the chips going on the copper side are placed after the others (`with_back`): the placing sees the rest only
     let backs = back_chips(s, &c, opt.chips_back);
     let full = c.clone();
@@ -562,7 +587,7 @@ mod tests {
         }
         let held = u.leads.clone();
         l.locked.insert("U1".into());
-        let m = perf_layout_around(&s, StripOptions::default(), &l);
+        let m = perf_layout_around(&s, StripOptions::default(), &l, &Rooms::default());
         assert_eq!(m.parts.iter().find(|p| p.refdes == "U1").unwrap().leads, held, "U1 stays");
         let taken: BTreeSet<At> = outline(m.parts.iter().find(|p| p.refdes == "U1").unwrap()).into_iter().collect();
         for p in m.parts.iter().filter(|p| p.refdes != "U1") {
@@ -684,7 +709,7 @@ mod tests {
         let group = |name: &str, parts: &[&str]| design_spec::PlaceGroup { name: name.into(), parts: parts.iter().map(|p| p.to_string()).collect(), section: true, ..Default::default() };
         s.requirements.groups = vec![group("カウンタ", &["U1", "U3"]), group("表示", &["U2", "DS1", "R1", "R2", "R3", "R4", "R5", "R6", "R7"])];
         let from = StripLayout { perf: true, sections: vec![("表示".into(), (0, 20), (11, 35))], pinned: ["表示".to_string()].into(), ..Default::default() };
-        let l = perf_layout_around(&s, StripOptions::default(), &from);
+        let l = perf_layout_around(&s, StripOptions::default(), &from, &Rooms::default());
         assert!(strip_check(&s, &l).is_empty(), "{:?}", strip_check(&s, &l));
         assert!(l.pinned.contains("表示"), "still put by hand");
         let (_, p, q) = l.sections.iter().find(|x| x.0 == "表示").unwrap();

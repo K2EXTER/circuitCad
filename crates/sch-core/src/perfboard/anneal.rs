@@ -199,7 +199,7 @@ pub(super) fn anneal(c: &Circuit, wants: &Wants, parts: &mut [StripPart], off: &
             }
             let ok = room(pi, parts, &taken) && wants.far_enough(&parts[pi].refdes, &[p, q], parts);
             let delta = nets_cost(&part_nets[pi], parts) - before;
-            if !(ok && accept(delta, rnd())) {
+            if !(ok && accept(delta, rnd()) && c.rooms.fits(&parts[pi], parts.iter())) {
                 for h in &new_holes {
                     taken.remove(h);
                 }
@@ -224,7 +224,7 @@ pub(super) fn anneal(c: &Circuit, wants: &Wants, parts: &mut [StripPart], off: &
             }
             let ok = wants.far_enough(&parts[i].refdes, &[lj[0].1, lj[1].1], parts) && wants.far_enough(&parts[j].refdes, &[li[0].1, li[1].1], parts);
             let delta = nets_cost(&nets, parts) - before;
-            if ok && accept(delta, rnd()) {
+            if ok && accept(delta, rnd()) && c.rooms.fits(&parts[i], parts.iter()) && c.rooms.fits(&parts[j], parts.iter()) {
                 for h in holes_of(&parts[i]) {
                     taken.insert(h, i);
                 }
@@ -251,7 +251,7 @@ pub(super) fn anneal(c: &Circuit, wants: &Wants, parts: &mut [StripPart], off: &
             parts[j].leads = shift(&lj, (sj.3, sj.4), (si.3, si.4));
             let ok = wants.far_enough(&parts[i].refdes, &parts[i].leads.iter().map(|x| x.1).collect::<Vec<_>>(), parts) && wants.far_enough(&parts[j].refdes, &parts[j].leads.iter().map(|x| x.1).collect::<Vec<_>>(), parts);
             let delta = nets_cost(&nets, parts) - before;
-            if ok && accept(delta, rnd()) {
+            if ok && accept(delta, rnd()) && c.rooms.fits(&parts[i], parts.iter()) && c.rooms.fits(&parts[j], parts.iter()) {
                 for h in holes_of(&parts[i]) {
                     taken.insert(h, i);
                 }

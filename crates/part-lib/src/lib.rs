@@ -1040,6 +1040,7 @@ pub fn install_examples(dir: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+pub mod hand_board;
 pub mod bundle;
 pub mod capfamily;
 pub mod leadcap;

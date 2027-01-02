@@ -7,7 +7,7 @@
 use crate::session::{obj, opt, options, Session};
 use crate::Res;
 use sch_core::mount::{AdapterSpec, MountChoice};
-use sch_core::stripboard::{hole_name, strip_check, strip_layout_with, strip_rules, strip_unjoined, Stock, StripOptions};
+use sch_core::stripboard::{hole_name, strip_check, strip_layout_in, strip_rules, strip_unjoined, Stock, StripOptions};
 use serde_json::{json, Value};
 
 const MOUNT_USAGE: &str = "mount REF auto|direct|leaded|wired|lands | mount REF adapter=DIP<n>|SIP<n> [width=HOLES] [pads=P1,P2,...]   (how the part goes onto a stripboard, perfboard or breadboard: auto = from its footprint (a DIP chip in a socket, a SOP on an adapter, a chip resistor as the leaded part); direct = soldered straight in; leaded = the leaded part of the same value instead of the chip; wired = the chip with a lead soldered to each end, put through two holes (stays the chip on the parts list); lands = the chip on the copper side across two holes side by side; adapter= an adapter board of n pins in two rows width holes apart (DIP, 3 when not given) or one row (SIP), pads= the adapter's pad of each pin in the pin order (pin 1's first; pads counted as a DIP's, down one row and back up the other; not given: pin n on pad n), the pads with no pin stay empty)";
@@ -90,7 +90,13 @@ impl Session {
             // (a size in holes is another board)
             stock: saved.stock.filter(|_| cols.is_none() && rows.is_none()),
         };
-        let l = if perf { sch_core::perfboard::perf_layout_with(&self.sch, opt_) } else { strip_layout_with(&self.sch, opt_) };
+        // (the parts' bodies kept apart, as the app does)
+        let rooms = part_lib::hand_board::hand_rooms(&self.sch, self.lib.clone());
+        let l = if perf { sch_core::perfboard::perf_layout_in(&self.sch, opt_, &rooms) } else { strip_layout_in(&self.sch, opt_, &rooms) };
+        let clashes: Vec<Value> = part_lib::hand_board::hand_clashes(&l, &self.sch, &self.lib)
+            .into_iter()
+            .map(|c| json!({"parts": [c.a, c.b], "apart_by_mm": (c.move_by * 10.0).round() / 10.0}))
+            .collect();
         let mounts: Vec<(String, sch_core::mount::Mount)> = l.parts.iter().map(|p| (p.refdes.clone(), p.mount.clone())).collect();
         let choice = |r: &str| self.sch.components.iter().find(|c| c.refdes == r).map_or("auto", mount_word);
         let parts: Vec<Value> = l
@@ -109,7 +115,7 @@ impl Session {
         let mut answer = json!({
             "board": if perf { "perfboard" } else { "stripboard" }, "cols": l.cols, "rows": l.rows,
             "parts": parts, "links": links, "bare": bare, "off_board": off, "get": get,
-            "problems": problems, "unjoined": unjoined, "rules": rules, "keepout_used": l.in_keepout().len(),
+            "problems": problems, "unjoined": unjoined, "rules": rules, "clashes": clashes, "keepout_used": l.in_keepout().len(),
         });
         if let (Some(cols), Some(rows)) = (opt_.cols, opt_.rows) {
             let need = l.extent();

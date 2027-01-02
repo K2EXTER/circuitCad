@@ -4,10 +4,11 @@
 
 use super::*;
 use sch_core::mount::{shopping, Mount};
-use sch_core::perfboard::{links_along_pins, lock_first, perf_layout_around, perf_layout_with, perf_route_left, without_wires, LockWhy};
+use part_lib::hand_board::hand_rooms;
+use sch_core::perfboard::{links_along_pins, lock_first, perf_layout_around, perf_layout_in, perf_route_left, without_wires, LockWhy};
 use sch_core::strip_print::{perf_wires, strip_print_svg, Face};
-use sch_core::strip_edit::{bare_near, cut_toggled, picked_moved, picked_turned, parts_touching_box, lead_moved, lead_span_mm, leads_bend, link_end_moved, part_moved, part_turned, parts_aligned, parts_in_box, sections_followed, synced, wires_in_boxes_removed, with_bare, with_link, with_wire, without_bare, without_link, StripAlign};
-use sch_core::stripboard::{hole_name, net_at, strip_check, strip_layout_with, strip_rules, strip_unjoined, At, Stock, StripLayout, StripOptions};
+use sch_core::strip_edit::{bare_near, cut_toggled, picked_moved, picked_turned, parts_touching_box, lead_moved, lead_span_mm, leads_bend, link_end_moved, part_moved, part_turned, parts_aligned, parts_in_box, sections_followed, synced_in, wires_in_boxes_removed, with_bare, with_link, with_wire, without_bare, without_link, StripAlign};
+use sch_core::stripboard::{hole_name, net_at, strip_check, strip_layout_in, strip_rules, strip_unjoined, At, Stock, StripLayout, StripOptions};
 
 /// What the person builds on.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -322,12 +323,12 @@ impl BreadboardView {
             let fresh = !self.strip.job.as_ref().is_some_and(|j| j.key == want && j.saved == saved);
             if fresh {
                 let (tx, rx) = std::sync::mpsc::channel();
-                let (s, from) = (sch.sch.clone(), saved.clone());
+                let (s, from, rooms) = (sch.sch.clone(), saved.clone(), hand_rooms(&sch.sch, sch.library.clone()));
                 std::thread::spawn(move || {
                     let l = match &from {
-                        Some(f) => synced(&s, f, opt),
-                        None if perf => perf_layout_with(&s, opt),
-                        None => strip_layout_with(&s, opt),
+                        Some(f) => synced_in(&s, f, opt, &rooms),
+                        None if perf => perf_layout_in(&s, opt, &rooms),
+                        None => strip_layout_in(&s, opt, &rooms),
                     };
                     let _ = tx.send(l);
                 });
@@ -429,9 +430,9 @@ impl BreadboardView {
     pub(super) fn strip_relayout(&mut self, sch: &SchEditor, l: &StripLayout) {
         self.strip.around_for = AroundFor::Relayout;
         let (tx, rx) = std::sync::mpsc::channel();
-        let (s, from, opt) = (sch.sch.clone(), l.clone(), self.strip_options(sch));
+        let (s, from, opt, rooms) = (sch.sch.clone(), l.clone(), self.strip_options(sch), hand_rooms(&sch.sch, sch.library.clone()));
         std::thread::spawn(move || {
-            let _ = tx.send(perf_layout_around(&s, opt, &from));
+            let _ = tx.send(perf_layout_around(&s, opt, &from, &rooms));
         });
         self.strip.around = Some(rx);
     }

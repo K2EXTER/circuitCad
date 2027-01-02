@@ -80,7 +80,6 @@ mod cmrr;
 mod troubleshoot;
 #[cfg(not(test))]
 mod tran;
-mod value;
 mod waveform;
 
 pub use coverage::{model_coverage, ModelCoverage, PartNote};
@@ -125,7 +124,8 @@ pub use stepmetrics::{load_step, settling_times, step_metrics, LoadStep, Settlin
 pub use power::{efficiency, mean_power};
 pub use spec::{compare_measured, compare_measured_in, compare_readings, split_readings, ReadingsCompare, evaluate as evaluate_spec, evaluate_worst as evaluate_worst_spec, in_range, measure as measure_spec, Agreement, Inputs as SpecInputs, MeasuredCompare, Spec, SpecEval, SpecKind};
 pub use spectrum::{estimate_frequency, spectrum, stats, thd, Harmonic, Spectrum, Stats, Thd};
-pub use value::{format_value, parse_part_value, parse_value};
+use sch_core::value;
+pub use sch_core::value::{format_value, parse_part_value, parse_value};
 pub use waveform::{parse_source, parse_source_full, Source, Waveform};
 
 #[cfg(test)]

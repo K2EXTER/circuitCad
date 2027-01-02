@@ -61,6 +61,47 @@ fn solids(board: &Board) -> Vec<Vec<Solid>> {
     out
 }
 
+/// A slice of a part's body: the heights it is between, and the corners of what it covers there (mm, seen from above).
+pub type SlabPoints = ((f64, f64), Vec<(f64, f64)>);
+/// How high a slice is (mm).
+const SLICE: f64 = 1.0;
+
+/// Each part's body in slices a millimetre high, each with the points its surface passes at those heights (their hull is what it takes
+/// there): for a placement that looks at the room over the board without comparing the solids.
+pub fn part_slabs(board: &Board) -> Vec<Vec<SlabPoints>> {
+    let slice = |s: &Solid, z0: f64, z1: f64| -> Vec<(f64, f64)> {
+        let mut pts = vec![];
+        for t in &s.tris {
+            for k in 0..3 {
+                let (p, q) = (t[k], t[(k + 1) % 3]);
+                if p[2] >= z0 && p[2] <= z1 {
+                    pts.push((p[0], p[1]));
+                }
+                for z in [z0, z1] {
+                    if (p[2] - z) * (q[2] - z) < 0.0 {
+                        let f = (z - p[2]) / (q[2] - p[2]);
+                        pts.push((p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f));
+                    }
+                }
+            }
+        }
+        pts
+    };
+    solids(board)
+        .iter()
+        .map(|v| {
+            v.iter()
+                .flat_map(|s| {
+                    let n = ((s.hi[2] - s.lo[2]) / SLICE).ceil().max(1.0) as usize;
+                    let h = (s.hi[2] - s.lo[2]) / n as f64;
+                    (0..n).map(move |i| (s.lo[2] + h * i as f64, s.lo[2] + h * (i + 1) as f64)).map(move |(a, b)| ((a, b), slice(s, a, b)))
+                })
+                .filter(|(_, p)| !p.is_empty())
+                .collect()
+        })
+        .collect()
+}
+
 /// Whether the boxes meet with `b` moved by `d`.
 fn boxes_meet(a: ([f64; 3], [f64; 3]), b: ([f64; 3], [f64; 3]), d: [f64; 3]) -> bool {
     (0..3).all(|i| a.0[i] < b.1[i] + d[i] && b.0[i] + d[i] < a.1[i])

@@ -1,29 +1,10 @@
 //! Parts of a hand-built board (stripboard, perfboard) that run into each other, by the shapes of the 3D view
-//! (`pcb_core::body_clash` on `board3d::parts_of`): told in the panel and drawn purple on the board and in the 3D window.
+//! (`part_lib::hand_board::hand_clashes`): told in the panel and drawn purple on the board and in the 3D window.
 
-use super::board3d::parts_of;
 use super::*;
-use pcb_core::body_clash::{body_clashes, BodyClash};
-use sch_core::mount::Mount;
+pub(super) use part_lib::hand_board::hand_clashes as strip_clashes;
+use pcb_core::body_clash::BodyClash;
 use sch_core::stripboard::{At, StripLayout};
-use sch_core::Schematic;
-
-/// Overlaps let pass (mm): between parts that stand stiff in the board (sockets, modules), and where one has leads that give (it leans
-/// out of the way).
-const STIFF: f64 = 0.3;
-const LEANS: f64 = 1.2;
-
-/// The parts of the layout that cannot both be where they are.
-pub(super) fn strip_clashes(l: &StripLayout, sch: &Schematic, library: &[part_lib::PartDef]) -> Vec<BodyClash> {
-    // (a two-lead part, or one of three in a row such as a TO-92)
-    let leans = |r: &str| l.parts.iter().find(|p| p.refdes == r).is_some_and(|p| p.leads.len() <= 3 && !matches!(p.mount, Mount::Back { .. } | Mount::Adapter { .. } | Mount::Socket { .. }));
-    body_clashes(&parts_of(l, sch, library), STIFF)
-        .into_iter()
-        .filter(|c| c.move_by > LEANS || !(leans(&c.a) || leans(&c.b)))
-        // (`b` is the one to move: the small one of the two)
-        .map(|c| if leans(&c.a) && !leans(&c.b) { BodyClash { a: c.b, b: c.a, way: (-c.way.0, -c.way.1), ..c } } else { c })
-        .collect()
-}
 
 /// The way to move a part as a word, seen from the parts' side (`way`: x to the right, y up).
 fn way_word(way: (f64, f64)) -> &'static str {
@@ -71,7 +52,8 @@ pub(super) fn draw_clashes(painter: &egui::Painter, l: &StripLayout, clashes: &[
 mod tests {
     use super::*;
     use sch_core::stripboard::StripPart;
-    use sch_core::Kind;
+    use sch_core::mount::Mount;
+    use sch_core::{Kind, Schematic};
 
     fn two(refdes: &str, a: At, b: At, pins: [&str; 2]) -> StripPart {
         StripPart { refdes: refdes.into(), look: sch_core::breadboard::Look::TwoLead, leads: vec![(pins[0].into(), a), (pins[1].into(), b)], mount: Mount::Leaded }
@@ -105,6 +87,24 @@ mod tests {
         assert_eq!([(1.0, 0.0), (0.0, 1.0), (-1.0, 0.05), (0.7, -0.7), (0.9, -0.05)].map(way_word), ["右", "上", "左", "右下", "右"]);
     }
 
+    /// The automatic layouts keep the bodies apart: rows of LEDs, fuses and big electrolytics that stood in each other when only
+    /// their holes were looked at, with every part on the board and every net joined.
+    #[test]
+    fn the_automatic_layouts_keep_the_bodies_apart() {
+        for name in ["segment_basics", "fuse_basics", "cap_impedance", "battery_bar_lm3914"] {
+            let mut ed = SchEditor::default();
+            ed.load_path(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../docs/examples/{name}.schjson")));
+            let (rooms, opt) = (part_lib::hand_board::hand_rooms(&ed.sch, ed.library.clone()), Default::default());
+            let strip = sch_core::stripboard::strip_layout_with(&ed.sch, opt);
+            for l in [sch_core::perfboard::perf_layout_in(&ed.sch, opt, &rooms), sch_core::stripboard::strip_layout_in(&ed.sch, opt, &rooms)] {
+                let c = strip_clashes(&l, &ed.sch, &ed.library);
+                assert!(c.is_empty(), "{name} perf {}: {c:?}", l.perf);
+                assert_eq!(l.parts.len(), strip.parts.len(), "{name}: every part on the board");
+                assert!(sch_core::stripboard::strip_unjoined(&ed.sch, &l).is_empty() && sch_core::stripboard::strip_check(&ed.sch, &l).is_empty(), "{name}");
+            }
+        }
+    }
+
     /// How many parts run into each other in the automatic layouts of the samples (`--ignored --nocapture`), and how long it takes.
     #[test]
     #[ignore]
@@ -116,19 +116,23 @@ mod tests {
         std::thread::scope(|s| {
             for _ in 0..4 {
                 s.spawn(|| {
-                    while let Some(f) = files.get(next.fetch_add(3, std::sync::atomic::Ordering::Relaxed)) {
+                    while let Some(f) = files.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
                         let mut ed = SchEditor::default();
                         ed.load_path(f.clone());
                         if ed.sch.components.len() > 40 {
                             continue;
                         }
-                        let opt = sch_core::stripboard::StripOptions::for_board(None, None, false);
-                        let l = sch_core::perfboard::perf_layout_with(&ed.sch, opt);
-                        let t = std::time::Instant::now();
-                        let c = strip_clashes(&l, &ed.sch, &ed.library);
-                        let ms = t.elapsed().as_secs_f64() * 1e3;
-                        let what: Vec<String> = c.iter().map(|c| format!("{}-{} {:.1} z{:.0}-{:.0}", c.a, c.b, c.move_by, c.z.0, c.z.1)).collect();
-                        println!("@{} {} parts {ms:.0} ms {}", f.file_stem().unwrap().to_string_lossy(), l.parts.len(), what.join(", "));
+                        for perf in [true, false] {
+                            let opt = sch_core::stripboard::StripOptions::for_board(None, None, false);
+                            let t = std::time::Instant::now();
+                            let rooms = part_lib::hand_board::hand_rooms(&ed.sch, ed.library.clone());
+                            let l = if perf { sch_core::perfboard::perf_layout_in(&ed.sch, opt, &rooms) } else { sch_core::stripboard::strip_layout_in(&ed.sch, opt, &rooms) };
+                            let ms = t.elapsed().as_secs_f64() * 1e3;
+                            let c = strip_clashes(&l, &ed.sch, &ed.library);
+                            let what: Vec<String> = c.iter().map(|c| format!("{}-{} {:.1} z{:.0}-{:.0}", c.a, c.b, c.move_by, c.z.0, c.z.1)).collect();
+                            let apart = sch_core::stripboard::strip_unjoined(&ed.sch, &l).len();
+                            println!("@{}\t{}\tparts={}\tclash={}\tapart={apart}\tlinks={}\tholes={}\tms={ms:.0}\t{}", f.file_stem().unwrap().to_string_lossy(), if perf { "perf" } else { "strip" }, l.parts.len(), c.len(), l.links.len(), l.rows as u32 * l.cols as u32, what.join(", "));
+                        }
                     }
                 });
             }

@@ -316,24 +316,7 @@ fn wire_colour(net: &str, l: &Layout) -> Color32 {
 
 /// The colour bands of a resistor value (two digits, the multiplier, gold for 5 %).
 fn bands(value: &str) -> Option<[Color32; 4]> {
-    const C: [Color32; 10] = [
-        Color32::from_rgb(20, 20, 20),
-        Color32::from_rgb(120, 70, 30),
-        Color32::from_rgb(210, 40, 40),
-        Color32::from_rgb(240, 130, 30),
-        Color32::from_rgb(240, 220, 40),
-        Color32::from_rgb(40, 160, 60),
-        Color32::from_rgb(40, 90, 210),
-        Color32::from_rgb(140, 60, 180),
-        Color32::from_rgb(130, 130, 130),
-        Color32::from_rgb(250, 250, 250),
-    ];
-    let v = sim_core::parse_value(value).filter(|v| *v >= 1.0 && v.is_finite())?;
-    let exp = v.log10().floor() as i32 - 1;
-    let digits = (v / 10f64.powi(exp)).round() as i32;
-    let (a, b) = ((digits / 10).clamp(0, 9) as usize, (digits % 10).clamp(0, 9) as usize);
-    let m = exp.clamp(0, 9) as usize;
-    Some([C[a], C[b], C[m], Color32::from_rgb(200, 160, 60)])
+    Some(part_lib::hand_board::bands(value)?.map(|[r, g, b]| Color32::from_rgb(r, g, b)))
 }
 
 impl BreadboardView {

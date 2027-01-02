@@ -7,12 +7,12 @@ use sch_core::stripboard::{mate_check, mate_parts, Mate, StripLayout};
 
 impl BreadboardView {
     /// The other board's perfboard layout: as saved with it, else laid out now (once; kept for the next check).
-    fn mate_layout(&mut self, k: usize) -> StripLayout {
+    fn mate_layout(&mut self, library: &std::sync::Arc<Vec<part_lib::PartDef>>, k: usize) -> StripLayout {
         if let Some(l) = &self.mates[k].layout {
             return l.clone();
         }
         let m = &self.mates[k];
-        let l = sch_core::perfboard::perf_layout_with(&m.sch, m.opt);
+        let l = sch_core::perfboard::perf_layout_in(&m.sch, m.opt, &part_lib::hand_board::hand_rooms(&m.sch, library.clone()));
         self.mates[k].layout = Some(l.clone());
         l
     }
@@ -32,7 +32,7 @@ impl BreadboardView {
             ui.horizontal_wrapped(|ui| {
                 ui.label(format!("{name} ({})", conns.join("、")));
                 if std::mem::take(&mut self.mate_on_start) | ui.small_button(i18n::tr("照合")).on_hover_text(i18n::tr("この基板と相手の基板の並べ方で、つないだピンの穴の並びを比べます。相手の並べ方が保存されていなければ、相手を自動で並べた形と比べます (少し時間がかかります)")).clicked() {
-                    let other = self.mate_layout(k);
+                    let other = self.mate_layout(&sch.library, k);
                     self.mates[k].found = Some(mate_check(&other, l, &self.mates[k].links));
                 }
                 if ui
@@ -41,7 +41,7 @@ impl BreadboardView {
                     .clicked()
                     && self.strip.around.is_none()
                 {
-                    let other = self.mate_layout(k);
+                    let other = self.mate_layout(&sch.library, k);
                     match mate_parts(&other, &sch.sch, &self.mates[k].links, 2) {
                         Ok(parts) => {
                             let mut from = l.clone();

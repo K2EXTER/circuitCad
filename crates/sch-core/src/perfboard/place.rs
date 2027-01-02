@@ -32,6 +32,8 @@ pub(super) fn place_packed(c: &Circuit, opt: StripOptions, gap: u16, turned: Tur
             stack: c.stack,
             apart: c.apart.clone(),
             swaps: c.swaps.clone(),
+            rooms: c.rooms.clone(),
+            no_via: c.no_via.clone(),
         };
         if sub.on.is_empty() {
             continue;
@@ -100,7 +102,7 @@ pub(super) fn pack(c: &Circuit, wants: &Wants, blocks: &[(usize, &StripLayout)],
         let moved = |dy: u16, dx: u16| -> Vec<StripPart> {
             l.parts.iter().map(|p| StripPart { leads: p.leads.iter().map(|(n, a)| (n.clone(), (a.0 + dy, a.1 + dx))).collect(), ..p.clone() }).collect()
         };
-        let fits_far = |dy: u16, dx: u16, placed: &[StripPart]| moved(dy, dx).iter().all(|p| wants.far_enough(&p.refdes, &p.leads.iter().map(|q| q.1).collect::<Vec<_>>(), placed));
+        let fits_far = |dy: u16, dx: u16, placed: &[StripPart]| moved(dy, dx).iter().all(|p| wants.far_enough(&p.refdes, &p.leads.iter().map(|q| q.1).collect::<Vec<_>>(), placed) && c.rooms.fits(p, placed));
         // clear of every box placed by `span` free holes on each side
         let clear = |y: u16, x: u16| {
             taken.iter().all(|(a, b)| y + l.rows + span <= a.0 || b.0 + 1 + span <= y || x + l.cols + span <= a.1 || b.1 + 1 + span <= x)
@@ -182,6 +184,9 @@ pub(super) fn target_place(s: &Shape, t: (f64, f64), y0: u16, gap: u16, margin: 
     }
     None
 }
+
+/// How many rows further down a two-lead part is looked a place for, when its body fits nowhere by the others.
+const FAR_DOWN: u16 = 16;
 
 /// The holes beside `h` (up, down, left, right) on a board `width` holes wide.
 pub(super) fn beside4(h: At, width: u16) -> impl Iterator<Item = At> {
@@ -279,20 +284,26 @@ pub(super) fn place(c: &Circuit, opt: StripOptions, gap: u16, turned: Turn, sa: 
         for s in order {
             let refdes = &c.on[s.k].0;
             let leads_at = |y: u16, x: u16| -> Vec<At> { s.leads.iter().map(|(_, _, a)| (y + a.0, x + a.1)).collect() };
+            let part_at = |y: u16, x: u16| -> StripPart {
+                let leads = s.leads.iter().map(|(p, _, a)| (p.clone(), (y + a.0, x + a.1))).collect();
+                StripPart { refdes: refdes.clone(), look: s.look, leads, mount: c.mounts.get(refdes).cloned().unwrap_or_default() }
+            };
+            // the distances the table asks for, and its body clear of the others'
+            let stands = |y: u16, x: u16, parts: &[StripPart]| wants.far_enough(refdes, &leads_at(y, x), parts) && c.rooms.fits(&part_at(y, x), parts);
             if let Some(t) = targets.and_then(|t| t.get(refdes)).filter(|_| !is_head(s)) {
                 let y0 = *below.get_or_insert(if shelf > 0 { y + shelf + gap } else { top });
-                let (ty, tx) = target_place(s, *t, y0, gap, margin, width, &blocked, |yy, xx| wants.far_enough(refdes, &leads_at(yy, xx), &parts)).unwrap_or((bottom + gap, margin));
+                let (ty, tx) = target_place(s, *t, y0, gap, margin, width, &blocked, |yy, xx| stands(yy, xx, &parts)).unwrap_or((bottom + gap, margin));
                 for r in ty..ty + s.h {
                     for cc in tx..tx + s.w {
                         blocked.insert((r, cc));
                     }
                 }
-                let leads: Vec<(String, At)> = s.leads.iter().map(|(p, _, a)| (p.clone(), (ty + a.0, tx + a.1))).collect();
-                for (p, a) in &leads {
+                let part = part_at(ty, tx);
+                for (p, a) in &part.leads {
                     at_net.entry(net_of_lead(refdes, p)).or_default().push(*a);
                     lead_net_at.insert(*a, net_of_lead(refdes, p));
                 }
-                parts.push(StripPart { refdes: refdes.clone(), look: s.look, leads, mount: c.mounts.get(refdes).cloned().unwrap_or_default() });
+                parts.push(part);
                 bottom = bottom.max(ty + s.h);
                 continue;
             }
@@ -302,7 +313,7 @@ pub(super) fn place(c: &Circuit, opt: StripOptions, gap: u16, turned: Turn, sa: 
                     x = margin;
                     shelf = 0;
                 }
-                if clear(y, x, s.h, s.w) && wants.far_enough(refdes, &leads_at(y, x), &parts) {
+                if clear(y, x, s.h, s.w) && stands(y, x, &parts) {
                     break;
                 }
                 x += 1;
@@ -312,12 +323,12 @@ pub(super) fn place(c: &Circuit, opt: StripOptions, gap: u16, turned: Turn, sa: 
                     blocked.insert((r, cc));
                 }
             }
-            let leads: Vec<(String, At)> = s.leads.iter().map(|(p, _, a)| (p.clone(), (y + a.0, x + a.1))).collect();
-            for (p, a) in &leads {
+            let part = part_at(y, x);
+            for (p, a) in &part.leads {
                 at_net.entry(net_of_lead(refdes, p)).or_default().push(*a);
                 lead_net_at.insert(*a, net_of_lead(refdes, p));
             }
-            parts.push(StripPart { refdes: refdes.clone(), look: s.look, leads, mount: c.mounts.get(refdes).cloned().unwrap_or_default() });
+            parts.push(part);
             x += s.w + gap;
             shelf = shelf.max(s.h);
             bottom = bottom.max(y + shelf);
@@ -336,9 +347,17 @@ pub(super) fn place(c: &Circuit, opt: StripOptions, gap: u16, turned: Turn, sa: 
             let near = |n: &str, a: At, at_net: &BTreeMap<String, Vec<At>>| -> u32 { at_net.get(n).map(|v| v.iter().map(|b| a.0.abs_diff(b.0) as u32 + a.1.abs_diff(b.1) as u32).min().unwrap_or(0)).unwrap_or(0) };
             let mates: Vec<At> = parts.iter().filter(|p| wants.together(refdes, &p.refdes)).flat_map(|p| p.leads.iter().map(|x| x.1)).collect();
             let mut best: Option<(u32, At, At)> = None;
+            let stands = |p: At, q: At, parts: &[StripPart]| {
+                let leads = vec![(pins[0].0.clone(), p), (pins[1].0.clone(), q)];
+                c.rooms.fits(&StripPart { refdes: refdes.clone(), look: *look, leads, mount: c.mounts.get(refdes).cloned().unwrap_or_default() }, parts)
+            };
             let serves = wants.bypass_of(refdes).and_then(|(ic, limit)| Some((parts.iter().find(|p| p.refdes == ic)?.clone(), limit)));
             let reach = bottom.max(wants.keep.iter().flat_map(|p| p.leads.iter().map(|x| x.1 .0 + 1)).max().unwrap_or(0));
-            for r in top..reach + 4 {
+            // (tall or wide bodies all round can leave no place by what is placed: further down then)
+            for r in top..reach + 4 + FAR_DOWN {
+                if r >= reach + 4 && best.is_some() {
+                    break;
+                }
                 for cc in 0..width {
                     for (dr, dc) in [(0, SPAN), (SPAN, 0)] {
                         let (a, b) = ((r, cc), (r + dr, cc + dc));
@@ -386,7 +405,7 @@ pub(super) fn place(c: &Circuit, opt: StripOptions, gap: u16, turned: Turn, sa: 
                                 (8.0 * gap + 40.0 * (gap - limit).max(0.0)) as u32
                             });
                             let cost = 4 * (near(&pins[0].1, p, &at_net) + near(&pins[1].1, q, &at_net)) + group + crowd(p, &pins[0].1) + crowd(q, &pins[1].1) + aim + by;
-                            if best.is_none_or(|x| cost < x.0) {
+                            if best.is_none_or(|x| cost < x.0) && stands(p, q, &parts) {
                                 best = Some((cost, p, q));
                             }
                         }

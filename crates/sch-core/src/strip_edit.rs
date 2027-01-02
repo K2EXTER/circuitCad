@@ -4,7 +4,7 @@
 //!
 //! Every change gives a new layout; whether it still joins what the schematic joins is `strip_check`'s to say, run again after each.
 
-use crate::stripboard::{strip_layout_with, At, Link, StripLayout, StripOptions, StripPart};
+use crate::stripboard::{At, Link, StripLayout, StripOptions, StripPart};
 use crate::{extract, Schematic};
 use std::collections::BTreeMap;
 
@@ -795,7 +795,12 @@ fn same_parts(s: &Schematic, saved: &StripLayout) -> Option<StripLayout> {
 /// new parts need are drawn: each line of the ratsnest that ends at a new part, between the free holes nearest its ends on their
 /// pieces of strip; a piece with no free hole leaves its net apart, which the check names.
 pub fn synced(s: &Schematic, saved: &StripLayout, opt: StripOptions) -> StripLayout {
-    let mut out = synced_parts(s, saved, opt);
+    synced_in(s, saved, opt, &Default::default())
+}
+
+/// The same with the room each part's body takes known (`rooms`), for the parts new to the board.
+pub fn synced_in(s: &Schematic, saved: &StripLayout, opt: StripOptions, rooms: &crate::rooms::Rooms) -> StripLayout {
+    let mut out = synced_parts(s, saved, opt, rooms);
     untinned_over_new(saved, &mut out);
     out
 }
@@ -822,7 +827,7 @@ fn untinned_over_new(before: &StripLayout, out: &mut StripLayout) {
     }
 }
 
-fn synced_parts(s: &Schematic, saved: &StripLayout, opt: StripOptions) -> StripLayout {
+fn synced_parts(s: &Schematic, saved: &StripLayout, opt: StripOptions, rooms: &crate::rooms::Rooms) -> StripLayout {
     // a chip put on another way (an adapter of another width or with other pads): its leads moved to where that puts them
     let saved = &with_ways_on(s, saved);
     // the same parts with the same pins and the same parts off the board (a hand edit of the layout, nothing new in the schematic):
@@ -831,7 +836,7 @@ fn synced_parts(s: &Schematic, saved: &StripLayout, opt: StripOptions) -> StripL
     if let Some(out) = same_parts(s, saved) {
         return out;
     }
-    let auto = if saved.perf { crate::perfboard::perf_layout_with(s, opt) } else { strip_layout_with(s, opt) };
+    let auto = if saved.perf { crate::perfboard::perf_layout_in(s, opt, rooms) } else { crate::stripboard::strip_layout_in(s, opt, rooms) };
     let mut out = saved.clone();
     let pins = |leads: &[(String, At)]| {
         let mut v: Vec<&String> = leads.iter().map(|(p, _)| p).collect();
