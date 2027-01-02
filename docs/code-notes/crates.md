@@ -99,10 +99,12 @@ CLAUDE.md のクレートの表にあった、ファイルごとの説明。CLAU
 - ユニバーサル基板専用の並べ方 (部品を近くに・裏の線を縦横に・表の線で飛ぶ) `perfboard.rs`(試す流れと選び方。`perfboard/` に部品の形 `shape`・要件 `wants`・置き方 `place`・二次配置法 + SimPL の広げ方 `simpl`・焼きなまし `anneal`・裏のチップ `back`・川 `river`・配線 `route`・引いたあと 1 ネットずつ引き直して短く `reroute`・並べたあとの線 (面・自動配線・足した部品) `wires`・先に固定する部品 `lock`)
 - 電線の区間ごとの電流 (動く点。画面は `app/flow_dots.rs`) `flow.rs`
 - スイッチの接点の動き (閉じる・開く・ばたつき。過渡解析で。CLI `contact`) `contact.rs`
+- 描いた等価回路を `.subckt` に `model_sheet.rs`、逆にモデルの文を図に `model_read.rs`
 
 ### `part-lib`
 
 - 部品JSON(`*.part.json`)
+- EasyEDA の記号とフットプリントを読む `easyeda.rs`、部品のモデルを図にする・端子とユニット `model_draw.rs`
 - `examples/` が同梱部品。メーカーのシリーズ(値ごとの部品に展開。`series.rs`、`series/*.series.json`)。1 冊の型番違い(電圧・パッケージ)を版ごとの部品に展開する `variants.rs`。電解コンデンサを型番の一覧の表とシリーズの共通の表(`elcaps/*.elcap.json`)から作る `elcap.rs`(`ccad lineup`)。日本電産 MFS のスライドスイッチ 13 個を 1 行ずつの表から作る `slide.rs`
 - パワーインダクタを同じく(`coils/*.coil.json`)作る `coil.rs`
 - ツェナーダイオードを同じく(`zeners/*.zener.json`)作る `zener.rs`

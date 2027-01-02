@@ -66,3 +66,17 @@ gspice` にあるときだけ実行され、無ければ何もせず通る)。�
 - `KicadFootprint.body`: F.Fab の層の線・四角・多角形・弧・円の外接の四角 (中心と幅・高さ、y は上向き)。`to_part` が部品の本体の枠 (`body`) にする (記号つきの取り込みも)。高さは KiCad のフットプリントに無いので入れない。
 - 画面: 回路図の「KiCadから取り込み」の窓のファイルの選択に `.kicad_mod` を足した (`schematic/kicad_import.rs`、`alone` のとき「ピンに名前を付けて、同じ名前をまとめる」の案内)。`--kicad-lib x.kicad_mod` でも開く。そのあとライブラリの「編集…」で名前を付け、「③ ピン」の「同じ名前をまとめる」(`app/partform.md`)。
 - 試験: `a_kicad_footprint_alone_becomes_a_part` (重なった A1/B12 と 2 か所の A6・二重の S1・Fab の枠と庭 (CrtYd) の違い)。
+
+## `easyeda.rs` — EasyEDA の記号とフットプリント (2027-01-02、候補 Q31)
+Standard 版の「EasyEDA ソース」の JSON (形式は https://docs.easyeda.com/en/DocumentFormat/EasyEDA-Document-Format/ ) を `KicadSymbol`・`KicadFootprint` に直し、あとは KiCad と同じ道 (`kicad::to_part`・画面 `schematic/kicad_import.rs` の `easyeda` の印・CLI `part import`)。
+- 1 行が `~` 区切り、座標の 1 目盛りは 10 mil。記号は `P` (ピン)・`R`・`E`・`PL`・`PG`・`PT`・`A`・`T`、フットプリントは `PAD`・`HOLE`・`TRACK`・`CIRCLE`・`ARC`。SVG のパスは自前で線に直す。
+- `HOLE` の 3 つ目は半径として読む (公式の文は直径と書くが、KiCad の取り込みも半径で読む)。**EasyEDA から書き出した本物のファイルではまだ確かめていない** (試験は手で書いた `testdata/easyeda_*.json`)。
+- 「.1」「.2」で終わる名前の記号は 1 つの部品のユニットにまとめる。LCSC の番号は `shops` に入る。出どころは `KicadSymbol::source`。
+- Pro 版は断る。番号からの取得はしない (理由は `docs/integration-policy.md`)。
+
+## `model_draw.rs` と `sch-core/model_read.rs` — モデルの文を図に (2027-01-02、候補 Q32)
+`PartDef::model_drawing()` → `model_read::from_subckt`。素子を 1 つずつ `ModelSheet` の部品にし、ネットラベルでつないで `tidy`、最後に `in_columns` で画面の形の列に並べる (`tidy` は小さなまとまりを縦に積むため)。
+- 断るもの: 中で別のモデルを呼ぶ `X`・結合 `K`・面積の倍率・別の基板の端子・同じ名前で別のノードのピン・「0」という名前のピン。理由は行ごとに出し、モデルはそのまま。
+- ラベル「0」は、部品に GND のピンがあるときの SPICE の 0 番 (GND のピンとは別)。
+- デジタルのセル (`Yname nand …`) は `MODEL_CELL`。値の中のノードは `#n` (ピンの番号)。
+- 試験 `tests_model_read.rs`: 同梱のモデル約 1,000 個を図にしてまたモデルにし、ノードの名前の付け替えだけで同じ文になるかを見る。断るのは 30 個まで。

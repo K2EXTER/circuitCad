@@ -29,10 +29,15 @@ pub(super) fn apply(app: &mut App, a: &Args) {
             app.sch.resume_form(id);
         }
     }
-    // --form-draw [N [done]]: 「等価回路を描く」 with example N on it; done: made into the model
+    // --form-draw [N [done]]: 「等価回路を描く」 with example N on it; done: made into the model; --form-draw model [done]: the form's own
+    // model as a drawing
     if let Some(i) = a.all("--form-draw").next() {
         let w = |k: usize| a.words::<1>(i + k).map(|w| w[0].to_string());
-        app.sch.draw_model_from_args(w(1).and_then(|n| n.parse().ok()), w(2).as_deref() == Some("done"));
+        if w(1).as_deref() == Some("model") {
+            app.sch.draw_model_text_from_args(w(2).as_deref() == Some("done"));
+        } else {
+            app.sch.draw_model_from_args(w(1).and_then(|n| n.parse().ok()), w(2).as_deref() == Some("done"));
+        }
     }
     // --form-arrange: 「役割で並べる」 on the form's pins; --form-try [open]: 「試す回路」 (and the circuit opened)
     if a.has("--form-arrange") {
@@ -78,8 +83,11 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     // --kicad-lib <file>[|part]: the "KiCadから取り込み" window on that library, that part chosen
     if let Some(f) = a.val("--kicad-lib") {
         let (f, part) = f.split_once('|').unwrap_or((f, ""));
+        // a footprint's file after the part: LIB|PART|FOOTPRINT (EasyEDA keeps the two apart)
+        let (part, fp) = part.split_once('|').unwrap_or((part, ""));
         app.sch.open_kicad_import_file(std::path::Path::new(f));
         app.sch.choose_kicad_part(part);
+        app.sch.choose_import_footprint(fp);
     }
     // --series-form <series>: the window that makes a series of one's own, from that series
     if let Some(n) = a.val("--series-form") {

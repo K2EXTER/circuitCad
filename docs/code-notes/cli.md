@@ -49,6 +49,7 @@
 - ピン名の兼用(`build.rs` の `pins_named`): 名前の全体が一致するピンが先、無ければ `/` で区切った名前の一部(`REFP1/AIN6` の `AIN6`)。`net`・`nc`(`pin_points`)と `sheet port`(1 本に決まるときだけ)が使う。名前に `/` を含めて書いたときは全体の一致だけ。テスト `one_name_of_a_dual_use_pin_is_enough`。
 - `sheet tidy [all]`(`sheetcmd.rs` の `tidy_active`): 部品の箱(ピンと、ライブラリ部品なら本体の枠。`part_bounds`)の面積の合計から段の幅(面積 × 1.7 の平方根)を決めて、作った順に段へ詰める。ラベルは、動かす前に「そのラベルの位置にピンがある最初の部品」に決めてから、その部品の動きと一緒に動かす(二度動かさない)。配線のあるシートは断る。実例: 3 シート版の 49 部品のシートが 横 96 × 縦 320 → 90 × 76。テスト `tidy_packs_a_sprawling_sheet_into_a_compact_one_and_keeps_the_circuit`。
 - `libcmd.rs`: `lib [reload]`(`Session.lib_dir` から読み直す)と `part import`。`.subcircuit` の本体は、コメント行を省いて `sim.text` に入れる。取り込む前に `add_subckt_instance` で読めるか試す(読めない素子は、ここで理由つきで断る)。ピンの辺は `side_for`(名前から)、フットプリントは `package=` の部品から借りる。ADA4522(ADI)の `.cir` で `pins=IN+,IN-,V+,V-,OUT map=3,2,8,4,1` を使って確かめた。**取り込んだ部品はあなたのライブラリの中の1ファイルで、メーカーのモデルの再配布になることがある**ので、リポジトリには入れない。
+- `libcmd.rs` の `part draw`・`part model` (2027-01-02): 図は画面の描く画面と同じ `ModelSheet`。`part draw` は回路を入れ替えるので、前の計算の結果も消す。`add MODEL_*` の値は空白を含めて 1 つの値として読む (`add MODEL_D IS=1e-12 N=1.5`)。R・L・C の値は `{名前}` も受ける。
 - `dc probe=` と `sweep`(`build.rs`): `probe=` は括弧の外のカンマで区切る(`V(a,b)` があるため)。`sweep` は部品の値を書き換えて `dc_op` を呼ぶだけ(`sim_core::param_sweep` は使わない: あれは解析の種類ごとの曲線用)。終わったら値を戻す。
 - `value` は残りの語をスペースでつなぐ(`split_words` が引用符を扱うので、どちらの書き方でも同じ値になる)。
 - `tests/integration/common.rs` の `ccad` は、部品を書く台本(`part import`・`lib reload`)だけ別の部品フォルダを使う(並列のテストが同じフォルダの同梱部品のコピーや `part import` を半端に読むことがあった)。

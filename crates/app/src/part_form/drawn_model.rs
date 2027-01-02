@@ -3,7 +3,7 @@
 
 use super::{FormRequest, FormTab, PartForm, SimChoice};
 use eframe::egui;
-use sch_core::model_sheet::{Made, Terminal};
+use sch_core::model_sheet::{Made, ModelSheet, Terminal};
 use sch_core::PinSide;
 
 /// The short name of a row of the ratings: its last word in Latin letters ("順方向電圧 Vf" → VF, "オン抵抗 RDS(on)" → RDSON).
@@ -36,20 +36,27 @@ fn first_number(cell: &str) -> Option<f64> {
 }
 
 impl PartForm {
-    /// The pins the model has a terminal for (not the ones that are not connected), with their side of the symbol.
-    pub fn model_terminals(&self) -> Result<Vec<(Terminal, PinSide)>, String> {
-        let pins = self.parse_pins()?;
-        let half = pins.len().div_ceil(2);
-        let v: Vec<(Terminal, PinSide)> = pins
-            .iter()
-            .enumerate()
-            .filter(|(_, p)| p.kind.or_else(|| sch_core::PinKind::guess_from_name(&p.name)) != Some(sch_core::PinKind::Nc))
-            .map(|(i, p)| (Terminal { number: p.number.clone(), name: p.name.clone() }, p.side.unwrap_or(if i < half { PinSide::Left } else { PinSide::Right })))
-            .collect();
+    /// The pins the model has a terminal for (not the ones that are not connected), with their side of the symbol; of unit A for a
+    /// model of one unit.
+    pub fn model_terminals(&self, unit: bool) -> Result<Vec<(Terminal, PinSide)>, String> {
+        let v = part_lib::model_terminals(&self.parse_pins()?, unit);
         if v.is_empty() {
             return Err(i18n::tr("ピン表にピンがありません。先に「③ ピン」でピンを入れてください").to_string());
         }
         Ok(v)
+    }
+
+    /// The model in the boxes of the tab as a drawing; Err: what of it has no place in one.
+    pub fn model_as_drawing(&self) -> Result<ModelSheet, Vec<String>> {
+        let mut def = self.to_def().map_err(|e| vec![e])?;
+        def.model_sheet = None;
+        def.model_drawing()
+    }
+
+    /// Why the model could not be drawn, said beside the button (under the boxes a long model puts it out of sight).
+    pub fn refuse_drawing(&mut self, why: String) {
+        self.tab = FormTab::Sim;
+        self.draw_refused = Some(why);
     }
 
     /// The figures of the data sheet a drawing may name in braces: (name, value, what it is).
@@ -71,14 +78,17 @@ impl PartForm {
         v
     }
 
-    /// The model made on the desk, in the boxes of the simulation tab, read once by the simulator.
-    pub fn take_drawn_model(&mut self, m: Made) {
+    /// The model made on the desk, in the boxes of the simulation tab, read once by the simulator. `units`: each unit's pins, for a
+    /// model of one unit.
+    pub fn take_drawn_model(&mut self, m: Made, units: Vec<Vec<String>>) {
         let name = m.text.lines().find_map(|l| l.strip_prefix(".subckt ")).and_then(|l| l.split_whitespace().next()).unwrap_or("MODEL1").to_string();
+        self.draw_refused = None;
         self.sim = SimChoice::Subckt;
         self.sim_element.clear();
         self.sim_name = name;
         self.sim_pins = m.pins.join(" ");
-        self.sim_units.clear();
+        let several = units.len();
+        self.sim_units = units;
         // (what was written there was about the model before)
         self.sim_limits = i18n::tr("自分で描いた等価回路のモデルです。図に入れた働きだけを表し、入れていないもの (温度・ばらつき・容量・電流の限界など) は計算に出ません").to_string();
         let source = i18n::tr("自分で描いた等価回路").to_string();
@@ -92,6 +102,9 @@ impl PartForm {
         if !m.used.is_empty() {
             said.push(i18n::trf!("使った値: {}", m.used.iter().map(|(k, v)| format!("{k} = {}", sim_core::format_value(*v))).collect::<Vec<_>>().join("・")));
         }
+        if several > 1 {
+            said.push(i18n::trf!("1 ユニットぶんのモデルを、{several} ユニットに 1 つずつ入れます。下の「ユニットごとの端子」をピン表と見比べてください"));
+        }
         said.extend(m.notes);
         if m.vendor {
             said.push(i18n::tr("メーカーのモデルを使った部品が図に入っているので、この部品をほかの人に渡すときは、メーカーの条件を確かめてください").to_string());
@@ -102,13 +115,20 @@ impl PartForm {
     /// The button that opens the desk, at the top of the simulation tab.
     pub(super) fn drawn_model_ui(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            let why = self.model_terminals().is_err().then_some("ピン表にピンがありません。先に「③ ピン」でピンを入れます");
+            let why = self.model_terminals(false).is_err().then_some("ピン表にピンがありません。先に「③ ピン」でピンを入れます");
             let label = if self.model_sheet.is_some() { "描いた等価回路を直す…" } else { "等価回路を描いてモデルにする…" };
             if crate::widgets::unless(ui, why, egui::Button::new(i18n::tr(label)))
                 .on_hover_text(i18n::tr("ひな形の無い部品 (スイッチ・ヒューズ・トランス・リレーなど) のモデルを、抵抗・コンデンサ・式の電源・スイッチなどを回路図のように並べて作ります。SPICE の文を書く必要はありません。描いた図は部品に残るので、あとで直せます"))
                 .clicked()
             {
                 self.request = Some(FormRequest::DrawModel);
+            }
+            if self.model_sheet.is_none()
+                && self.sim != SimChoice::None
+                && !self.sim_text.trim().is_empty()
+                && ui.button(i18n::tr("いまのモデルを図にする…")).on_hover_text(i18n::tr("下に入っているモデルの文 (かんたん作成で作ったもの・貼り付けたもの) を、等価回路の図に直して開きます。中身を見ながら値や素子を変えて、またモデルに戻せます。中で別のモデルを呼ぶものなど、図に直せないときは、どの行かを出してそのままにします")).clicked()
+            {
+                self.request = Some(FormRequest::DrawModelText);
             }
             if self.model_sheet.is_some() {
                 let parts = self.model_sheet.as_ref().map_or(0, |s| s.sch.components.iter().filter(|c| !c.kind.is_power_symbol()).count());
@@ -118,6 +138,14 @@ impl PartForm {
                 }
             }
         });
+        if let Some(why) = self.draw_refused.clone() {
+            ui.horizontal_wrapped(|ui| {
+                ui.colored_label(crate::theme::error(), why);
+                if ui.small_button("×").on_hover_text(i18n::tr("この知らせを消します")).clicked() {
+                    self.draw_refused = None;
+                }
+            });
+        }
     }
 }
 
@@ -143,9 +171,9 @@ mod tests {
     #[test]
     fn the_pins_that_are_not_connected_have_no_terminal() {
         let f = PartForm { pins_text: "1 IN\n2 NC\n3 GND\n4 OUT right".into(), ..Default::default() };
-        let t = f.model_terminals().unwrap();
+        let t = f.model_terminals(false).unwrap();
         assert_eq!(t.iter().map(|t| t.0.number.as_str()).collect::<Vec<_>>(), ["1", "3", "4"]);
         assert_eq!(t[2].1, PinSide::Right);
-        assert!(PartForm { pins_text: String::new(), ..Default::default() }.model_terminals().is_err());
+        assert!(PartForm { pins_text: String::new(), ..Default::default() }.model_terminals(false).is_err());
     }
 }

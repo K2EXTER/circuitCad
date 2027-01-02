@@ -165,7 +165,7 @@ fn drawn_symbol(p: &AscPart, sym: &crate::ltspice::Symbol) -> KicadSymbol {
         .collect();
     let value = if p.attr("Value").is_empty() { sym.value.clone() } else { p.attr("Value").to_string() };
     let name = if value.is_empty() { p.base_symbol().to_string() } else { value.clone() };
-    KicadSymbol { name, prefix: if sym.prefix.is_empty() { "U".into() } else { sym.prefix.clone() }, value, description: sym.description.clone(), datasheet: String::new(), footprint: String::new(), pins, units: 1, drawing: None }
+    KicadSymbol { name, prefix: if sym.prefix.is_empty() { "U".into() } else { sym.prefix.clone() }, value, description: sym.description.clone(), datasheet: String::new(), footprint: String::new(), pins, units: 1, drawing: None, source: "LTspice", lcsc: String::new() }
 }
 
 /// Lay the parts out in rows and connect them by net labels. `lib` is the part library (for diodes, transistors and ICs named
@@ -227,9 +227,7 @@ pub fn import(a: &AscSch, lib: &[PartDef]) -> Imported {
             Pick::Basic(k) => sch.add(*k, (0, 0), 0),
             Pick::Lib(d) => sch.add_custom(d.symbol(), &d.default_value(), &d.footprint_name(), (0, 0), 0),
             Pick::Drawn => match to_part(&drawn_symbol(p, sym), None) {
-                Ok(mut d) => {
-                    d.category = "LTspice".into();
-                    d.description = d.description.replace("KiCad から取り込み", "LTspice から取り込み");
+                Ok(d) => {
                     sch.add_custom(d.symbol(), &d.default_value(), &d.footprint_name(), (0, 0), 0)
                 }
                 Err(e) => {

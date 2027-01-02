@@ -38,6 +38,7 @@ pub mod build_order;
 pub mod pindefs;
 pub mod firmware;
 pub mod adc_measure;
+pub mod model_read;
 pub mod model_sheet;
 pub mod pin_plan;
 pub mod tidy;

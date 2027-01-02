@@ -68,6 +68,16 @@ pub(crate) struct Body {
 
 /// The cards of a flat sheet; `nd` gives the node a part's pin is on.
 pub(crate) fn body(s: &Schematic, nd: &dyn Fn(&str, &str) -> String) -> Body {
+    cards(s, nd, false)
+}
+
+/// The cards of a part's model, which only our simulator reads: what the value of an R, L or C says besides its figure (TC1, ISAT,
+/// LCURVE, a charge) stays, as it is.
+pub(crate) fn model_body(s: &Schematic, nd: &dyn Fn(&str, &str) -> String) -> Body {
+    cards(s, nd, true)
+}
+
+fn cards(s: &Schematic, nd: &dyn Fn(&str, &str) -> String, model: bool) -> Body {
     let mut out = String::new();
     let mut element_models = String::new();
     let mut diode_models = false;
@@ -80,7 +90,11 @@ pub(crate) fn body(s: &Schematic, nd: &dyn Fn(&str, &str) -> String) -> Body {
             let _ = writeln!(out, "* {r}: not fitted");
             continue;
         }
+        let ours = |v: &str| ["ESR", "ESL", "BIAS", "DCR"].iter().any(|k| v.split_whitespace().any(|t| t.to_ascii_uppercase().starts_with(&format!("{k}="))));
         match c.kind {
+            Kind::Resistor | Kind::Capacitor | Kind::Inductor if model && c.value.contains('=') && !ours(&c.value) => {
+                let _ = writeln!(out, "{r} {} {} {}", nd(r, "1"), nd(r, "2"), c.value.trim());
+            }
             Kind::Resistor | Kind::Capacitor | Kind::Inductor => {
                 // "100n ESR=20m ESL=5n" / "10u DCR=0.1": expand the parasitics into series elements
                 let mut tok = c.value.split_whitespace();

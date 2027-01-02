@@ -23,6 +23,14 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
                                         make a library part from a maker's SPICE .subckt (a plain-text file you downloaded):
                                         pins = the symbol's pin names in the subcircuit's node order, map = their pin numbers,
                                         package = a library part whose footprint is borrowed (default TL072, SOIC-8). Encrypted models are refused.
+  part import FILE.json [footprint=FILE2.json] [symbol=NAME] [name=NAME]
+                                        make a library part from a symbol and a footprint you saved yourself from EasyEDA (Standard: File > EasyEDA
+                                        Source), or from KiCad's .kicad_sym / .kicad_mod / a maker's zip for KiCad (no simulation model)
+  part draw NAME                        the part's model as a circuit in place of the current one: its pins are the nets of their names. Change it,
+                                        then 'part model'. Elements only a model has: add MODEL_V, MODEL_I, MODEL_SW, MODEL_TR, MODEL_D, MODEL_NPN ...
+  part model NAME [as=NEW] [values=RON=0.05,VT=2] [unit=1]
+                                        the current circuit as a .subckt with the pins of library part NAME (nets named as its pins; {RON} in a value
+                                        is the figure of values=). as=NEW keeps it as a library part; unit=1: drawn for unit A of a dual or quad part
   lib [reload]                          the library folder and the number of parts; 'lib reload' reads it again (after part import or editing a file)
   libsync [apply=1] [parts=K1,U1]       the placed parts whose copy is older than the library (a model added or corrected since): listed, and
                                         brought up to date with apply=1 (place, reference and value kept; the copy's pins kept if the library's differ)
@@ -428,7 +436,7 @@ impl Session {
         if matches!(w[0].to_ascii_lowercase().as_str(), "new" | "open" | "add" | "value" | "net" | "unnet" | "remove" | "sheet") {
             (self.last_dc, self.last_tran, self.last_ac, self.last_leak) = (None, None, None, None);
         }
-        if matches!(w[0].to_ascii_lowercase().as_str(), "new" | "open" | "import_ltspice" | "import_kicad") {
+        if matches!(w[0].to_ascii_lowercase().as_str(), "new" | "open" | "import_ltspice" | "import_kicad") || w.len() > 1 && w[0].eq_ignore_ascii_case("part") && w[1].eq_ignore_ascii_case("draw") {
             self.first_sheet_name = None;
             self.asbuilt = Default::default();
         }
@@ -502,6 +510,8 @@ impl Session {
             "parts" => Ok(self.parts(args)),
             "choose" => self.choose(args),
             "part" if args.first().is_some_and(|a| a.eq_ignore_ascii_case("import")) => self.part_import(&args[1..]),
+            "part" if args.first().is_some_and(|a| a.eq_ignore_ascii_case("draw")) => self.part_draw(&args[1..]),
+            "part" if args.first().is_some_and(|a| a.eq_ignore_ascii_case("model")) => self.part_model(&args[1..]),
             "part" => self.part(args),
             "lib" => self.lib_cmd(args),
             "sheet" => self.sheet(args),

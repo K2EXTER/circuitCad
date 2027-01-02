@@ -179,6 +179,12 @@ impl Session {
         let Some(file) = pos.first() else {
             return Err("part import FILE [name=NAME] [subckt=SUB] [pins=A,B,..] [map=1,2,..] [package=PART]   (pins: the symbol's pin names in the subcircuit's node order; map: their pin numbers; package: a library part whose footprint to borrow, default TL072 = SOIC-8)".into());
         };
+        let ext = std::path::Path::new(file).extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+        if matches!(ext.as_str(), "json" | "kicad_sym" | "lib" | "kicad_mod" | "zip")
+            && let Some(answer) = self.part_from_drawing(file, &ext, &kv)?
+        {
+            return Ok(answer);
+        }
         let text = read_model(file)?;
         let (sub, nodes, body) = find_subckt(&text, opt(&kv, "subckt").unwrap_or(""))?;
         let list = |key: &str| opt(&kv, key).map(|s| s.split(',').map(|x| x.trim().to_string()).collect::<Vec<_>>());
@@ -230,15 +236,133 @@ impl Session {
             companions: vec![],
             sheet: None,
         };
-        let path = part_lib::save(&self.lib_dir, &part).map_err(|e| format!("cannot write the part file: {e}"))?;
-        let (lib, errors) = part_lib::load_library(&self.lib_dir);
-        self.lib = lib.into();
-        self.lib_errors = errors;
+        let path = self.keep_part(&part)?;
         let todo = vec![
             format!("footprint: borrowed from {} ({}): check the pads against the data sheet", donor.name, donor_footprint),
             "pin numbers: check 'map' against the data sheet's pin out (the node order of the subcircuit is not the package's pin order)".to_string(),
         ];
         Ok(obj(json!({"saved": path.display().to_string(), "name": name, "subckt": sub, "nodes": nodes, "pins": names, "numbers": numbers, "todo": todo, "hint": format!("add {name} as=U1")})))
+    }
+
+    /// `part draw NAME`: the part's model as the current circuit, each pin a net of its name.
+    pub fn part_draw(&mut self, args: &[String]) -> Res {
+        let name = args.first().ok_or("part draw NAME   (the part's model as a circuit in place of the current one)")?;
+        let d = self.find_part(name)?.clone();
+        let m = d.model_drawing().map_err(|e| format!("{}: {}", d.name, e.join(" / ")))?;
+        let pins: Vec<String> = d.model_terminals(m.unit).into_iter().map(|t| format!("{} {}", t.0.number, t.0.name)).collect();
+        self.sch = m.sch;
+        // the pins are the nets of their names here: the desk of the app puts its own ports
+        self.sch.ports.iter().for_each(|p| self.sch.labels.push(sch_core::Label { pos: p.pos, text: p.name.clone() }));
+        self.sch.ports.clear();
+        self.extras.clear();
+        self.cursor = self.cursor_below();
+        (self.last_dc, self.last_tran, self.last_ac, self.last_leak) = (None, None, None, None);
+        let values: Vec<String> = m.values.lines().map(|l| l.replace(' ', "")).filter(|l| !l.is_empty()).collect();
+        Ok(obj(json!({"part": d.name, "elements": self.sch.components.iter().filter(|c| !c.kind.is_power_symbol()).count(), "pins": pins, "values": values, "unit": m.unit,
+            "hint": format!("part model {} as=NEW{}{}", d.name, if values.is_empty() { String::new() } else { format!(" values={}", values.join(",")) }, if m.unit { " unit=1" } else { "" })})))
+    }
+
+    /// `part model NAME`: the current circuit as the model of that part's pins; `as=NEW` writes a part with it.
+    pub fn part_model(&mut self, args: &[String]) -> Res {
+        use sch_core::model_sheet::{own_values, to_subckt, with_ports, ModelSheet, Terminal};
+        let (pos, kv) = options(args);
+        let name = pos.first().ok_or("part model NAME [as=NEW] [values=RON=0.05,VT=2] [unit=1]   (the current circuit as a .subckt with the pins of library part NAME)")?;
+        let mut d = self.find_part(name)?.clone();
+        let unit = opt(&kv, "unit").is_some_and(|u| !matches!(u, "0" | "off"));
+        if unit && !d.pins.iter().any(|p| p.unit > 0) {
+            return Err(format!("unit=1: {} has one unit only", d.name));
+        }
+        let sides = d.model_terminals(unit);
+        let sheet = with_ports(&self.sch, &sides);
+        let terminals: Vec<Terminal> = sides.into_iter().map(|t| t.0).collect();
+        let text = opt(&kv, "values").unwrap_or("").replace(',', "\n");
+        let values = own_values(&text, sim_core::parse_value)?;
+        let new = opt(&kv, "as").unwrap_or(&d.name).to_string();
+        if opt(&kv, "as").is_some() && self.lib.iter().any(|p| p.name.eq_ignore_ascii_case(&new)) {
+            return Err(format!("as={new}: the library has a part of this name already; give it another"));
+        }
+        let word: String = new.chars().map(|c| if c.is_ascii_alphanumeric() || matches!(c, '-' | '_') { c } else { '_' }).collect();
+        let made = to_subckt(&sheet, &word, &terminals, &values).map_err(|e| e.join("\n"))?;
+        let units = if unit { part_lib::model_draw::infer_units(&d.pins, &made.pins)? } else { vec![] };
+        // the simulator must read it before it is offered
+        let mut probe = sim_core::Circuit::new();
+        let ids: Vec<usize> = (0..made.pins.len()).map(|i| probe.node(&format!("n{i}"))).collect();
+        sim_core::add_subckt_instance(&mut probe, "X1", &word, &made.text, &ids).map_err(|e| format!("the simulator cannot read the model made: {e}"))?;
+        let mut answer = json!({"name": new, "pins": made.pins, "units": units, "notes": made.notes, "used": made.used, "text": made.text});
+        if opt(&kv, "as").is_some() {
+            d.name = new.clone();
+            d.sim = Some(SimModel {
+                units,
+                kind: SimKind::Subckt,
+                element: String::new(),
+                name: word,
+                text: made.text,
+                pins: made.pins,
+                params: Default::default(),
+                limits: vec!["自分で描いた等価回路のモデルです。図に入れた働きだけを表し、入れていないもの (温度・ばらつき・容量・電流の限界など) は計算に出ません".into()],
+                origin: Some(sch_core::ModelOrigin::new(if made.vendor { sch_core::OriginKind::Vendor } else { sch_core::OriginKind::Equivalent }, "自分で描いた等価回路".to_string())),
+            });
+            d.model_sheet = Some(ModelSheet { sch: sheet, values: text, unit });
+            answer["saved"] = self.keep_part(&d)?.display().to_string().into();
+            answer["hint"] = format!("add {new} as=U1").into();
+        }
+        Ok(obj(answer))
+    }
+
+    /// Writes a part to the library folder and reads the library again.
+    pub(crate) fn keep_part(&mut self, part: &PartDef) -> Result<std::path::PathBuf, String> {
+        let path = part_lib::save(&self.lib_dir, part).map_err(|e| format!("cannot write the part file: {e}"))?;
+        let (lib, errors) = part_lib::load_library(&self.lib_dir);
+        self.lib = lib.into();
+        self.lib_errors = errors;
+        Ok(path)
+    }
+
+    /// `part import` of a symbol and a footprint drawn elsewhere: a file saved from EasyEDA, or KiCad's. None when the file is a SPICE
+    /// library after all (a `.lib` or a zip of models).
+    fn part_from_drawing(&mut self, file: &str, ext: &str, kv: &[(String, String)]) -> Result<Option<crate::Out>, String> {
+        use part_lib::{easyeda, kicad};
+        let read = |f: &str| std::fs::read_to_string(f).map_err(|e| format!("{f}: {e}"));
+        let mut pkg = match ext {
+            "json" => easyeda::read(&read(file)?)?,
+            "kicad_mod" => kicad::KicadPackage { footprints: vec![kicad::parse_footprint(&read(file)?)?], ..Default::default() },
+            "kicad_sym" => kicad::KicadPackage { symbols: kicad::parse_symbol_file(&read(file)?)?, ..Default::default() },
+            "zip" => match kicad::read_package(std::path::Path::new(file)) {
+                Ok(p) => p,
+                Err(_) => return Ok(None),
+            },
+            _ => match std::fs::read(file).ok().and_then(|b| kicad::parse_symbol_file(&String::from_utf8_lossy(&b)).ok()) {
+                Some(symbols) => kicad::KicadPackage { symbols, ..Default::default() },
+                None => return Ok(None),
+            },
+        };
+        if let Some(f) = opt(kv, "footprint") {
+            pkg.footprints = vec![if f.to_ascii_lowercase().ends_with(".json") { easyeda::read_footprint(&read(f)?)? } else { kicad::parse_footprint(&read(f)?)? }];
+        }
+        if pkg.symbols.is_empty() {
+            let alone = if ext == "json" { easyeda::alone } else { kicad::symbol_from_footprint };
+            (pkg.symbols, pkg.footprints) = pkg.footprints.into_iter().map(alone).unzip();
+        }
+        let wanted = opt(kv, "symbol");
+        let names = || pkg.symbols.iter().map(|s| s.name.clone()).collect::<Vec<_>>().join(", ");
+        let sym = match wanted {
+            Some(w) => pkg.symbols.iter().find(|s| s.name.eq_ignore_ascii_case(w)).ok_or_else(|| format!("symbol=: no '{w}' in the file ({})", names()))?,
+            None if pkg.symbols.len() == 1 => &pkg.symbols[0],
+            None => return Err(format!("the file has {} parts: choose one with symbol= ({})", pkg.symbols.len(), names())),
+        };
+        let fp = kicad::pick_footprint(sym, &pkg.footprints).map(|i| &pkg.footprints[i]);
+        let mut part = kicad::to_part(sym, fp)?;
+        if let Some(n) = opt(kv, "name") {
+            part.name = n.to_string();
+        }
+        let path = self.keep_part(&part)?;
+        let mut todo = vec![match fp {
+            Some(f) => format!("footprint {}: check the pads against the data sheet's land pattern", f.name),
+            None => "footprint: a stand-in (one row of 2.54 mm holes); give footprint=FILE before making a board".to_string(),
+        }];
+        todo.extend(fp.iter().flat_map(|f| f.warnings.iter().cloned()).chain(pkg.warnings.iter().cloned()));
+        let pins: Vec<String> = part.pins.iter().map(|p| format!("{} {}", p.number, p.name)).collect();
+        Ok(Some(obj(json!({"saved": path.display().to_string(), "name": part.name, "from": sym.source, "pins": pins, "drawing_kept": part.symbol_art.is_some(), "footprint": fp.map(|f| f.name.clone()), "lcsc": sym.lcsc, "todo": todo, "hint": format!("add {} as=U1", part.name)}))))
     }
 }
 

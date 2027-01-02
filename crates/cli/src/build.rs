@@ -225,6 +225,11 @@ fn probe_value(r: &sim_core::DcResult, spec: &str) -> Result<f64, String> {
     Err(format!("probe {s}: write V(net), V(a,b) or I(part)"))
 }
 
+/// A value by a name in braces (`{RON}`), for a drawing that becomes a model (`part model … values=`).
+fn names_a_figure(v: &str) -> bool {
+    v.contains('{') && v.contains('}')
+}
+
 fn bad_number(v: &str) -> String {
     format!("'{v}' is not a number (write 4.7k, 100n, 10u, 1Meg ...)")
 }
@@ -307,7 +312,7 @@ impl Session {
         })))
     }
 
-    fn find_part(&self, name: &str) -> Result<&part_lib::PartDef, String> {
+    pub(crate) fn find_part(&self, name: &str) -> Result<&part_lib::PartDef, String> {
         if let Some(d) = self.lib.iter().find(|d| d.name.eq_ignore_ascii_case(name)) {
             return Ok(d);
         }
@@ -357,12 +362,25 @@ impl Session {
             (Some(_), _) => None,
             (None, Some(h)) => Some(h),
             (None, None) if t.to_ascii_uppercase().starts_with("HEADER2X") => return Err(format!("{t}: a 2-row header is HEADER2x1 to HEADER2x20 (2 x N pins)")),
-            (None, None) => Some(self.find_part(t)?.clone()),
+            (None, None) => match part_lib::model_elements().iter().find(|e| e.name.eq_ignore_ascii_case(t)) {
+                Some(e) => Some(e.clone()),
+                None => Some(self.find_part(t)?.clone()),
+            },
         };
-        let value = if series_part.is_some() { None } else { pos.get(1).cloned() };
+        // an element of a model is given by figures ("IS=1e-14 N=1") or by an expression: every word that is not an option of `add`
+        let value = if lib_part.as_ref().is_some_and(|d| sch_core::model_sheet::element(&d.name).is_some()) {
+            let skip = ["as", "at", "rot", "unit"];
+            let words: Vec<&str> = args.iter().skip(1).map(String::as_str).filter(|w| w.split_once('=').is_none_or(|(k, _)| !skip.contains(&k.to_ascii_lowercase().as_str()))).collect();
+            (!words.is_empty()).then(|| words.join(" "))
+        } else if series_part.is_some() {
+            None
+        } else {
+            pos.get(1).cloned()
+        };
         if let (Some(k), Some(v)) = (kind, &value)
             && matches!(k, Kind::Resistor | Kind::Capacitor | Kind::Inductor)
             && sim_core::parse_part_value(v).is_err()
+            && !names_a_figure(v)
         {
             return Err(bad_number(v));
         }
@@ -452,7 +470,7 @@ impl Session {
         // a source with spaces in it (PULSE(0 5 1m ...), "0 AC 1") is one value whether or not it was written in quotes
         let v = &rest.join(" ");
         let c = self.sch.components.iter_mut().find(|c| c.refdes.eq_ignore_ascii_case(r)).ok_or_else(|| format!("no part {r}"))?;
-        if matches!(c.kind, Kind::Resistor | Kind::Capacitor | Kind::Inductor) && sim_core::parse_part_value(v).is_err() {
+        if matches!(c.kind, Kind::Resistor | Kind::Capacitor | Kind::Inductor) && sim_core::parse_part_value(v).is_err() && !names_a_figure(v) {
             return Err(bad_number(v));
         }
         c.value = v.clone();

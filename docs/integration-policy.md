@@ -40,6 +40,7 @@
 | ngspice | 呼ぶ(検算。無ければ検算だけ使えない) | `app/src/xcheck*.rs`、`tools/sim_compare.py`。探す順は `sch_core::find_ngspice`: `--ngspice EXE` → 環境変数 `NGSPICE` → PATH の `ngspice_con`・`ngspice` → `C:\Spice64\bin\ngspice_con.exe`(Windows の zip を展開する既定の場所)。見つからないときの案内は `NGSPICE_MISSING`。ngspice の例のファイルを読む試験は `ngspice_examples()`(無ければ飛ばす) |
 | Elmer FEM | 呼ぶ(熱の地図の検算。開発用のテストだけで、使う人は要らない) | `pcb-core/src/thermal_elmer.rs`、結果は `docs/code-notes/pcb-core/thermal-check.md`。環境変数 `ELMER` で場所を渡す |
 | KiCad(記号・フットプリント・回路図) | ファイルを読む | `part-lib/src/kicad*.rs` |
+| EasyEDA (LCSC) の記号・フットプリント | 使う人が自分で保存した Standard 版の JSON を読むだけ。番号からの自動の取得・同梱・配り直しはしない ([利用規約](https://easyeda.com/page/legal) が自動の収集と再配布を禁じる。2026-09-21 版を 2027-01-02 に確認) | `part-lib/src/easyeda.rs` |
 | LTspice(回路図 `.asc`) | ファイルを読む | `part-lib/src/ltspice*.rs` |
 | メーカーの SPICE モデル | ファイルを読む(zip の索引も) | `sim-core/src/spice_in.rs`・`spice_flat.rs`、`docs/model-policy.md` |
 | 基板の製造 | ファイルを書く(Gerber・Excellon・BOM・部品の位置) | `pcb-core/src/gerber.rs` ほか |

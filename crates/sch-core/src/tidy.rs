@@ -799,7 +799,8 @@ fn tidy_with(s: &Schematic, only: Option<&BTreeSet<String>>, wires: bool) -> Res
                 continue;
             }
             let pos = at.iter().find(|x| x.0 == p).map(|x| x.1).expect("pin");
-            let symbol = if is_ground(&n) && pos.1 == bottom && top != bottom {
+            // (the symbol's net is called GND: a VSS or an AGND keeps its own name, by its label)
+            let symbol = if n.eq_ignore_ascii_case("GND") && pos.1 == bottom && top != bottom {
                 Some(Kind::Ground)
             } else if supplies.contains(&n) && pos.1 == top && top != bottom {
                 Some(Kind::Power)

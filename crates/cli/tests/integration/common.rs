@@ -29,13 +29,13 @@ fn shared_library() -> &'static Shared {
 }
 
 /// The answers of the script (one JSON object per line, as `ccad` prints them) and whether every line went through (the exit
-/// code 0). A script that writes parts (`part import`, then maybe `lib reload`) gets a library folder of its own (the tests run
+/// code 0). A script that writes parts (`part import`, `part model as=`, then maybe `lib reload`) gets a library folder of its own (the tests run
 /// side by side, and a part written by one must not be read half-written by another), removed afterwards; the others share
 /// `shared_library`. Each run has a thread of its own (the simulation options are per thread, and a script may change them).
 pub fn ccad(script: &str, flags: Flags) -> (Vec<Value>, bool) {
     static RUNS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let lower = script.to_ascii_lowercase();
-    let own = (lower.contains("part import") || lower.contains("lib reload"))
+    let own = (lower.contains("part import") || lower.contains("part model") || lower.contains("lib reload"))
         .then(|| std::env::temp_dir().join(format!("ccad-test-lib-{}-{}", std::process::id(), RUNS.fetch_add(1, std::sync::atomic::Ordering::SeqCst))));
     let (answers, failed) = std::thread::scope(|s| {
         s.spawn(|| {

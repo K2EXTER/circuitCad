@@ -396,7 +396,7 @@ impl SchEditor {
         if let Some(mut form) = self.form.take() {
             let mut open = true;
             let mut saved = None;
-            let mut draw = false;
+            let (mut draw, mut draw_text) = (false, false);
             // beside the left panel and as tall as the screen allows, so a long tab (the package, the ratings) shows whole
             let tall = (ui.ctx().content_rect().height() - crate::widgets::beside_panel().y - 40.0).clamp(560.0, 900.0);
             egui::Window::new(if form.editing().is_some() { i18n::tr("部品を編集") } else { i18n::tr("部品を作成") }).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([980.0, tall]).resizable(true).show(ui.ctx(), |ui| crate::widgets::window_body(ui, |ui| {
@@ -412,6 +412,7 @@ impl SchEditor {
                     }
                 }
                 Some(crate::part_form::FormRequest::ImportKicad) => self.open_kicad_import(),
+                Some(crate::part_form::FormRequest::ImportEasyeda) => self.open_easyeda_import(),
                 Some(crate::part_form::FormRequest::Use(name)) => {
                     if let Some(k) = self.library.iter().position(|d| d.name == name) {
                         self.choose_library_part(k);
@@ -426,6 +427,7 @@ impl SchEditor {
                 }
                 Some(crate::part_form::FormRequest::OpenTry) => self.try_open = form.take_try(),
                 Some(crate::part_form::FormRequest::DrawModel) => draw = true,
+                Some(crate::part_form::FormRequest::DrawModelText) => draw_text = true,
                 None => {}
             }
             // several parts made at once (every voltage of a regulator)
@@ -452,7 +454,9 @@ impl SchEditor {
                     // (a change typed just before the hand rests is written too: a frame comes without an event)
                     ui.ctx().request_repaint_after(std::time::Duration::from_secs(3));
                     self.form = Some(form);
-                    if draw {
+                    if draw_text {
+                        self.open_desk_on_model();
+                    } else if draw {
                         self.open_desk();
                     }
                 }

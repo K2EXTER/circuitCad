@@ -16,6 +16,9 @@ pub struct ModelSheet {
     /// The figures of its own, one a line (`RON = 0.05`); they go before the data sheet's of the same name.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub values: String,
+    /// The drawing is of one unit of a part of several (a dual op amp's channel A, with the pins all the units share).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unit: bool,
 }
 
 /// An element only a model has.
@@ -78,7 +81,73 @@ pub const ELEMENTS: &[Element] = &[
         value: "IS=1e-14 N=1 RS=0.1",
         tip: "IS (飽和電流)・N (傾き)・RS (直列抵抗)・BV (降伏電圧)・CJO (容量) で特性を決めるダイオード。保護ダイオードや寄生ダイオードに。BV を書かなければ、逆向きには壊れません",
     },
+    Element {
+        id: "MODEL_NPN",
+        label: "トランジスタ NPN (特性を数字で)",
+        prefix: "Q",
+        pins: &[("C", "C", PinSide::Top), ("B", "B", PinSide::Left), ("E", "E", PinSide::Bottom)],
+        glyph: "npn",
+        value: "IS=1e-14 BF=200",
+        tip: "IS (飽和電流)・BF (電流の増幅率)・VAF (出力の傾き)・RC (コレクタの抵抗)・CJE・CJC (容量)・TF (通り抜けの時間) で特性を決めます",
+    },
+    Element {
+        id: "MODEL_PNP",
+        label: "トランジスタ PNP (特性を数字で)",
+        prefix: "Q",
+        pins: &[("C", "C", PinSide::Top), ("B", "B", PinSide::Left), ("E", "E", PinSide::Bottom)],
+        glyph: "pnp",
+        value: "IS=1e-14 BF=200",
+        tip: "IS (飽和電流)・BF (電流の増幅率)・VAF (出力の傾き)・RC (コレクタの抵抗)・CJE・CJC (容量)・TF (通り抜けの時間) で特性を決めます",
+    },
+    Element {
+        id: "MODEL_NMOS",
+        label: "MOSFET N チャネル (特性を数字で)",
+        prefix: "M",
+        pins: &[("D", "D", PinSide::Top), ("G", "G", PinSide::Left), ("S", "S", PinSide::Bottom)],
+        glyph: "nmos",
+        value: "VTO=2 KP=0.5",
+        tip: "VTO (しきい値)・KP (電流の係数: 電流 = KP/2 × (Vgs-VTO)²)・LAMBDA (出力の傾き)・CGS・CGD (容量) で特性を決めます。ドレインとソースの抵抗や寄生ダイオードは、別の素子で足します",
+    },
+    Element {
+        id: "MODEL_PMOS",
+        label: "MOSFET P チャネル (特性を数字で)",
+        prefix: "M",
+        pins: &[("D", "D", PinSide::Top), ("G", "G", PinSide::Left), ("S", "S", PinSide::Bottom)],
+        glyph: "pmos",
+        value: "VTO=-2 KP=0.5",
+        tip: "VTO (しきい値)・KP (電流の係数: 電流 = KP/2 × (Vgs-VTO)²)・LAMBDA (出力の傾き)・CGS・CGD (容量) で特性を決めます。ドレインとソースの抵抗や寄生ダイオードは、別の素子で足します。P チャネルは VTO が負です",
+    },
+    Element {
+        id: "MODEL_NJF",
+        label: "JFET N チャネル (特性を数字で)",
+        prefix: "J",
+        pins: &[("D", "D", PinSide::Top), ("G", "G", PinSide::Left), ("S", "S", PinSide::Bottom)],
+        glyph: "njf",
+        value: "VTO=-2 BETA=1m",
+        tip: "VTO (ゲートで止まる電圧)・BETA (電流の係数: 電流 = BETA × (Vgs-VTO)²)・LAMBDA・CGS・CGD で特性を決めます",
+    },
+    Element {
+        id: "MODEL_PJF",
+        label: "JFET P チャネル (特性を数字で)",
+        prefix: "J",
+        pins: &[("D", "D", PinSide::Top), ("G", "G", PinSide::Left), ("S", "S", PinSide::Bottom)],
+        glyph: "pjf",
+        value: "VTO=-2 BETA=1m",
+        tip: "VTO (ゲートで止まる電圧)・BETA (電流の係数: 電流 = BETA × (Vgs-VTO)²)・LAMBDA・CGS・CGD で特性を決めます",
+    },
 ];
+
+/// A digital cell of the simulator (`Y…`: a gate, a flip-flop, a Schmitt input, a table), which a drawing has only when it was made from a
+/// text (`model_read`): a box whose pins are its own (`CustomSymbol::pins`) and whose value is the line, `#1`, `#2` … its pins.
+pub const CELL: Element = Element {
+    id: "MODEL_CELL",
+    label: "デジタルの素子",
+    prefix: "Y",
+    pins: &[],
+    glyph: "",
+    value: "",
+    tip: "ゲート・フリップフロップ・シュミット入力などを、シミュレータの文のまま入れた箱です。値の #1・#2 … がピンの番号、続く数字は出力の抵抗・しきい値 (電源に対する割合)・ヒステリシス、td が遅れの時間です",
+};
 
 impl Element {
     pub fn symbol(&self) -> CustomSymbol {
@@ -112,7 +181,7 @@ impl Element {
 }
 
 pub fn element(id: &str) -> Option<&'static Element> {
-    ELEMENTS.iter().find(|e| e.id == id)
+    ELEMENTS.iter().find(|e| e.id == id).or((id == CELL.id).then_some(&CELL))
 }
 
 /// The value of `KEY=…` in a value line.
@@ -135,6 +204,13 @@ pub(crate) fn cards(sym: &CustomSymbol, refdes: &str, value: &str, nodes: &[Stri
             let bare = |v: &str| v.trim_start_matches('{').trim_end_matches('}').to_string();
             let (l1, ratio) = (bare(l), bare(ratio));
             (format!("L{r}P {} {} {l}\nL{r}S {} {} {{({l1})/(({ratio})*({ratio}))}}\nK{r} L{r}P L{r}S {k}", n(0), n(1), n(2), n(3)), String::new())
+        }
+        "MODEL_NPN" | "MODEL_PNP" | "MODEL_NJF" | "MODEL_PJF" => (format!("{r} {} {} {} M{r}", n(0), n(1), n(2)), format!(".model M{r} {}({value})", &e.id[6..])),
+        "MODEL_NMOS" | "MODEL_PMOS" => (format!("{r} {} {} {} {} M{r}", n(0), n(1), n(2), n(2)), format!(".model M{r} {}({value})", &e.id[6..])),
+        "MODEL_CELL" => {
+            // (the last number first, so that #1 does not take the head of #12)
+            let line = (1..=nodes.len()).rev().fold(value.to_string(), |l, k| l.replace(&format!("#{k}"), n(k - 1)));
+            (format!("{r} {line}"), String::new())
         }
         _ => (format!("{r} {} {} M{r}", n(0), n(1)), format!(".model M{r} D({value})")),
     })
@@ -205,7 +281,7 @@ pub fn names_in(value: &str) -> Vec<String> {
 }
 
 /// `V(net)` and `V(a,b)` of an expression with the nodes' names in place of the nets'; Err: the net that is not in the drawing.
-fn with_nodes(expr: &str, node: &dyn Fn(&str) -> Option<String>) -> Result<String, String> {
+pub(crate) fn with_nodes(expr: &str, node: &dyn Fn(&str) -> Option<String>) -> Result<String, String> {
     let c: Vec<char> = expr.chars().collect();
     let mut out = String::new();
     let mut i = 0;
@@ -241,6 +317,34 @@ fn node_name(net: &str) -> String {
         _ => '_',
     }).collect();
     if s.is_empty() { "n".into() } else { s }
+}
+
+/// Port places beside a drawing: the pins of the left side of the symbol in a column at its left, the others at its right.
+pub fn ports_beside(s: &Schematic, terminals: &[(Terminal, PinSide)]) -> Vec<crate::SheetPort> {
+    let pts: Vec<crate::Pt> = s.components.iter().flat_map(|c| c.pins()).map(|p| p.1).chain(s.wires.iter().flat_map(|w| [w.a, w.b])).collect();
+    let (x0, x1) = (pts.iter().map(|p| p.0).min().unwrap_or(-10), pts.iter().map(|p| p.0).max().unwrap_or(10));
+    let y0 = pts.iter().map(|p| p.1).min().unwrap_or(-6);
+    let (mut left, mut right) = (0, 0);
+    let mut out: Vec<crate::SheetPort> = vec![];
+    for (t, side) in terminals {
+        if out.iter().any(|p| p.name == t.name) {
+            continue;
+        }
+        let at_left = matches!(side, PinSide::Left | PinSide::Top);
+        let row = if at_left { &mut left } else { &mut right };
+        out.push(crate::SheetPort { pos: (if at_left { x0 - 8 } else { x1 + 8 }, y0 + 4 * *row), name: t.name.clone(), dir: crate::PortDir::Io });
+        *row += 1;
+    }
+    out
+}
+
+/// The sheet with a port for every terminal: those it has not yet stand beside the drawing, joined by their names. For a drawing made
+/// without the desk (`ccad`), where the pins are nets named by labels.
+pub fn with_ports(sheet: &Schematic, terminals: &[(Terminal, PinSide)]) -> Schematic {
+    let mut s = sheet.clone();
+    let new = ports_beside(&s, terminals).into_iter().filter(|p| !s.ports.iter().any(|q| q.name == p.name)).collect::<Vec<_>>();
+    s.ports.extend(new);
+    s
 }
 
 /// The drawing as a `.subckt` called `name` with the part's pins as its terminals, `values` the figures that braces may name.
@@ -313,6 +417,10 @@ pub fn to_subckt(sheet: &Schematic, name: &str, terminals: &[Terminal], values: 
         of_net.insert("GND".into(), "0".into());
         notes.push("この部品には GND という名前のピンが無いので、図の GND は、部品を置いた回路図の GND (0 V) につながります".into());
     }
+    // node 0 of the circuit the part is put in, for a part that has a GND pin of its own
+    if nets.iter().any(|n| n.name == "0") && !of_net.contains_key("0") {
+        of_net.insert("0".into(), "0".into());
+    }
     let mut at_pin: HashMap<(String, String), String> = HashMap::new();
     for n in &nets {
         let node = of_net.entry(n.name.clone()).or_insert_with(|| fresh(node_name(&n.name))).clone();
@@ -349,7 +457,8 @@ pub fn to_subckt(sheet: &Schematic, name: &str, terminals: &[Terminal], values: 
             errors.push(format!("{}: 値「{}」の {{ }} の数が合っていません", c.refdes, c.value));
         }
         let kind = c.custom.as_ref().and_then(|x| element(&x.name)).map(|e| e.id);
-        if matches!(kind, Some("MODEL_V" | "MODEL_I")) {
+        // (a capacitor may be given by its charge: Q=…V(a,b)…)
+        if matches!(kind, Some("MODEL_V" | "MODEL_I")) || (c.kind == Kind::Capacitor && c.value.contains(['V', 'v']) && c.value.contains('(')) {
             if c.value.trim().is_empty() {
                 errors.push(format!("{}: 式が空です", c.refdes));
             }
@@ -378,7 +487,7 @@ pub fn to_subckt(sheet: &Schematic, name: &str, terminals: &[Terminal], values: 
     }
     let vendor = s.components.iter().filter_map(|c| c.custom.as_ref()?.sim.as_ref()?.origin.as_ref()).any(|o| o.kind == crate::OriginKind::Vendor);
     let nd = |r: &str, p: &str| at_pin.get(&(r.to_string(), p.to_string())).cloned().unwrap_or_else(|| format!("nc_{}_{}", node_name(r), node_name(p)));
-    let body = crate::spice::body(&s, &nd);
+    let body = crate::spice::model_body(&s, &nd);
     let params = if used.is_empty() { String::new() } else { format!(" params: {}", used.iter().map(|(k, v)| format!("{k}={}", plain(*v))).collect::<Vec<_>>().join(" ")) };
     let mut text = format!("* {name}: made from the equivalent circuit drawn in circuitCad\n.subckt {name} {}{params}\n{ties}{}{}.ends {name}\n", nodes.join(" "), body.cards, body.models);
     text.push_str(&body.subckts);

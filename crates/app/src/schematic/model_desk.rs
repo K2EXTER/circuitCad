@@ -5,8 +5,8 @@
 
 use super::*;
 use crate::part_form::PartForm;
-use sch_core::model_sheet::{self, ModelSheet, Terminal, ELEMENTS};
-use sch_core::{Label, PinSide, PortDir, SheetPort};
+use sch_core::model_sheet::{self, ports_beside, ModelSheet, Terminal, ELEMENTS};
+use sch_core::{Label, PinSide};
 use std::collections::BTreeMap;
 
 pub struct ModelDesk {
@@ -14,6 +14,9 @@ pub struct ModelDesk {
     /// The part's name, for the heading, and the model's own.
     part: String,
     terminals: Vec<(Terminal, PinSide)>,
+    /// The part's pins, and whether the drawing is of one unit only (`ModelSheet::unit`).
+    pins: Vec<part_lib::PinDef>,
+    unit: bool,
     /// The figures of its own (`RON = 0.05`, one a line).
     values: String,
     /// The data sheet's figures the braces may name: (name, value, what it is).
@@ -21,7 +24,7 @@ pub struct ModelDesk {
     /// Why the model could not be made.
     errors: Vec<String>,
     /// The drawing as the form has it already.
-    kept: (u64, String),
+    kept: (u64, String, bool),
 }
 
 /// A drawing to start from: its name, how many terminals it takes, what it is, and its parts (what, value, the terminals or inner nets
@@ -39,25 +42,6 @@ const EXAMPLES: &[Example] = &[
     Example { name: "リレー (コイル 2・接点 2)", needs: 4, tip: "コイルが 1・2 本目のピン、接点が 3・4 本目のピン。コイルの電圧が VT を超えると接点がつながります", parts: &[("R", "125", &["0", "c"]), ("L", "0.2", &["c", "1"]), ("MODEL_SW", "VT=3.5 VW=0.2 RON=0.05 ROFF=1G", &["2", "3", "0", "1"])] },
     Example { name: "レギュレータ (入力・出力・GND)", needs: 3, tip: "入力が 1 本目、出力が 2 本目、GND が 3 本目のピン。入力が低いときは、入力に付いて下がります。入力に流れる電流は入っていないので、要るときは「式の電流源」を足します", parts: &[("MODEL_V", "min({VOUT}, max(V(0,2)-{DROP}, 0))", &["r", "2"]), ("R", "50m", &["r", "1"])] },
 ];
-
-/// Port places beside a drawing: the pins of the left side of the symbol in a column at its left, the others at its right.
-fn ports_beside(s: &Schematic, terminals: &[(Terminal, PinSide)]) -> Vec<SheetPort> {
-    let pts: Vec<Pt> = s.components.iter().flat_map(|c| c.pins()).map(|p| p.1).chain(s.wires.iter().flat_map(|w| [w.a, w.b])).collect();
-    let (x0, x1) = (pts.iter().map(|p| p.0).min().unwrap_or(-10), pts.iter().map(|p| p.0).max().unwrap_or(10));
-    let y0 = pts.iter().map(|p| p.1).min().unwrap_or(-6);
-    let (mut left, mut right) = (0, 0);
-    let mut out: Vec<SheetPort> = vec![];
-    for (t, side) in terminals {
-        if out.iter().any(|p| p.name == t.name) {
-            continue;
-        }
-        let at_left = matches!(side, PinSide::Left | PinSide::Top);
-        let row = if at_left { &mut left } else { &mut right };
-        out.push(SheetPort { pos: (if at_left { x0 - 8 } else { x1 + 8 }, y0 + 4 * *row), name: t.name.clone(), dir: PortDir::Io });
-        *row += 1;
-    }
-    out
-}
 
 /// The parts of an example, joined by labels and laid out.
 fn example_sheet(e: &Example, terminals: &[(Terminal, PinSide)]) -> Schematic {
@@ -97,20 +81,17 @@ fn example_sheet(e: &Example, terminals: &[(Terminal, PinSide)]) -> Schematic {
 
 /// The library of the desk: the elements of a model first, then the parts that have a model.
 fn desk_library(library: &[PartDef]) -> Vec<PartDef> {
-    let elements = ELEMENTS.iter().filter_map(|e| {
-        let pins: Vec<serde_json::Value> = e.pins.iter().map(|(number, name, side)| serde_json::json!({ "number": number, "name": name, "side": side })).collect();
-        serde_json::from_value(serde_json::json!({
-            "name": e.id, "category": "モデルの素子", "description": format!("{}。{}", e.label, e.tip), "prefix": e.prefix, "value": e.value, "glyph": e.glyph, "pins": pins, "symbol_art": e.art(),
-            "package": { "type": "chip2", "pitch": 1.0, "pad_len": 0.5, "pad_width": 0.5 },
-        })).ok()
-    });
-    elements.chain(library.iter().filter(|d| d.sim.is_some()).cloned()).collect()
+    part_lib::model_elements().iter().chain(library.iter().filter(|d| d.sim.is_some())).cloned().collect()
 }
 
 impl ModelDesk {
-    fn new(form: &PartForm, library: &[PartDef]) -> Result<ModelDesk, String> {
-        let terminals = form.model_terminals()?;
-        let sheet = form.model_sheet.clone().unwrap_or_default();
+    fn new(form: &PartForm, library: &[PartDef], sheet: Option<ModelSheet>) -> Result<ModelDesk, String> {
+        let pins = form.parse_pins()?;
+        let units = pins.iter().any(|p| p.unit > 0);
+        // a part of several like units: one of them is enough to draw
+        let sheet = sheet.or_else(|| form.model_sheet.clone()).unwrap_or_else(|| ModelSheet { unit: units, ..Default::default() });
+        let unit = sheet.unit && units;
+        let terminals = form.model_terminals(unit)?;
         let mut ed = Box::new(SchEditor { library: std::sync::Arc::new(desk_library(library)), in_desk: true, ..SchEditor::default() });
         ed.sch = sheet.sch;
         if ed.sch.ports.is_empty() {
@@ -121,12 +102,12 @@ impl ModelDesk {
         ed.fit_pending = true;
         ed.lib.open = false;
         ed.status = String::new();
-        let kept = (ed.rev, sheet.values.clone());
-        Ok(ModelDesk { ed, part: form.name.trim().to_string(), terminals, values: sheet.values, data: form.data_values(), errors: vec![], kept })
+        let kept = (ed.rev, sheet.values.clone(), unit);
+        Ok(ModelDesk { ed, part: form.name.trim().to_string(), terminals, pins, unit, values: sheet.values, data: form.data_values(), errors: vec![], kept })
     }
 
     fn sheet(&self) -> ModelSheet {
-        ModelSheet { sch: self.ed.sch.clone(), values: self.values.clone() }
+        ModelSheet { sch: self.ed.sch.clone(), values: self.values.clone(), unit: self.unit }
     }
 
     /// Nothing was drawn: there is no sheet to keep.
@@ -134,13 +115,30 @@ impl ModelDesk {
         self.ed.sch.components.is_empty() && self.ed.sch.wires.is_empty() && self.values.trim().is_empty()
     }
 
-    fn make(&self) -> Result<model_sheet::Made, Vec<String>> {
+    /// The whole part or one unit: the ports of the pins that go or come change, the drawing stays.
+    fn set_unit(&mut self, unit: bool) {
+        self.unit = unit;
+        self.terminals = part_lib::model_terminals(&self.pins, unit);
+        let ports = ports_beside(&self.ed.sch, &self.terminals);
+        self.ed.sch.ports.retain(|p| ports.iter().any(|q| q.name == p.name));
+        for p in ports {
+            if !self.ed.sch.ports.iter().any(|q| q.name == p.name) {
+                self.ed.sch.ports.push(p);
+            }
+        }
+        self.errors.clear();
+    }
+
+    /// The model, and for a drawing of one unit each unit's pins in its order.
+    fn make(&self) -> Result<(model_sheet::Made, Vec<Vec<String>>), Vec<String>> {
         let own = model_sheet::own_values(&self.values, sim_core::parse_value).map_err(|e| vec![e])?;
         let mut values: BTreeMap<String, f64> = self.data.iter().map(|(k, v, _)| (k.clone(), *v)).collect();
         values.extend(own);
         let terminals: Vec<Terminal> = self.terminals.iter().map(|t| t.0.clone()).collect();
         let name: String = self.part.chars().map(|c| if c.is_ascii_alphanumeric() || matches!(c, '-' | '_') { c } else { '_' }).collect();
-        model_sheet::to_subckt(&self.ed.sch, if name.is_empty() { "MODEL1" } else { &name }, &terminals, &values)
+        let made = model_sheet::to_subckt(&self.ed.sch, if name.is_empty() { "MODEL1" } else { &name }, &terminals, &values)?;
+        let units = if self.unit { part_lib::model_draw::infer_units(&self.pins, &made.pins).map_err(|e| vec![e])? } else { vec![] };
+        Ok((made, units))
     }
 }
 
@@ -152,8 +150,22 @@ impl SchEditor {
 
     /// Opens the desk for the part in the form.
     pub(super) fn open_desk(&mut self) {
+        self.open_desk_with(None);
+    }
+
+    /// 「いまのモデルを図にする…」: the desk with the model the form has (a template's, a pasted one) read back into a drawing; what has no
+    /// element in a drawing is said in the form, and nothing changes.
+    pub(super) fn open_desk_on_model(&mut self) {
+        let Some(f) = self.form.as_mut() else { return };
+        match f.model_as_drawing() {
+            Ok(sheet) => self.open_desk_with(Some(sheet)),
+            Err(e) => f.refuse_drawing(format!("{}\n{}", i18n::tr("このモデルは図にできませんでした。モデルの文はそのままです"), e.join("\n"))),
+        }
+    }
+
+    fn open_desk_with(&mut self, sheet: Option<ModelSheet>) {
         let Some(f) = &self.form else { return };
-        match ModelDesk::new(f, &self.library) {
+        match ModelDesk::new(f, &self.library, sheet) {
             Ok(d) => {
                 self.status = i18n::trf!("{} のモデルを描きます。いまの回路図は、そのまま残っています", if d.part.is_empty() { i18n::tr("部品") } else { d.part.as_str() });
                 self.panel_tab = PanelTab::Draw;
@@ -177,10 +189,10 @@ impl SchEditor {
         let Some(d) = self.desk.as_mut() else { return };
         match d.make() {
             Err(e) => d.errors = e,
-            Ok(m) => {
+            Ok((m, units)) => {
                 self.fold_desk();
                 if let Some(f) = self.form.as_mut() {
-                    f.take_drawn_model(m);
+                    f.take_drawn_model(m, units);
                 }
                 self.status = i18n::tr("描いた等価回路を、部品のモデルにしました").to_string();
             }
@@ -211,6 +223,12 @@ impl SchEditor {
             if b[1].clone().on_hover_text(i18n::tr("部品のピンの端子 (だいだい色の札) を、図の左右に並べ直します。消した端子も戻ります。線はそのままなので、つなぎ直してください")).clicked() {
                 d.ed.sch.ports.clear();
                 d.ed.sch.ports = ports_beside(&d.ed.sch, &d.terminals);
+            }
+            if d.pins.iter().any(|p| p.unit > 0) {
+                let mut unit = d.unit;
+                if ui.checkbox(&mut unit, i18n::tr("1 ユニットぶん (A) だけ描く")).on_hover_text(i18n::tr("中に同じ回路がいくつも入った部品 (デュアルのオペアンプなど) で、ユニット A の中身だけを描きます。ほかのユニットには、同じ役のピン (1IN- と 2IN-) に合わせて同じモデルが入ります。電源のように全部で共有するピンは、ユニット A の側にあるものとして描きます")).changed() {
+                    d.set_unit(unit);
+                }
             }
             for e in &d.errors {
                 ui.horizontal_top(|ui| {
@@ -260,7 +278,7 @@ impl SchEditor {
             d.ed.panel_parts(ui);
         });
         // the drawing goes into the form as it grows, so that a crash or a closed program loses none of it
-        let now = (d.ed.rev, d.values.clone());
+        let now = (d.ed.rev, d.values.clone(), d.unit);
         if now != d.kept && !d.is_blank() {
             let sheet = d.sheet();
             d.kept = now;
@@ -290,6 +308,16 @@ impl SchEditor {
     /// `--form-draw [N]`: the desk of the form's part, with example N (from 1) on it; `done` makes the model at once.
     pub fn draw_model_from_args(&mut self, example: Option<usize>, done: bool) {
         self.open_desk();
+        self.draw_example(example, done);
+    }
+
+    /// `--form-draw model [done]`: 「いまのモデルを図にする…」.
+    pub fn draw_model_text_from_args(&mut self, done: bool) {
+        self.open_desk_on_model();
+        self.draw_example(None, done);
+    }
+
+    fn draw_example(&mut self, example: Option<usize>, done: bool) {
         if let (Some(d), Some(e)) = (self.desk.as_mut(), example.and_then(|k| EXAMPLES.get(k.wrapping_sub(1)))) {
             d.start_from(e);
         }
@@ -438,5 +466,76 @@ mod tests {
         e.open_desk();
         e.fold_desk();
         assert_eq!(e.form.as_ref().unwrap().model_sheet, None);
+    }
+
+    fn bundled(name: &str) -> PartDef {
+        part_lib::EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<PartDef>(t).unwrap()).find(|d| d.name == name).unwrap_or_else(|| panic!("{name}"))
+    }
+
+    /// The model a template makes (one bundled part of each), read into a drawing and made again on the desk, does what it did.
+    #[test]
+    fn a_models_text_is_drawn_and_works_as_before() {
+        let names = ["2N7000", "2N3904", "1N4148", "1N4733A", "LM393P", "AMS1117-3.3", "TL431", "4N35", "TP4056", "74HC00", "MCP1700-3302", "AO3401A", "LT3045", "MP1584EN", "PC817", "S8550"];
+        let one = |name: &str| {
+            let def = bundled(name);
+            let mut e = SchEditor::default();
+            e.open_form(PartForm::from_def(&def));
+            e.draw_model_text_from_args(true);
+            let said = e.desk.as_ref().map(|d| d.errors.clone());
+            let f = e.form.as_ref().unwrap();
+            assert!(e.desk.is_none() && f.model_sheet.is_some(), "{name}: {said:?} {:?}", f.spice_message);
+            let (Ok(a), Ok(b)) = (crate::part_form::try_circuit(&def), crate::part_form::try_circuit(&f.to_def().unwrap())) else { return };
+            for net in &a.nets {
+                let of = |t: &crate::part_form::TryCircuit| {
+                    let v = &t.result.signals.iter().find(|s| s.name == format!("V({net})")).unwrap().values;
+                    let (lo, hi) = (v.iter().copied().fold(f64::MAX, f64::min), v.iter().copied().fold(f64::MIN, f64::max));
+                    (lo, hi, *v.last().unwrap())
+                };
+                let (x, y) = (of(&a), of(&b));
+                let near = |p: f64, q: f64| (p - q).abs() < 0.01 * (x.1 - x.0).abs().max(x.1.abs()) + 1e-3;
+                assert!(near(x.0, y.0) && near(x.1, y.1), "{name} {net}: {x:?}, drawn {y:?}");
+            }
+        };
+        std::thread::scope(|s| names.chunks(4).for_each(|c| { s.spawn(move || c.iter().for_each(|n| one(n))); }));
+    }
+
+    /// A dual op amp is drawn once: the model goes to both channels, by the pins of each.
+    #[test]
+    fn one_unit_of_a_dual_part() {
+        let mut e = SchEditor::default();
+        e.open_form(PartForm::from_def(&bundled("LM358P")));
+        // what it has is a model of one unit already
+        e.draw_model_text_from_args(false);
+        assert!(e.desk.as_ref().unwrap().unit);
+        e.finish_desk();
+        let f = e.form.as_ref().unwrap();
+        assert_eq!(f.sim_units.len(), 2, "{:?}", f.sim_units);
+        assert_eq!(f.sim_units[0].join(" "), f.sim_pins);
+        // drawn from nothing: one unit at first, and the whole part when asked
+        let mut e = editor("1 1OUT right\n2 1IN-\n3 1IN+\n4 GND\n5 2IN+ unit=B\n6 2IN- unit=B\n7 2OUT right unit=B\n8 VCC");
+        e.open_desk();
+        let d = e.desk.as_mut().unwrap();
+        assert_eq!((d.unit, d.ed.sch.ports.len()), (true, 5));
+        d.set_unit(false);
+        assert_eq!((d.terminals.len(), d.ed.sch.ports.len()), (8, 8));
+        d.set_unit(true);
+        d.ed.sch.ports.retain(|p| p.name != "x");
+        d.start_from(&EXAMPLES[0]);
+        e.finish_desk();
+        let f = e.form.as_ref().unwrap();
+        assert_eq!(f.sim_units, [["1", "2", "3", "4", "8"], ["7", "6", "5", "4", "8"]], "{:?}", f.spice_message);
+        assert!(f.to_def().unwrap().model_sheet.unwrap().unit);
+    }
+
+    /// A model with no drawing: the form says why, and keeps its model.
+    #[test]
+    fn a_model_that_cannot_be_drawn_stays() {
+        let mut e = SchEditor::default();
+        e.open_form(PartForm::from_def(&bundled("LM337")));
+        let before = e.form.as_ref().unwrap().sim_text.clone();
+        e.draw_model_text_from_args(true);
+        let f = e.form.as_ref().unwrap();
+        assert!(e.desk.is_none() && f.sim_text == before && f.model_sheet.is_none());
+        assert!(f.draw_refused.as_ref().unwrap().contains("X1"));
     }
 }

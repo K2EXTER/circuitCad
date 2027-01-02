@@ -1,11 +1,15 @@
 //! "KiCadから取り込み" window: pick parts from a `.kicad_sym` (or legacy `.lib`) file and a `.kicad_mod` footprint, or from a maker's zip
-//! (Ultra Librarian, SnapEDA ... with KiCad chosen) that holds both and perhaps a STEP model, and add them to the library.
+//! (Ultra Librarian, SnapEDA ... with KiCad chosen) that holds both and perhaps a STEP model, and add them to the library. The same
+//! window takes what the user saved from EasyEDA (`part_lib::easyeda`).
 
 use super::*;
+use part_lib::easyeda;
 use part_lib::kicad::{self, KicadFootprint, KicadSymbol};
 
 pub(super) struct KicadImport {
     file: String,
+    /// The file is EasyEDA's (its footprint is a file of its own, as `.kicad_mod` is KiCad's).
+    easyeda: bool,
     syms: Vec<KicadSymbol>,
     fp: Option<KicadFootprint>,
     fp_file: String,
@@ -104,9 +108,14 @@ impl KicadImport {
                     if let Ok(fp) = def.footprint() {
                         crate::part_form::footprint_preview(&mut c[1], &fp);
                     }
-                    let (text, long) = if def.symbol_art.is_some() {
+                    let boxed = s.drawing.as_ref().is_some_and(|d| !d.raw.is_empty()) && self.glyph.is_empty();
+                    let (text, long) = if self.easyeda && def.symbol_art.is_some() {
+                        ("EasyEDA の絵のまま", "ピンの位置も EasyEDA と同じです。あとで部品の「編集…」の「③ ピン」で絵を直せます")
+                    } else if self.easyeda && boxed {
+                        ("EasyEDA の絵は合わせられないので、箱で描きます", "このソフトのピンは箱の辺に 2 目盛り (2.54 mm) おきに並びます。記号のピンが 2.54 mm の格子から外れている・同じ辺で出っ張りが違う・ユニットが複数ある、などのときは合わせられません")
+                    } else if def.symbol_art.is_some() {
                         ("KiCad の絵のまま", "ピンの位置も KiCad と同じです。あとで部品の「編集…」の「③ ピン」で絵を直せます")
-                    } else if s.drawing.as_ref().is_some_and(|d| !d.raw.is_empty()) && self.glyph.is_empty() {
+                    } else if boxed {
                         ("KiCad の絵は合わせられないので、箱で描きます", "このソフトのピンは箱の辺に 2 目盛り (2.54 mm) おきに並びます。KiCad の記号のピンが 2.54 mm の格子から外れている・同じ辺で出っ張りが違う・ユニットが複数ある、などのときは合わせられません")
                     } else {
                         ("", "")
@@ -167,7 +176,13 @@ impl KicadImport {
             } else {
                 ui.colored_label(crate::theme::warn(), i18n::tr("未選択")).on_hover_text(i18n::tr("仮のパッド (2.54mm の1列) になります。基板に使うなら、フットプリントを選んでください"));
             }
-            if ui.button(i18n::tr("ファイルを選ぶ…")).on_hover_text(i18n::tr("対応する .kicad_mod ファイルを選びます。選ばないと仮のパッド (2.54mm の1列) になります。基板に使うなら必ず選んでください")).clicked()
+            if self.easyeda {
+                if ui.button(i18n::tr("ファイルを選ぶ…")).on_hover_text(i18n::tr("EasyEDA でフットプリントを開いて「EasyEDA ソース」から保存した JSON を選びます。選ばないと仮のパッド (2.54mm の1列) になります。基板に使うなら必ず選んでください")).clicked()
+                    && let Some(p) = rfd::FileDialog::new().add_filter("EasyEDA のフットプリント", &["json"]).pick_file()
+                {
+                    self.take_easyeda_footprint(&p);
+                }
+            } else if ui.button(i18n::tr("ファイルを選ぶ…")).on_hover_text(i18n::tr("対応する .kicad_mod ファイルを選びます。選ばないと仮のパッド (2.54mm の1列) になります。基板に使うなら必ず選んでください")).clicked()
                 && let Some(p) = rfd::FileDialog::new().add_filter("KiCad フットプリント", &["kicad_mod"]).pick_file()
             {
                 match std::fs::read_to_string(&p).map_err(|e| e.to_string()).and_then(|s| kicad::parse_footprint(&s)) {
@@ -184,7 +199,19 @@ impl KicadImport {
             }
         });
         if !self.alone && self.fp.is_none() && !s.footprint.is_empty() {
-            ui.small(i18n::trf!("KiCad の指定: {}", s.footprint));
+            ui.small(if self.easyeda { i18n::trf!("EasyEDA の指定: {}", s.footprint) } else { i18n::trf!("KiCad の指定: {}", s.footprint) });
+        }
+    }
+
+    /// The footprint of a file saved from EasyEDA.
+    fn take_easyeda_footprint(&mut self, p: &std::path::Path) {
+        match std::fs::read_to_string(p).map_err(|e| e.to_string()).and_then(|s| easyeda::read_footprint(&s)) {
+            Ok(fp) => {
+                self.fp_file = fp.name.clone();
+                self.fp = Some(fp);
+                self.msg.clear();
+            }
+            Err(e) => self.msg = format!("フットプリントを読めません: {e}"),
         }
     }
 
@@ -210,12 +237,29 @@ impl SchEditor {
         self.open_kicad_import_file(&p);
     }
 
+    pub(super) fn open_easyeda_import(&mut self) {
+        if let Some(p) = rfd::FileDialog::new().add_filter("EasyEDA (Standard 版) のソース", &["json"]).pick_file() {
+            self.open_kicad_import_file(&p);
+        }
+    }
+
     /// Opens the window on a KiCad library file (`--kicad-lib <file>` for screenshots, and the file dialog above).
     pub fn open_kicad_import_file(&mut self, p: &std::path::Path) {
         let p = p.to_path_buf();
         let is_zip = p.extension().is_some_and(|e| e.eq_ignore_ascii_case("zip"));
         let is_mod = p.extension().is_some_and(|e| e.eq_ignore_ascii_case("kicad_mod"));
-        let parsed = if is_zip {
+        let easy = p.extension().is_some_and(|e| e.eq_ignore_ascii_case("json"));
+        let mut alone = is_mod;
+        let parsed = if easy {
+            std::fs::read_to_string(&p).map_err(|e| format!("読み込み失敗: {e}")).and_then(|s| easyeda::read(&s)).map(|mut pkg| {
+                if pkg.symbols.is_empty() {
+                    // footprints alone: a symbol for each, from its pad numbers
+                    alone = true;
+                    (pkg.symbols, pkg.footprints) = pkg.footprints.into_iter().map(easyeda::alone).unzip();
+                }
+                pkg
+            })
+        } else if is_zip {
             kicad::read_package(&p)
         } else if is_mod {
             // a footprint alone: a symbol is made from its pad numbers
@@ -243,7 +287,8 @@ impl SchEditor {
                     use_step: pkg.step.is_some(),
                     step: pkg.step,
                     from_zip: is_zip,
-                    alone: is_mod,
+                    easyeda: easy,
+                    alone,
                     zip_fps: pkg.footprints,
                     filter: String::new(),
                     msg: pkg.warnings.join(" / "),
@@ -253,7 +298,7 @@ impl SchEditor {
                 }
                 self.kicad = Some(k);
             }
-            Err(e) => self.status = format!("KiCad の取り込みに失敗: {e}"),
+            Err(e) => self.status = format!("{} の取り込みに失敗: {e}", if easy { easyeda::SOURCE } else { "KiCad" }),
         }
     }
 
@@ -266,14 +311,24 @@ impl SchEditor {
         }
     }
 
+    /// Takes the footprint of this EasyEDA file for the chosen part (`--kicad-lib FILE|PART|FOOTPRINT`).
+    pub fn choose_import_footprint(&mut self, file: &str) {
+        if let Some(k) = self.kicad.as_mut().filter(|_| !file.is_empty()) {
+            k.take_easyeda_footprint(std::path::Path::new(file));
+        }
+    }
+
     pub(super) fn kicad_window(&mut self, ctx: &egui::Context) {
         let Some(mut k) = self.kicad.take() else { return };
         let mut open = true;
         let mut add = false;
-        egui::Window::new(i18n::tr("KiCadから取り込み")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(720.0).default_height(560.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
+        egui::Window::new(if k.easyeda { i18n::tr("EasyEDAから取り込み") } else { i18n::tr("KiCadから取り込み") }).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(720.0).default_height(560.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(i18n::trf!("{} ({} 個の部品)", k.file, k.syms.len()));
                 crate::icons::help(ui, "ピン配置とフットプリントのパッドを取り込みます (zip なら、中の 3D モデルも)。記号の絵も、ピンの並びを合わせられれば取り込みます。シミュレーションモデルは取り込みません。");
+                if k.easyeda {
+                    crate::icons::help_small(ui, "自分で使う分だけに", "EasyEDA の記号とフットプリントは、EasyEDA の利用規約にしたがって自分の設計に使ってください。取り込んだ部品をほかの人に配るのは避けます。パッドの寸法は、データシートのランドの図と見比べてから使います");
+                }
             });
             ui.separator();
             // a file with one part has nothing to choose from
@@ -302,7 +357,7 @@ impl SchEditor {
                         k.msg.clear();
                         k.done = Some(format!("✔ ライブラリに追加しました: {}{}", def.name, if def.model3d.is_some() { " (3D の形つき)" } else { "" }));
                         k.added.push(def.name.clone());
-                        self.status = format!("ライブラリに追加しました: {} (KiCad{})", def.name, if def.model3d.is_some() { "、3D の形つき" } else { "" });
+                        self.status = format!("ライブラリに追加しました: {} ({}{})", def.name, s.source, if def.model3d.is_some() { "、3D の形つき" } else { "" });
                     }
                     Err(e) => {
                         k.msg = format!("保存失敗: {e}");
@@ -364,6 +419,7 @@ mod tests {
         let lib = "EESchema-LIBRARY Version 2.3\nDEF D1 U 0 10 Y Y 1 F N\nF1 \"D1\" 0 0 60 H V C CNN\nF2 \"SOD27\" 0 0 60 H I C CNN\nDRAW\nX 1 1 0 0 300 R 59 59 1 1 U\nX 2 2 1800 0 300 L 59 59 1 1 U\nENDDRAW\nENDDEF\n";
         let fp = "(module D1 (pad 1 thru_hole rect (at 0 0) (size 1.3 1.3) (drill 0.8)) (pad 2 thru_hole circle (at 8.7 0) (size 1.3 1.3) (drill 0.8)))";
         let mut k = KicadImport {
+            easyeda: false,
             file: "x.zip".into(),
             syms: kicad::parse_symbol_file(lib).unwrap(),
             fp: None,

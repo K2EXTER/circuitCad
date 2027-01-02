@@ -16,6 +16,8 @@ pub enum FormRequest {
     ImportJson,
     /// Open the KiCad import window.
     ImportKicad,
+    ImportEasyeda,
+    DrawModelText,
     /// Close the form and choose this part of the library instead.
     Use(String),
     /// Save the full-size print of the part's pads (`pcb_core::print_check`).
@@ -344,6 +346,8 @@ pub struct PartForm {
     pub tpl_message: String,
     /// What the last "fill from SPICE" did or why it could not.
     pub spice_message: Option<Result<String, String>>,
+    /// Why the model of the boxes could not be opened as a drawing.
+    pub draw_refused: Option<String>,
     /// Result of the last trial read of the model (shown under the model box).
     pub trial_message: Option<trial::Trial>,
     /// The data sheet (PDF) window opened beside the form.
@@ -591,6 +595,7 @@ impl Default for PartForm {
             tpl: ChargerTemplate::default(),
             tpl_message: String::new(),
             spice_message: None,
+            draw_refused: None,
             trial_message: None,
             sheet: datasheet_view::SheetView::default(),
             pick_msg: None,
@@ -746,6 +751,10 @@ impl PartForm {
                     }
                     if ui.button(i18n::tr("KiCad の部品…")).on_hover_text(i18n::tr("KiCad のシンボル (.kicad_sym、旧形式の .lib) と、あればフットプリント (.kicad_mod) を読み込んで、ライブラリに追加します。Ultra Librarian・SnapEDA でダウンロードした zip (形式は KiCad) は、そのまま選べます (3D モデルが入っていれば、それも付けます)。KiCad の公式ライブラリの部品も使えます")).clicked() {
                         self.request = Some(FormRequest::ImportKicad);
+                        ui.close();
+                    }
+                    if ui.button(i18n::tr("EasyEDA の部品…")).on_hover_text(i18n::tr("EasyEDA (Standard 版) で LCSC の部品の記号やフットプリントを開き、「ファイル → EasyEDA ソース」から自分で保存した JSON を読み込んで、ライブラリに追加します。LCSC の番号から自動で取ってくることはしません (サイトの規約が自動の収集を禁じているため)。Pro 版の形式は読めません")).clicked() {
+                        self.request = Some(FormRequest::ImportEasyeda);
                         ui.close();
                     }
                 }).response.on_hover_text(i18n::tr("部品がもうファイルになっているとき (メーカーや KiCad の部品) は、このフォームを使わずに、そのファイルをライブラリに追加できます"));

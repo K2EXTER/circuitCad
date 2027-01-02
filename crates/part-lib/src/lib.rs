@@ -1053,6 +1053,9 @@ pub mod esdarray;
 pub mod elcap;
 pub mod isodcdc;
 pub mod fit;
+pub mod model_draw;
+pub use model_draw::{model_elements, model_terminals};
+pub mod easyeda;
 pub mod kicad;
 mod kicad_pad;
 pub mod kicad_art;
@@ -1104,6 +1107,8 @@ pub mod zener;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_model_read;
 #[cfg(test)]
 mod winding_tests;
 

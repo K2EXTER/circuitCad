@@ -130,7 +130,14 @@ pub struct KicadSymbol {
     pub units: usize,
     /// The drawing and the pins as KiCad places them (unit 1), for `to_part` to fit our layout to (`kicad_art::fit`).
     pub drawing: Option<crate::kicad_art::Drawing>,
+    /// The program the file is of ("KiCad", "EasyEDA"), as the part's category and description say it.
+    pub source: &'static str,
+    /// LCSC's number of the part ("C7950"), when the file has it (EasyEDA's do).
+    pub lcsc: String,
 }
+
+/// `KicadSymbol::source` of KiCad's own files.
+pub(crate) const KICAD: &str = "KiCad";
 
 pub(crate) fn side_of(angle: f64) -> PinSide {
     // The angle is the direction from the connection point towards the body.
@@ -266,6 +273,8 @@ pub(crate) fn symbol_of(all: &[&Node], sym: &Node, depth: usize) -> Option<Kicad
             }),
         },
         units: parent_sym.as_ref().map_or(units, |p| p.units),
+        source: KICAD,
+        lcsc: String::new(),
     })
 }
 
@@ -341,6 +350,8 @@ pub fn parse_legacy_lib(text: &str) -> Result<Vec<KicadSymbol>, String> {
                         units: w[7].parse().unwrap_or(1),
                         // DEF name ref unused offset draw_numbers draw_names …
                         drawing: Some(crate::kicad_art::Drawing { hide_names: w[6] == "N", ..Default::default() }),
+                        source: KICAD,
+                        lcsc: String::new(),
                     };
                     (sym, vec![])
                 });
@@ -509,6 +520,8 @@ pub fn symbol_from_footprint(fp: KicadFootprint) -> (KicadSymbol, KicadFootprint
         pins,
         units: 1,
         drawing: None,
+        source: KICAD,
+        lcsc: String::new(),
     };
     (sym, fp)
 }
@@ -798,9 +811,9 @@ pub fn to_part(sym: &KicadSymbol, fp: Option<&KicadFootprint>) -> Result<PartDef
         if !description.is_empty() {
             description.push(' ');
         }
-        description.push_str(&format!("(KiCad から取り込み。{} シミュレーションモデルはありません。)", notes.join(" ")));
+        description.push_str(&format!("({} から取り込み。{} シミュレーションモデルはありません。)", sym.source, notes.join(" ")));
     } else {
-        description.push_str(" (KiCad から取り込み。シミュレーションモデルはありません。)");
+        description.push_str(&format!(" ({} から取り込み。シミュレーションモデルはありません。)", sym.source));
     }
     Ok(PartDef {
         model_sheet: None,
@@ -808,7 +821,7 @@ pub fn to_part(sym: &KicadSymbol, fp: Option<&KicadFootprint>) -> Result<PartDef
         symbol_art,
         height: None,
         name: sym.name.clone(),
-        category: "KiCad".into(),
+        category: sym.source.into(),
         description,
         datasheet: sym.datasheet.clone(),
         prefix: sym.prefix.clone(),
@@ -829,7 +842,7 @@ pub fn to_part(sym: &KicadSymbol, fp: Option<&KicadFootprint>) -> Result<PartDef
             mark_pin: String::new(),
             color_code: None,
         }),
-        shops: Default::default(),
+        shops: if sym.lcsc.is_empty() { Default::default() } else { std::collections::BTreeMap::from([("lcsc".to_string(), sym.lcsc.clone())]) },
         land_unverified: false,
         model3d: None,
         model3d_src: None,

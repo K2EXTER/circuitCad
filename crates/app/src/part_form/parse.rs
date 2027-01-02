@@ -205,7 +205,7 @@ impl PartForm {
         Err(format!("モデルの端子は {} 本 ({}) ですが、ピン表は {} 本で、名前も合いません。モデルが使うのが一部のピンだけ (3端子のモデルを8ピンのパッケージに使う、など) なら、このままでかまいません。「ノード順のピン番号」に、モデルの端子の順に、そのピン番号を手で入れてください (使わないピンは書かなくて大丈夫です)。ピン表をモデルの端子だけにしたいときは、ピン表を消してからもう一度押してください", g.roles.len(), g.roles.join(" "), existing.len()))
     }
 
-    pub(super) fn parse_pins(&self) -> Result<Vec<PinDef>, String> {
+    pub(crate) fn parse_pins(&self) -> Result<Vec<PinDef>, String> {
         let mut out = vec![];
         for (n, line) in self.pins_text.lines().enumerate().filter(|(_, l)| !l.trim().is_empty()) {
             let (t, gap, sim_only, kind, unit) = pin_tokens(line);
